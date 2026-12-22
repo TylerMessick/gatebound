@@ -1,6 +1,7 @@
 package com.messickmedia.gatebound;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -22,8 +23,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import com.messickmedia.gatebound.entity.GateEntity;
 import com.messickmedia.gatebound.entity.GateMonster;
 import com.messickmedia.gatebound.world.Dungeon;
-import com.messickmedia.gatebound.world.Shrine;
-import com.messickmedia.gatebound.world.WorldState;
+import com.messickmedia.gatebound.world.Temple;
+import com.messickmedia.gatebound.world.Towns;
 
 public final class ServerEvents {
     /** A new gate may open near a hunter every ten minutes. */
@@ -34,34 +35,29 @@ public final class ServerEvents {
         var server = event.getServer();
         Scheduler.tick();
         int t = server.getTickCount();
+        Temple.tick(server);
+        if (t % 20 == 0) Dungeon.tick(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (t % 5 == 0) Shrine.tick(p);
+            if (t % 10 == 0) Skills.regen(p);
+            if (t % 40 == 7) Towns.tick(p);
+            if (t % 20 == 3) Progress.apply(p);
             if (t % GATE_EVERY == 0 && Progress.of(p).awakened() && p.level() == server.overworld()
                     && p.serverLevel().getEntitiesOfClass(GateEntity.class, new AABB(p.blockPosition()).inflate(64)).isEmpty()) {
-                openNear(p);
+                Towns.openGateNear(p, 14);
             }
         }
-    }
-
-    private static void openNear(ServerPlayer p) {
-        Vec3 f = Vec3.directionFromRotation(0, p.getYRot());
-        BlockPos at = BlockPos.containing(p.position().add(f.scale(10)));
-        int y = p.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
-        if (Math.abs(y - p.getY()) > 8) y = p.getBlockY();
-        Shrine.openGate(p.serverLevel(), new BlockPos(at.getX(), y, at.getZ()));
-        Net.notice(p, Net.QUEST, "A GATE HAS OPENED", "E-rank. It is close.");
     }
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
-        BlockPos shrine = Shrine.ensure(p.server);
         Progress.apply(p);
         Net.sync(p);
-        if (!Progress.of(p).awakened()) {
-            p.sendSystemMessage(Component.literal("Something hums beneath a cracked rock at "
-                    + shrine.getX() + ", " + shrine.getY() + ", " + shrine.getZ() + ".").withStyle(net.minecraft.ChatFormatting.AQUA));
-        }
+        if (!Progress.of(p).awakened()) Scheduler.in(40, () -> {
+            BlockPos town = Towns.first(p.server);
+            p.sendSystemMessage(Component.literal("You feel mana in your body. The Hunters Association can measure it in the town near "
+                    + town.getX() + ", " + town.getZ() + ".").withStyle(net.minecraft.ChatFormatting.AQUA));
+        });
     }
 
     @SubscribeEvent
@@ -78,7 +74,7 @@ public final class ServerEvents {
         if (event.getEntity() instanceof ServerPlayer p) Net.sync(p);
     }
 
-    /** Rank is a damage multiplier in both directions; Strength adds 8% a point. Shadow Step ignores hits. */
+    /** Rank is a damage multiplier in both directions; Strength adds 8% a point to weapons, Intelligence to magic. Shadow Step ignores hits. */
     @SubscribeEvent
     public void onDamage(LivingIncomingDamageEvent event) {
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
@@ -90,28 +86,31 @@ public final class ServerEvents {
             }
             Hunter h = Progress.of(p);
             if (h.awakened() && event.getSource().getEntity() != null) event.setAmount(event.getAmount() / h.rankValue().power);
+            event.setAmount(Skills.damageTaken(p, event.getAmount()));
         }
         if (event.getSource().getEntity() instanceof ServerPlayer p && victim != p) {
-            Hunter h = Progress.of(p);
-            if (h.awakened()) {
-                event.setAmount(event.getAmount() * h.rankValue().power * (1 + 0.08F * h.stats[Hunter.STR]));
+            if (victim instanceof GateMonster g && g.isAlly()) {
+                event.setCanceled(true);
+                return;
             }
+            Hunter h = Progress.of(p);
+            if (!h.awakened()) return;
+            boolean magic = event.getSource().is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC);
+            float bonus = 1 + 0.08F * h.stats[magic ? Hunter.INT : Hunter.STR];
+            if (magic && Reg.wears(p, Reg.RING.get())) bonus += 0.2F;
+            if (p.getMainHandItem().getItem() instanceof HunterWeapon) bonus += 0.1F * HunterWeapon.plus(p.getMainHandItem());
+            event.setAmount(Skills.ambush(p, event.getAmount() * h.rankValue().power * bonus));
         }
     }
 
     @SubscribeEvent
     public void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof GateMonster m) Dungeon.onMonsterDeath(m);
-        if (event.getEntity() instanceof ServerPlayer p && p.level().dimension().equals(Reg.GATE_DIM)) {
-            // dying drops you outside and closes the gate
-            int slot = Dungeon.slotAt(p.getX());
-            if (Dungeon.inSlot(p.serverLevel(), slot).stream().allMatch(o -> o == p)) Dungeon.removeEntranceGates(p.server, slot);
-        }
     }
 
     @SubscribeEvent
     public void onBreak(BlockEvent.BreakEvent event) {
-        if (protectedFrom(event.getPlayer())) event.setCanceled(true);
+        if (protectedFrom(event.getPlayer()) && !event.getState().is(Reg.MANA_CRYSTAL_BLOCK.get())) event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -127,24 +126,39 @@ public final class ServerEvents {
     public void onStopped(ServerStoppedEvent event) {
         Scheduler.clear();
         Combat.clear();
-        Shrine.clear();
+        Skills.clear();
+        Temple.clear();
     }
 
     @SubscribeEvent
     public void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("gatebound").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("awaken").executes(c -> {
-                    Progress.awaken(c.getSource().getPlayerOrException());
+                .then(Commands.literal("evaluate").executes(c -> {
+                    Progress.evaluate(c.getSource().getPlayerOrException());
                     return 1;
                 }))
+                .then(Commands.literal("player").executes(c -> {
+                    Progress.becomePlayer(c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("set").then(Commands.argument("rank", StringArgumentType.word()).then(Commands.argument("class", StringArgumentType.word()).executes(c -> {
+                    set(c.getSource().getPlayerOrException(), Rank.valueOf(StringArgumentType.getString(c, "rank").toUpperCase()),
+                            HunterClass.valueOf(StringArgumentType.getString(c, "class").toUpperCase()));
+                    return 1;
+                }))))
                 .then(Commands.literal("gate").executes(c -> {
-                    openNear(c.getSource().getPlayerOrException());
+                    Towns.openGateNear(c.getSource().getPlayerOrException(), 10);
                     return 1;
                 }))
-                .then(Commands.literal("shrine").executes(c -> {
+                .then(Commands.literal("doublegate").executes(c -> {
+                    Dungeon.FORCE_DOUBLE = true;
+                    Towns.openGateNear(c.getSource().getPlayerOrException(), 10);
+                    return 1;
+                }))
+                .then(Commands.literal("town").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
-                    BlockPos s = Shrine.ensure(p.server);
-                    p.teleportTo(p.server.overworld(), s.getX() + 1.0, s.getY(), s.getZ() - 6.0, 0, 0);
+                    BlockPos t = Towns.ensure(p.server);
+                    p.teleportTo(p.server.overworld(), t.getX() + 0.5, t.getY() + 1, t.getZ() + 0.5, 180, 0);
                     return 1;
                 }))
                 .then(Commands.literal("xp").then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000)).executes(c -> {
@@ -154,14 +168,20 @@ public final class ServerEvents {
                 .then(Commands.literal("reset").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     p.setData(Reg.HUNTER, new Hunter());
-                    WorldState state = WorldState.get(p.server);
-                    if (p.getUUID().equals(state.firstPlayer)) {
-                        state.firstPlayer = null;
-                        state.setDirty();
-                    }
                     Progress.apply(p);
                     Net.sync(p);
                     return 1;
                 })));
+    }
+
+    /** Ops and tests only: normally the stone decides. */
+    public static void set(ServerPlayer p, Rank rank, HunterClass type) {
+        Hunter h = Progress.of(p);
+        h.rank = rank.ordinal();
+        h.type = type.ordinal();
+        Progress.apply(p);
+        Progress.give(p, new net.minecraft.world.item.ItemStack(Reg.weapon(type)));
+        Skills.refill(p);
+        Net.sync(p);
     }
 }

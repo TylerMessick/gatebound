@@ -13,6 +13,7 @@ public final class Gatebound {
 
     public Gatebound(IEventBus bus) {
         Reg.ENTITIES.register(bus);
+        Reg.BLOCKS.register(bus);
         Reg.ITEMS.register(bus);
         Reg.SOUNDS.register(bus);
         Reg.ATTACHMENTS.register(bus);
@@ -22,6 +23,8 @@ public final class Gatebound {
         bus.addListener(EntityAttributeCreationEvent.class, e -> {
             e.put(Reg.GLOOMFANG.get(), GateMonster.attributes(24, 0.30, 2).build());
             e.put(Reg.HOLLOWMAW.get(), GateMonster.attributes(200, 0.27, 6).build());
+            e.put(Reg.TOWNFOLK.get(), com.messickmedia.gatebound.entity.Arbiter.attributes().build());
+            e.put(Reg.SENTINEL.get(), com.messickmedia.gatebound.entity.Arbiter.attributes().build());
             e.put(Reg.ARBITER.get(), com.messickmedia.gatebound.entity.Arbiter.attributes().build());
         });
         NeoForge.EVENT_BUS.register(new ServerEvents());

@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -33,12 +34,17 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import com.messickmedia.gatebound.Hunter;
 import com.messickmedia.gatebound.Progress;
 import com.messickmedia.gatebound.Reg;
+import com.messickmedia.gatebound.Skills;
 
 /** A gate creature: every attack has a visible wind-up, a hit moment and a recovery you can punish. */
 public abstract class GateMonster extends Monster implements GeoEntity {
     /** Times are in ticks and match the animation of the same name. */
     public record Move(String anim, int windup, int length, double minRange, double maxRange, int cooldown) {}
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> TINT =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(GateMonster.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private java.util.UUID owner;
+    private int life;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Map<String, Integer> ready = new HashMap<>();
     protected Move move;
@@ -54,6 +60,36 @@ public abstract class GateMonster extends Monster implements GeoEntity {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, health).add(Attributes.MOVEMENT_SPEED, speed)
                 .add(Attributes.ARMOR, armor).add(Attributes.FOLLOW_RANGE, 40).add(Attributes.STEP_HEIGHT, 1.1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, health > 100 ? 1.0 : 0.2);
+    }
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder b) {
+        super.defineSynchedData(b);
+        b.define(TINT, 0);
+    }
+
+    /** Fights for a hunter until its time runs out. */
+    public void tame(ServerPlayer p, int tint, int life) {
+        owner = p.getUUID();
+        this.life = life;
+        entityData.set(TINT, tint);
+    }
+
+    public boolean isAlly() {
+        return entityData.get(TINT) != 0;
+    }
+
+    public int tint() {
+        return entityData.get(TINT);
+    }
+
+    public java.util.UUID owner() {
+        return owner;
+    }
+
+    private boolean fair(LivingEntity t) {
+        if (isAlly()) return t instanceof net.minecraft.world.entity.monster.Enemy && !(t instanceof GateMonster g && g.isAlly());
+        return t instanceof Player p ? !Skills.hidden(p) : t instanceof GateMonster g && g.isAlly();
     }
 
     public abstract int xpValue();
@@ -85,8 +121,13 @@ public abstract class GateMonster extends Monster implements GeoEntity {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new FightGoal());
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+            @Override
+            public boolean canUse() {
+                return super.canUse() && fair(getLastHurtByMob());
+            }
+        });
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 5, true, false, this::fair));
     }
 
     public Vec3 forward() {
@@ -115,11 +156,21 @@ public abstract class GateMonster extends Monster implements GeoEntity {
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide || !isAlive()) return;
+        if (isAlly() && (--life <= 0 || owner == null)) {
+            ((ServerLevel) level()).sendParticles(Skills.dust(tint(), 1.6F), getX(), getY() + 0.6, getZ(), 30, 0.5, 0.5, 0.5, 0);
+            discard();
+            return;
+        }
+        if (isAlly() && getTarget() == null && tickCount % 15 == 0 && level().getPlayerByUUID(owner) instanceof Player o) {
+            if (distanceTo(o) > 24) teleportTo(o.getX(), o.getY(), o.getZ());
+            else if (distanceTo(o) > 5) getNavigation().moveTo(o, 1.3);
+        }
+        if (getTarget() != null && !fair(getTarget())) setTarget(null);
         if (globalCooldown > 0) globalCooldown--;
         if (move == null) return;
         Move m = move;
         if (getTarget() != null && moveTick < m.windup() - 3) face(getTarget().position());
-        if (moveTick < m.windup() && moveTick % 3 == 0) warn(m);
+        if (!isAlly() && moveTick < m.windup() && moveTick % 3 == 0) warn(m);
         moveTick(m, moveTick);
         if (++moveTick >= m.length()) {
             ready.put(m.anim(), tickCount + m.cooldown());
@@ -155,16 +206,30 @@ public abstract class GateMonster extends Monster implements GeoEntity {
     /** Hits players within range and within the given cosine of straight ahead. */
     public void strike(double range, double minDot, float damage, double knock) {
         Vec3 f = forward();
-        for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(range), Player::isAlive)) {
+        for (LivingEntity p : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), e -> e.isAlive() && fair(e))) {
             Vec3 to = p.position().subtract(position()).multiply(1, 0, 1);
             double reach = range + getBbWidth() / 2;
             if (to.length() > reach || Math.abs(p.getY() - getY()) > 3) continue;
             if (to.length() > getBbWidth() / 2 + 0.4 && to.normalize().dot(f) < minDot) continue;
-            if (p.hurt(damageSources().mobAttack(this), damage) && knock > 0) {
+            if (p.hurt(damageSources().mobAttack(this), damage * power()) && knock > 0) {
                 p.knockback(knock, -to.x, -to.z);
                 p.hurtMarked = true;
             }
         }
+    }
+
+    /** An ally hits as hard as the hunter who called it. */
+    private float power() {
+        if (!isAlly() || !(level().getPlayerByUUID(owner) instanceof ServerPlayer p)) return 1;
+        Hunter h = Progress.of(p);
+        float rage = hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST) ? 1.6F : 1;
+        return h.rankValue().power * (1 + 0.08F * h.stats[Hunter.INT]) * rage;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (!isAlly()) Skills.corpse(this);
     }
 
     protected void leapToward(Vec3 to, double speed, double up) {

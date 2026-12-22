@@ -20,7 +20,7 @@ button[aria-pressed=true]{border-color:#59e3ff;color:#59e3ff}
 <script>
 const DATA=/*DATA*/;
 const INFO={gloomfang:['Gloomfang','Pack hunter · bite, pounce, tail swipe'],hollowmaw:['Hollowmaw','Den alpha · claw, charge, howl, leap'],
- arbiter:['The Arbiter','Buried god of the shrine · about 13 blocks tall'],gate:['Blue Gate','E-rank entrance']};
+ arbiter:['The Arbiter','Buried god of the shrine · about 13 blocks tall'],sentinel:['Temple Sentinel','Moves only while nobody is watching it'],cantor:['Cantor','The second law: praise'],assessor:['Assessor','Hunters Association, one in every village'],smith:['Weaponsmith','Buys and sells hunter weapons'],artificer:['Artificer','Essence stones and artifacts'],eval_stone:['Evaluation Stone','Reads your mana'],bolt:['Mana Bolt','Tinted per class in game'],gate:['Blue Gate','E-rank entrance']};
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x07080d);
 const C=new THREE.PerspectiveCamera(34,1,1,4000);
@@ -59,7 +59,7 @@ function pose(t){const M=built[cur],A=M.anims[clip];
   if(c.rotation){const v=sample(c.rotation,t);g.rotation.set(-v[0]*D,-v[1]*D,v[2]*D)}
   if(c.position){const v=sample(c.position,t);g.position.x+=-v[0];g.position.y+=v[1];g.position.z+=v[2]}
   if(c.scale){const v=sample(c.scale,t);g.scale.set(v[0]||.001,v[1]||.001,v[2]||.001)}}}
-function frame(){const box={gloomfang:[92,11],hollowmaw:[165,27],arbiter:[250,54],gate:[185,40]}[cur];dist=box[0];target=box[1]}
+function frame(){const box={gloomfang:[92,11],hollowmaw:[165,27],arbiter:[250,54],sentinel:[110,20],cantor:[110,20],assessor:[80,16],smith:[80,16],artificer:[95,20],eval_stone:[70,12],bolt:[50,0],gate:[185,40]}[cur];dist=box[0];target=box[1]}
 function show(n){for(const k in built)S.remove(built[k].root);cur=n;if(!built[n])built[n]=build(DATA[n]);S.add(built[n].root);frame();
  title.textContent=INFO[n][0];sub.textContent=INFO[n][1]+' · drag to rotate, scroll to zoom';
  for(const b of models.children)b.setAttribute('aria-pressed',b.dataset.n===n);

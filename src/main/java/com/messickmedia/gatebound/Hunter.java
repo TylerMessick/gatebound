@@ -3,13 +3,14 @@ package com.messickmedia.gatebound;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-/** Everything saved about one person. rank = -1 means not awakened. */
+/** Everything saved about one person. rank = -1 means the stone has not read them yet. player = has the System. */
 public final class Hunter {
     public static final int LEVEL_CAP = 10;
     public static final int STR = 0, AGI = 1, VIT = 2, SEN = 3, INT = 4;
     public static final String[] STATS = {"Strength", "Agility", "Vitality", "Sense", "Intelligence"};
 
     public int rank = -1;
+    public int type = -1;
     public boolean player;
     public int level = 1;
     public int xp;
@@ -18,6 +19,14 @@ public final class Hunter {
 
     public boolean awakened() {
         return rank >= 0;
+    }
+
+    public HunterClass typeValue() {
+        return HunterClass.values()[Math.max(0, type)];
+    }
+
+    public int maxMana() {
+        return typeValue().mana + 10 * stats[INT];
     }
 
     public Rank rankValue() {
@@ -52,14 +61,16 @@ public final class Hunter {
 
     public static final Codec<Hunter> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("rank").forGetter(h -> h.rank),
+            Codec.INT.optionalFieldOf("type", 0).forGetter(h -> h.type),
             Codec.BOOL.fieldOf("player").forGetter(h -> h.player),
             Codec.INT.fieldOf("level").forGetter(h -> h.level),
             Codec.INT.fieldOf("xp").forGetter(h -> h.xp),
             Codec.INT.fieldOf("points").forGetter(h -> h.points),
             Codec.INT.listOf().fieldOf("stats").forGetter(h -> java.util.Arrays.stream(h.stats).boxed().toList())
-    ).apply(i, (rank, player, level, xp, points, stats) -> {
+    ).apply(i, (rank, type, player, level, xp, points, stats) -> {
         Hunter h = new Hunter();
         h.rank = rank;
+        h.type = rank < 0 ? -1 : type;
         h.player = player;
         h.level = level;
         h.xp = xp;

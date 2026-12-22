@@ -32,7 +32,7 @@ public final class Combat {
     }
 
     public static void fangStrike(ServerPlayer p) {
-        p.getCooldowns().addCooldown(Reg.DAGGER.get(), HEAVY_COOLDOWN);
+        p.getCooldowns().addCooldown(Reg.weapon(HunterClass.ASSASSIN), HEAVY_COOLDOWN);
         Animations.heavy(p);
         Scheduler.in(4, () -> {
             if (!p.isAlive()) return;
@@ -47,7 +47,7 @@ public final class Combat {
             Vec3 f = Vec3.directionFromRotation(0, p.getYRot());
             boolean any = false;
             for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(3.5),
-                    t -> t != p && t.isAlive() && !(t instanceof net.minecraft.world.entity.player.Player))) {
+                    t -> t != p && t.isAlive() && !(t instanceof com.messickmedia.gatebound.entity.GateMonster g && g.isAlly()) && !(t instanceof net.minecraft.world.entity.player.Player))) {
                 Vec3 to = t.position().subtract(p.position()).multiply(1, 0, 1);
                 if (to.length() > 3.5 + t.getBbWidth() / 2 || (to.length() > 1.2 && to.normalize().dot(f) < 0.45)) continue;
                 t.invulnerableTime = 0;

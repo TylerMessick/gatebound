@@ -35,7 +35,7 @@ jobs:
           mkdir -p /tmp/out/screenshots && cp build.log client.log smoke.log /tmp/out/ 2>/dev/null || true
           cp run-smoke/screenshots/*.png /tmp/out/screenshots/ 2>/dev/null || true
           cp -r run-smoke/crash-reports /tmp/out/ 2>/dev/null || true
-          ls /tmp/out/screenshots/*.png >/dev/null 2>&1 && montage -label '%t' /tmp/out/screenshots/*.png -tile 3x -geometry 570x320+4+4 /tmp/out/montage.jpg || true
+          ls /tmp/out/screenshots/*.png >/dev/null 2>&1 && montage -label '%t' /tmp/out/screenshots/*.png -tile 4x -geometry 500x281+3+3 /tmp/out/montage.jpg || true
           bash tools/ci/publish.sh smoke-log /tmp/out
       - name: Publish jar
         run: |

@@ -32,6 +32,7 @@ public class GateEntity extends Entity implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Map<UUID, Integer> standing = new HashMap<>();
     public int slot = -1;
+    private long born;
 
     public GateEntity(EntityType<?> type, Level level) {
         super(type, level);
@@ -59,6 +60,11 @@ public class GateEntity extends Entity implements GeoEntity {
             discard();
             return;
         }
+        if (born == 0) born = sl.getGameTime();
+        if (!isExit() && sl.getGameTime() - born > 7L * 24000) {
+            Dungeon.dungeonBreak(sl, this);
+            return;
+        }
         if (tickCount == 1) sl.playSound(null, blockPosition(), Reg.sound("gate_open"), SoundSource.BLOCKS, 2.0F, 1.0F);
         if (tickCount % 60 == 30) sl.playSound(null, blockPosition(), Reg.sound("gate_hum"), SoundSource.BLOCKS, 0.7F, 1.0F);
         sl.sendParticles(ParticleTypes.PORTAL, getX(), getY() + 1.7, getZ(), 2, 0.5, 0.9, 0.1, 0.3);
@@ -81,12 +87,14 @@ public class GateEntity extends Entity implements GeoEntity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         slot = tag.contains("slot") ? tag.getInt("slot") : -1;
+        born = tag.getLong("born");
         if (tag.getBoolean("exit")) setExit();
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("slot", slot);
+        tag.putLong("born", born);
         tag.putBoolean("exit", isExit());
     }
 

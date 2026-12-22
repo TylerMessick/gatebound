@@ -18,6 +18,20 @@ public final class ClientState {
     public static long noticeStart;
     public static int noticeLength;
     public static long shakeUntil;
+    public static float mana;
+    private static final long[] READY = new long[2];
+
+    public static void mana(Net.Mana m) {
+        mana = m.mana();
+        long now = System.currentTimeMillis();
+        READY[0] = now + m.cd1() * 50L;
+        READY[1] = now + m.cd2() * 50L;
+    }
+
+    /** Milliseconds until a skill is ready. */
+    public static long wait(int slot) {
+        return Math.max(0, READY[slot] - System.currentTimeMillis());
+    }
 
     public static void sync(CompoundTag tag) {
         Hunter.CODEC.parse(NbtOps.INSTANCE, tag).result().ifPresent(h -> {
@@ -25,16 +39,24 @@ public final class ClientState {
         });
     }
 
+    private static boolean big(Net.Notice n) {
+        return n.kind() == Net.AWAKEN || n.kind() == Net.EVALUATE;
+    }
+
     public static void notice(Net.Notice n) {
         if (n.kind() == Net.SHAKE) {
             shakeUntil = System.currentTimeMillis() + 700;
             return;
         }
+        if (n.kind() == Net.OFFER) {
+            Minecraft.getInstance().setScreen(new OfferScreen());
+            return;
+        }
         // an awakening window is not replaced by smaller messages
-        if (notice != null && notice.kind() == Net.AWAKEN && n.kind() != Net.AWAKEN && System.currentTimeMillis() - noticeStart < noticeLength) return;
+        if (notice != null && big(notice) && !big(n) && System.currentTimeMillis() - noticeStart < noticeLength) return;
         notice = n;
         noticeStart = System.currentTimeMillis();
-        noticeLength = n.kind() == Net.AWAKEN ? 8000 : n.kind() == Net.INFO ? 2500 : 4500;
+        noticeLength = big(n) ? 7000 : n.kind() == Net.INFO ? 2500 : 4500;
         if (n.kind() == Net.QUEST) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Reg.sound("chime"), 1.2F));
     }
 }

@@ -555,4 +555,161 @@ def gate():
     return m
 
 
-ALL = [gloomfang(), hollowmaw(), arbiter(), gate()]
+# ------------------------------------------------------------------ Association assessor (village NPC)
+def assessor(name='assessor'):
+    m = Model(name, tex=2)
+    m.bone('root', (0, 0, 0))
+    for s, n in ((1, 'l'), (-1, 'r')):
+        leg = m.bone('leg_' + n, (s * 2, 12, 0), 'root')
+        m.cube(leg, 'coat_d', (3, 10, 3), (s * 1.9, 7, 0))
+        m.cube(leg, 'coat_d', (4, 2, 5), (s * 1.9, 1, -.5))
+    body = m.bone('body', (0, 12, 0), 'root')
+    m.cube(body, 'coat', (8, 12, 4), (0, 18, 0))
+    m.cube(body, 'shirt', (3, 7, 1), (0, 20, -1.9))
+    m.cube(body, 'gilt', (1, 6, 1), (0, 19.6, -2.2))
+    for s in (-1, 1):
+        m.cube(body, 'coat_d', (3, 10, 1), (s * 2.8, 18.6, -2.2), rot=(0, 0, s * 6))
+        m.cube(body, 'gilt', (1, 1, 1), (s * 2.2, 14.6, -2.7))
+        m.cube(body, 'coat_d', (4, 1, 5), (s * 4.4, 23.8, 0), rot=(0, 0, s * -10))
+        m.cube(body, 'coat', (1, 3, 4), (s * 2.8, 24.8, .4), rot=(0, 0, s * -8))
+    m.cube(body, 'coat', (6, 3, 1), (0, 24.8, 2.3))
+    m.cube(body, 'coat_d', (9, 1, 5), (0, 12.6, 0))
+    m.cube(body, 'gilt', (2, 2, 1), (0, 12.6, -2.5))
+    tail = m.bone('tail', (0, 12, 1), 'body')
+    m.cube(tail, 'coat', (8, 9, 1), (0, 7.8, 2.2), rot=(6, 0, 0))
+    for s in (-1, 1):
+        m.cube(tail, 'coat', (1, 8, 4), (s * 4.2, 8.2, .4), rot=(0, 0, s * 5))
+    if name == 'smith':
+        m.cube(body, 'wood', (7, 11, 1), (0, 16.4, -3.2)); m.cube(body, 'wood', (5, 7, 1), (0, 8, -3.2)); m.cube(body, 'gilt', (1, 1, 1), (2, 19, -3.9))
+    if name == 'artificer':
+        m.cube(body, 'shard', (2, 2, 1), (0, 21, -3)); m.cube(body, 'gilt', (3, 3, 1), (0, 21, -2.7), rot=(0, 0, 45))
+        for q in (-1, 1):
+            m.cube(body, 'cape', (3, 11, 6), (q * 5, 20.4, 0), rot=(0, 0, q * 16))
+    head = m.bone('head', (0, 24, 0), 'body')
+    m.cube(head, 'skin', (6, 7, 6), (0, 28, 0))
+    m.cube(head, 'hair', (7, 3, 7), (0, 31.2, .3))
+    m.cube(head, 'hair', (7, 6, 2), (0, 28.6, 2.8))
+    m.cube(head, 'hair', (4, 2, 1), (-1.4, 30.6, -3.3), rot=(0, 0, 14))
+    m.cube(head, 'hair', (2, 8, 2), (0, 24.6, 4), rot=(10, 0, 0))
+    m.cube(head, 'gilt', (3, 1, 2), (0, 28.2, 4.2))
+    for s in (-1, 1):
+        m.cube(head, 'hair', (1, 5, 3), (s * 3.3, 28.8, .2))
+        m.cube(head, 'onyx', (2, 2, 1), (s * 1.6, 28.4, -3))
+        m.cube(head, 'glare', (1, 1, 1), (s * 1.6, 28.5, -3.3))
+    m.cube(head, 'gilt', (1, 1, 1), (0, 28.8, -3.2))
+    if name == 'smith':
+        m.cube(head, 'beard', (6, 4, 2), (0, 25, -3)); m.cube(head, 'beard', (4, 3, 2), (0, 22.4, -3.2)); m.cube(head, 'wood', (8, 1, 8), (0, 30.4, 0)); m.cube(head, 'gilt', (5, 2, 1), (0, 31.6, -3.8))
+    if name == 'artificer':
+        m.cube(head, 'cape', (13, 1, 13), (0, 32.4, 0)); m.cube(head, 'cape', (8, 4, 8), (0, 34.6, 0)); m.cube(head, 'cape', (5, 5, 5), (0, 38, 1), rot=(-12, 0, 0)); m.cube(head, 'cape', (3, 4, 3), (0, 41.6, 3), rot=(-34, 0, 0)); m.cube(head, 'gilt', (9, 1, 9), (0, 33.4, 0))
+    r = m.bone('arm_r', (-5, 23, 0), 'body')
+    m.cube(r, 'coat', (3, 9, 4), (-5.6, 19, 0)); m.cube(r, 'gilt', (4, 1, 5), (-5.6, 14.6, 0)); m.cube(r, 'shirt', (3, 3, 3), (-5.6, 13, 0))
+    l = m.bone('arm_l', (5, 23, 0), 'body')
+    m.cube(l, 'coat', (3, 9, 4), (5.6, 19, 0)); m.cube(l, 'gilt', (4, 1, 5), (5.6, 14.6, 0)); m.cube(l, 'shirt', (3, 3, 3), (5.6, 13, 0))
+    b = m.bone('ledger', (5.6, 12.6, -1), 'arm_l')
+    m.cube(b, 'coat_d', (6, 1, 8), (4.6, 11.4, -2)); m.cube(b, 'paper', (5, 1, 7), (4.6, 12, -2)); m.cube(b, 'gilt', (1, 1, 1), (4.6, 12.6, -5))
+    hold = {'arm_l': {'r': {0: [-62, 14, 0], 2: [-60, 14, 0], 4: [-62, 14, 0]}}, 'ledger': {'r': {0: [70, 0, 0], 4: [70, 0, 0]}}}
+    m.anim('idle', 4.0, True, dict(hold, head={'r': {0: Z, 1: [10, 12, 0], 2.4: [2, -10, 0], 4: Z}}, body={'r': {0: Z, 2: [1, 0, 0], 4: Z}},
+                                   tail={'r': {0: Z, 2: [3, 0, 0], 4: Z}}, arm_r={'r': {0: [0, 0, -3], 2: [2, 0, -5], 4: [0, 0, -3]}}))
+    m.anim('present', 3.0, False, {'arm_r': {'r': {0: Z, .5: [-70, 24, 0], 2.5: [-70, 24, 0], 3: Z}}, 'arm_l': {'r': {0: [-62, 14, 0], 3: [-62, 14, 0]}},
+                                   'ledger': {'r': {0: [70, 0, 0], 3: [70, 0, 0]}}, 'head': {'r': {0: Z, .5: [14, -10, 0], 2.5: [14, -10, 0], 3: Z}}})
+    swap = {'smith': {'coat': 'linen', 'coat_d': 'wood', 'hair': 'beard'}, 'artificer': {'coat': 'cape', 'coat_d': 'coat_d', 'hair': 'coat_d'}}.get(name, {})
+    for q in m.bones:
+        for c in q['cubes']:
+            c['mat'] = swap.get(c['mat'], c['mat'])
+    return m
+
+
+# ------------------------------------------------------------------ Evaluation stone
+def eval_stone():
+    m = Model('eval_stone', tex=2)
+    m.bone('root', (0, 0, 0))
+    b = m.bone('base', (0, 0, 0), 'root')
+    m.cube(b, 'basalt', (14, 2, 14), (0, 1, 0)); m.cube(b, 'gilt', (12, 1, 12), (0, 2.5, 0)); m.cube(b, 'basalt', (8, 8, 8), (0, 7, 0))
+    m.cube(b, 'gilt', (9, 1, 9), (0, 11.5, 0)); m.cube(b, 'basalt', (11, 2, 11), (0, 13, 0))
+    for a in range(4):
+        x, z = ((5, 5), (-5, 5), (5, -5), (-5, -5))[a]
+        m.seg(b, 'gilt', (x, 13.6, z), (x * 1.15, 18.6, z * 1.15), 2)
+        m.seg(b, 'gilt', (x * 1.15, 18.4, z * 1.15), (x * .8, 21, z * .8), 1)
+    orb = m.bone('orb', (0, 20, 0), 'root')
+    for w, h, r in ((8, 8, 0), (7, 9, 45)):
+        m.cube(orb, 'onyx', (w, h, w), (0, 20, 0), rot=(0, r, 0))
+    m.cube(orb, 'onyx', (6, 6, 9), (0, 20, 0), rot=(0, 22, 0))
+    m.cube(orb, 'onyx', (9, 6, 6), (0, 20, 0), rot=(0, 22, 0))
+    c = m.bone('core', (0, 20, 0), 'root')
+    for i in range(8):
+        a = i * math.pi / 4
+        m.cube(c, 'white', (1, 5 - i % 2 * 2, 1), (math.sin(a) * 5.4, 20 + (i % 3 - 1), math.cos(a) * 5.4), rot=(i * 20, math.degrees(a), 18))
+    off, on = [0, 0, 0], [1, 1, 1]
+    m.anim('idle', 6.0, True, {'orb': {'r': {0: Z, 6: [0, 90, 0]}, 'lin': True}, 'core': {'s': {0: off, 6: off}}})
+    m.anim('measure', 5.0, 'hold', {'orb': {'r': {0: Z, 2.5: [0, 300, 0], 5: [0, 540, 0]}, 'p': {0: Z, 1: [0, 3, 0], 4.4: [0, 3, 0], 5: [0, 2, 0]}},
+                                    'core': {'s': {0: off, .4: off, 1.2: on, 2.6: [1.5, 1.5, 1.5], 3.2: [1.1, 1.1, 1.1], 5: [1.25, 1.25, 1.25]},
+                                             'r': {0: Z, 5: [0, -900, 0]}, 'p': {0: Z, 1: [0, 3, 0], 5: [0, 3, 0]}}})
+    return m
+
+
+# ------------------------------------------------------------------ Temple statues
+def statue(name, cantor):
+    m = Model(name, tex=2)
+    m.bone('root', (0, 0, 0))
+    for s, n in ((1, 'l'), (-1, 'r')):
+        leg = m.bone('leg_' + n, (s * 3, 15, 0), 'root')
+        m.cube(leg, 'marble', (5, 8, 6), (s * 3, 11, 0)); m.cube(leg, 'basalt', (4, 7, 4), (s * 3, 4.4, .4))
+        m.cube(leg, 'marble', (5, 2, 8), (s * 3, 1, -1)); m.cube(leg, 'gilt', (4, 2, 1), (s * 3, 8, -3.2))
+    body = m.bone('body', (0, 15, 0), 'root')
+    m.cube(body, 'basalt', (9, 4, 6), (0, 16, 0)); m.cube(body, 'gilt', (10, 1, 7), (0, 17.6, 0)); m.cube(body, 'basalt', (8, 5, 5), (0, 20, 0))
+    m.cube(body, 'marble', (13, 9, 8), (0, 26, 0)); m.cube(body, 'gilt', (4, 4, 1), (0, 26.4, -4.3), rot=(0, 0, 45))
+    m.cube(body, 'marble', (5, 9, 1), (0, 11.4, -3.3)); m.cube(body, 'marble', (8, 11, 1), (0, 11, 3.6), rot=(5, 0, 0))
+    head = m.bone('head', (0, 30.5, 0), 'body')
+    m.cube(head, 'basalt', (6, 7, 6), (0, 34, 0)); m.cube(head, 'porcelain', (5, 6, 1), (0, 33.6, -3.3))
+    for s in (-1, 1):
+        m.cube(head, 'dark', (2, 1, 1), (s * 1.3, 34.4, -3.6), rot=(0, 0, s * 10)); m.cube(head, 'marble', (1, 7, 7), (s * 3.5, 34, .2))
+    m.cube(head, 'marble', (7, 2, 7), (0, 38, .2))
+    for i in ((-1, 0, 1) if cantor else (0,)):
+        m.spike(head, 'gilt', (i * 2.2, 38.4, 0), (i * .4, 1, .1 if cantor else .7), 5 if cantor else 9, 2)
+    for s, n in ((1, 'l'), (-1, 'r')):
+        a = m.bone('arm_' + n, (s * 8, 29, 0), 'body')
+        m.cube(a, 'marble', (6, 5, 8), (s * 9, 29.6, 0), rot=(0, 0, s * -12)); m.cube(a, 'gilt', (6, 1, 9), (s * 9.4, 26.8, 0), rot=(0, 0, s * -12))
+        m.cube(a, 'basalt', (4, 7, 5), (s * 9, 23, 0))
+        f = m.bone('fore_' + n, (s * 9, 20, 0), 'arm_' + n)
+        m.cube(f, 'marble', (5, 7, 5), (s * 9, 16.6, 0)); m.cube(f, 'basalt', (4, 3, 4), (s * 9, 12, 0))
+    if cantor:
+        h = m.bone('harp', (0, 20, -8), 'body')
+        m.seg(h, 'gilt', (-5, 14, -8), (-6, 29, -8), 2); m.seg(h, 'gilt', (-6, 29, -8), (6, 25, -8), 2); m.seg(h, 'gilt', (-5, 14, -8), (6.4, 25, -8), 2)
+        for i in range(5):
+            x = -3.6 + i * 2
+            m.cube(h, 'shard', (1, max(2, 11 - i * 2), 1), (x, 21.4 + i * .7, -8))
+        pose = {'arm_l': {'r': {0: [-62, 28, 0], 2: [-66, 24, 0], 4: [-62, 28, 0]}}, 'arm_r': {'r': {0: [-62, -28, 0], 2: [-56, -24, 0], 4: [-62, -28, 0]}}}
+        m.anim('idle', 4.0, True, {'arm_l': {'r': {0: [-62, 28, 0], 4: [-62, 28, 0]}}, 'arm_r': {'r': {0: [-62, -28, 0], 4: [-62, -28, 0]}}})
+        m.anim('play', 4.0, True, dict(pose, head={'r': {0: [8, -8, 0], 2: [8, 8, 0], 4: [8, -8, 0]}}))
+        return m
+    w = m.bone('blade', (-9, 11, 0), 'fore_r')
+    m.cube(w, 'basalt', (2, 2, 8), (-9, 11, 1)); m.cube(w, 'gilt', (3, 9, 2), (-9, 11, -4))
+    m.cube(w, 'marble', (2, 6, 22), (-9, 11, -16)); m.cube(w, 'marble', (2, 4, 4), (-9, 11.4, -29)); m.cube(w, 'gilt', (3, 1, 16), (-9, 11, -14))
+    hold = {'arm_r': [-8, 0, -4], 'fore_r': [-34, 0, 0], 'blade': [100, 0, 0], 'arm_l': [4, 0, 8]}
+    c = lambda v: {'r': {0: v, 1: v}}
+    m.anim('idle', 1.0, True, {k: c(v) for k, v in hold.items()})
+    m.anim('stalk', .9, True, dict({k: {'r': {0: v, .9: v}} for k, v in hold.items() if k != 'arm_l'},
+                                   leg_l={'r': {0: [26, 0, 0], .45: [-26, 0, 0], .9: [26, 0, 0]}}, leg_r={'r': {0: [-26, 0, 0], .45: [26, 0, 0], .9: [-26, 0, 0]}},
+                                   arm_l={'r': {0: [-20, 0, 8], .45: [20, 0, 8], .9: [-20, 0, 8]}}, body={'r': {0: [10, 4, 0], .45: [10, -4, 0], .9: [10, 4, 0]}}))
+    m.anim('strike', 1.2, False, {'arm_r': {'r': {0: hold['arm_r'], .4: [-165, 0, -14], .55: [-55, 10, 0], .8: [-50, 10, 0], 1.2: hold['arm_r']}},
+                                  'fore_r': {'r': {0: hold['fore_r'], .4: [-30, 0, 0], .55: [-4, 0, 0], 1.2: hold['fore_r']}},
+                                  'blade': {'r': {0: hold['blade'], .4: [60, 0, 0], .55: [54, 0, 0], .8: [54, 0, 0], 1.2: hold['blade']}},
+                                  'body': {'r': {0: Z, .4: [-10, -16, 0], .55: [20, 14, 0], .8: [18, 12, 0], 1.2: Z}}})
+    return m
+
+
+# ------------------------------------------------------------------ Magic projectile (tinted in game)
+def bolt():
+    m = Model('bolt', tex=2)
+    b = m.bone('root', (0, 0, 0))
+    m.spike(b, 'white', (0, 0, 2), (0, 0, -1), 12, 4)
+    m.spike(b, 'white', (0, 0, 1), (0, 0, 1), 9, 3)
+    r = m.bone('ring', (0, 0, 0), 'root')
+    for i in range(4):
+        a = i * math.pi / 2
+        m.spike(r, 'white', (math.sin(a) * 2.4, math.cos(a) * 2.4, 1), (math.sin(a) * .8, math.cos(a) * .8, 1), 6, 2)
+    m.anim('idle', 1.0, True, {'ring': {'r': {0: Z, 1: [0, 0, 360]}, 'lin': True}})
+    return m
+
+
+ALL = [gloomfang(), hollowmaw(), arbiter(), statue('sentinel', False), statue('cantor', True), assessor(), assessor('smith'), assessor('artificer'), eval_stone(), bolt(), gate()]

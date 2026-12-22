@@ -22,11 +22,23 @@ RAMPS = {  # dark -> light, hue shifted
     'basalt': ramp('0a0b12', '12141f', '1d2030', '2b3044', '3e455c', '565f79'),
     'porcelain': ramp('4a4654', '77727d', 'a39da2', 'cdc7c4', 'ebe6dd', 'ffffff'),
     'gilt': ramp('2e1c10', '5e3d1a', '946527', 'c8973c', 'ecc868', 'fff3bd'),
+    'coat': ramp('0d1018', '171c2a', '232b3f', '323d57', '475471', '65748f'),
+    'coat_d': ramp('090b11', '10131c', '191e2a', '252b3a', '343c4e', '4a5366'),
+    'shirt': ramp('5a6070', '8a90a0', 'b4bac6', 'd6dbe2', 'eef1f4', 'ffffff'),
+    'skin': ramp('5e3b30', '8a5a48', 'b57f64', 'd5a384', 'e9c2a2', 'f7dcc2'),
+    'hair': ramp('2a2d38', '4a4f5e', '757c8d', 'a0a7b6', 'c6ccd6', 'e8ecf1'),
+    'paper': ramp('5c4a36', '94805f', 'c4b18a', 'e2d4b0', 'f3ead0', 'fffaf0'),
+    'onyx': ramp('020206', '07070f', '0f101c', '1c1e30', '34384f', '8e97b8'),
+    'white': ramp('8c8c98', 'b0b0bc', 'd0d0da', 'e8e8ee', 'f8f8fb', 'ffffff'),
+    'wood': ramp('1d120e', '35211a', '523528', '74503a', '946c4e', 'b48c68'),
+    'linen': ramp('2c2620', '4a4034', '6e604e', '94836a', 'b8a688', 'd6c6a8'),
+    'beard': ramp('2a120a', '4c2212', '74361c', '9c4f2a', 'c26e40', 'e09466'),
+    'cape': ramp('140c28', '261646', '3c2470', '56379a', '7650be', '9c78dc'),
     'vein': ramp('1590dc', '3cc2fb', '86e4ff', 'c9f6ff', 'ffffff', 'ffffff'),
 }
 STYLE = {'fur': 'fur', 'fur_d': 'fur', 'mane': 'strand', 'skull': 'bone', 'tooth': 'tooth', 'flesh': 'flesh', 'dark': 'plain',
-         'stone': 'stone', 'stone_v': 'stone', 'shard': 'facet', 'glare': 'plain', 'obsid': 'stone', 'obsid_v': 'stone', 'marble': 'stone', 'basalt': 'stone', 'basalt_v': 'stone', 'porcelain': 'bone', 'gilt': 'metal'}
-GLOWS = {'shard', 'glare'}
+         'stone': 'stone', 'stone_v': 'stone', 'shard': 'facet', 'glare': 'plain', 'obsid': 'stone', 'obsid_v': 'stone', 'marble': 'stone', 'basalt': 'stone', 'basalt_v': 'stone', 'porcelain': 'bone', 'gilt': 'metal', 'coat': 'cloth', 'wood': 'cloth', 'linen': 'cloth', 'beard': 'strand', 'cape': 'cloth', 'coat_d': 'cloth', 'shirt': 'cloth', 'skin': 'soft', 'hair': 'strand', 'paper': 'soft', 'onyx': 'facet', 'white': 'facet'}
+GLOWS = {'shard', 'glare', 'white'}
 ALIAS = {'basalt_v': 'basalt', 'stone_v': 'stone', 'obsid_v': 'obsid'}
 
 
@@ -117,6 +129,12 @@ def paint(img, glow, x0, y0, w, h, mat, face, seed, level):
                     v += .2 if y == 0 or x == 0 else -.16
                 if (x, y) in crack:
                     v -= .3
+            elif style == 'cloth':
+                v += .05 * math.sin(x * .9 + big(x, y) * 5) + (fine(x, y) - .5) * .06
+                if edge:
+                    v += .12 if y == 0 or x == 0 else -.12
+            elif style == 'soft':
+                v += .16 + (fine(x, y) - .5) * .06
             elif style == 'metal':
                 v += .1 + .16 * math.sin((x + y * 1.6) * .35 + big(x, y) * 3)
                 if edge:

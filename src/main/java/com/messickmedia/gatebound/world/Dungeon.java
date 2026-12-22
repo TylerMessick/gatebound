@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import com.messickmedia.gatebound.Net;
 import com.messickmedia.gatebound.Progress;
@@ -33,6 +34,11 @@ import com.messickmedia.gatebound.entity.Hollowmaw;
 public final class Dungeon {
     private Dungeon() {}
 
+    /** One gate in ten hides a second dungeon. */
+    public static final int DOUBLE_CHANCE = 10;
+    public static boolean FORCE_DOUBLE;
+    /** A cleared dungeon stays open for one Minecraft hour's worth of looting (scaled to three minutes). */
+    private static final int CLOSE_AFTER = 20 * 180;
     public static final int SPACING = 1024, FLOOR = 40, BOSS_Z = 118;
     private static final String SLOT = "gatebound_slot", BOSS = "gatebound_boss";
 
@@ -51,15 +57,19 @@ public final class Dungeon {
     public static void enter(ServerPlayer p, GateEntity gate) {
         ServerLevel dim = level(p.server);
         if (dim == null) return;
+        if (!Progress.of(p).awakened()) {
+            Net.notice(p, Net.INFO, "The gate pushes you back", "Only licensed hunters can enter. Find an Assessor in a town.");
+            Vec3 away = p.position().subtract(gate.position()).multiply(1, 0, 1).normalize();
+            p.setDeltaMovement(away.x * 0.9, 0.35, away.z * 0.9);
+            p.hurtMarked = true;
+            return;
+        }
         WorldState state = WorldState.get(p.server);
         if (gate.slot < 0) {
             gate.slot = state.nextSlot++;
             state.setDirty();
             build(dim, gate.slot, p.getRandom().nextLong());
         }
-        boolean fresh = !Progress.of(p).awakened();
-        if (fresh) Progress.awaken(p);
-        else Progress.rollPlayer(p);
         CompoundTag ret = new CompoundTag();
         ret.putString("dim", p.level().dimension().location().toString());
         ret.putDouble("x", p.getX() - Math.sin(Math.toRadians(-p.getYRot())) * 2.5);
@@ -67,8 +77,9 @@ public final class Dungeon {
         ret.putDouble("z", p.getZ() - Math.cos(Math.toRadians(p.getYRot())) * 2.5);
         p.getPersistentData().put("gatebound_return", ret);
         BlockPos o = origin(gate.slot);
-        p.teleportTo(dim, o.getX() + 0.5, o.getY() + 1, o.getZ() - 3 + 0.5, 0, 0);
-        Net.notice(p, Net.QUEST, "QUEST: E-RANK GATE", "Clear the three chambers, then kill the den alpha.");
+        p.teleportTo(dim, o.getX() + 0.5, o.getY() + 1, o.getZ() + 1.5, 0, 0);
+        Net.notice(p, Net.QUEST, "E-RANK DUNGEON", "Clear the chambers and kill the boss. This gate lets you leave.");
+        Progress.rollPlayer(p);
     }
 
     public static void leave(ServerPlayer p) {
@@ -112,6 +123,12 @@ public final class Dungeon {
             for (int k = 0; k < counts[i]; k++) {
                 spawn(level, Reg.GLOOMFANG.get(), o.offset(rng.nextInt(7) - 3, 1, 24 + i * 28 + rng.nextInt(7) - 2), slot);
             }
+        }
+        exit(level, o.offset(0, 1, -4)); // a blue gate can be left at any time
+        boolean second = FORCE_DOUBLE || rng.nextInt(DOUBLE_CHANCE) == 0;
+        if (second) {
+            Temple.build(level, o.offset(0, 0, Temple.Z));
+            WorldState.get(level.getServer()).temples.put(slot, Temple.HIDDEN);
         }
         Hollowmaw boss = (Hollowmaw) spawn(level, Reg.HOLLOWMAW.get(), o.offset(0, 1, BOSS_Z + 6), slot);
         if (boss != null) boss.getPersistentData().putBoolean(BOSS, true);
@@ -170,6 +187,10 @@ public final class Dungeon {
             boolean edge = Math.abs(p.getX() - c.getX()) > hx - 4 || Math.abs(p.getZ() - c.getZ()) > hz - 4;
             boolean path = Math.abs(p.getX() - c.getX()) < 4;
             if (!edge || path) continue;
+            if (theme >= 0 && Build.noise(p, slot + 91) < (theme == 3 ? 5 : 7)) {
+                Build.set(level, p, Reg.MANA_CRYSTAL_BLOCK.get().defaultBlockState());
+                continue;
+            }
             if (theme == 0 && n < 9) { // crystal cavern
                 Build.set(level, p, Blocks.AMETHYST_BLOCK.defaultBlockState());
                 Build.set(level, p.above(), Blocks.AMETHYST_CLUSTER.defaultBlockState());
@@ -215,7 +236,7 @@ public final class Dungeon {
         }
     }
 
-    private static void corridor(ServerLevel level, BlockPos o, int z0, int z1) {
+    static void corridor(ServerLevel level, BlockPos o, int z0, int z1) {
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-4, -1, z0), o.offset(4, 6, z1))) {
             int dx = Math.abs(p.getX() - o.getX()), dy = p.getY() - o.getY();
             if (dx <= 2 && dy >= 1 && dy <= 4) Build.set(level, p, Blocks.AIR.defaultBlockState());
@@ -231,7 +252,19 @@ public final class Dungeon {
         return level.players().stream().filter(p -> slotAt(p.getX()) == slot).toList();
     }
 
+    /** Every magic beast carries an essence stone in its body. */
+    private static void essence(GateMonster m) {
+        boolean boss = m instanceof Hollowmaw;
+        ItemEntity stone = new ItemEntity(m.level(), m.getX(), m.getY() + 0.6, m.getZ(), new ItemStack(boss ? Reg.ESSENCE_BOSS.get() : Reg.ESSENCE.get()));
+        stone.setGlowingTag(true);
+        m.level().addFreshEntity(stone);
+        if (boss) m.level().addFreshEntity(new ItemEntity(m.level(), m.getX(), m.getY() + 0.6, m.getZ(), new ItemStack(Reg.ESSENCE.get(), 3)));
+    }
+
     public static void onMonsterDeath(GateMonster m) {
+        if (m.isAlly()) return;
+        if (!m.level().isClientSide) essence(m);
+        if (!m.getPersistentData().contains(SLOT) && m.getLastHurtByMob() instanceof ServerPlayer p) Progress.addXp(p, m.xpValue());
         if (!(m.level() instanceof ServerLevel level) || !level.dimension().equals(Reg.GATE_DIM)
                 || !m.getPersistentData().contains(SLOT)) return;
         int slot = m.getPersistentData().getInt(SLOT);
@@ -240,19 +273,14 @@ public final class Dungeon {
         WorldState state = WorldState.get(level.getServer());
         BlockPos o = origin(slot);
         if (m.getPersistentData().getBoolean(BOSS)) {
-            BlockPos c = o.offset(0, 1, BOSS_Z + 10); // at the back, clear of the fight
-            ItemEntity core = new ItemEntity(level, m.getX(), m.getY() + 1, m.getZ(), new ItemStack(Reg.CORE.get()));
-            core.setGlowingTag(true);
-            level.addFreshEntity(core);
-            GateEntity exit = new GateEntity(Reg.GATE.get(), level);
-            exit.setPos(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
-            exit.setExit();
-            level.addFreshEntity(exit);
+            exit(level, o.offset(-10, 1, BOSS_Z));
+            state.closing.put(slot, level.getGameTime() + CLOSE_AFTER);
+            state.setDirty();
             players.forEach(p -> {
                 Progress.addXp(p, 60);
-                Net.notice(p, Net.QUEST, "GATE CLEARED", "Take the alpha's core and step into the gate.");
+                Net.notice(p, Net.QUEST, "DUNGEON CLEARED", "The gate closes in three minutes. Mine what you can.");
             });
-            removeEntranceGates(level.getServer(), slot);
+            Temple.reveal(level, slot);
             return;
         }
         int left = state.remaining.getOrDefault(slot, 1) - 1;
@@ -264,6 +292,47 @@ public final class Dungeon {
         } else {
             players.forEach(p -> Net.notice(p, Net.INFO, "QUEST", left + " hunters of the pack remain"));
         }
+    }
+
+    private static void exit(ServerLevel level, BlockPos at) {
+        GateEntity gate = new GateEntity(Reg.GATE.get(), level);
+        gate.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        gate.setExit();
+        level.addFreshEntity(gate);
+    }
+
+    /** Closes cleared dungeons when their time is up, unless someone is still inside the temple. */
+    public static void tick(net.minecraft.server.MinecraftServer server) {
+        ServerLevel level = level(server);
+        if (level == null) return;
+        WorldState state = WorldState.get(server);
+        for (var e : List.copyOf(state.closing.entrySet())) {
+            long left = e.getValue() - level.getGameTime();
+            int slot = e.getKey();
+            if (left > 0) {
+                if (left <= 600 && left > 580) inSlot(level, slot).forEach(p -> Net.notice(p, Net.INFO, "GATE", "Closing in 30 seconds."));
+                continue;
+            }
+            if (Temple.phase(slot) > 0) continue;
+            state.closing.remove(slot);
+            removeEntranceGates(server, slot);
+            inSlot(level, slot).forEach(Dungeon::leave);
+        }
+    }
+
+    /** Seven days unanswered: everything inside comes out. */
+    public static void dungeonBreak(ServerLevel level, GateEntity gate) {
+        BlockPos at = gate.blockPosition();
+        for (int i = 0; i < 9; i++) {
+            Mob m = (i == 8 ? Reg.HOLLOWMAW.get() : Reg.GLOOMFANG.get()).create(level);
+            if (m == null) continue;
+            m.moveTo(at.getX() + 0.5 + Math.cos(i) * 2.5, at.getY(), at.getZ() + 0.5 + Math.sin(i) * 2.5, i * 40, 0);
+            m.setPersistenceRequired();
+            level.addFreshEntity(m);
+        }
+        level.players().stream().filter(p -> p.distanceToSqr(gate) < 200 * 200)
+                .forEach(p -> Net.notice(p, Net.QUEST, "DUNGEON BREAK", "A gate was left too long. Its monsters are outside."));
+        gate.discard();
     }
 
     public static void removeEntranceGates(net.minecraft.server.MinecraftServer server, int slot) {

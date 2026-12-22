@@ -152,4 +152,4 @@ if __name__ == '__main__':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from models import ALL
     for m in ALL:
-        if m.name != 'gate': report(m)
+        if m.name not in ('gate', 'bolt', 'eval_stone'): report(m)
