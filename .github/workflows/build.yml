@@ -5,6 +5,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,6 +25,8 @@ jobs:
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:2\ntutorialStep:none\njoinedFirstServer:true\n' > run-smoke/options.txt
           timeout 1500 xvfb-run -a -s "-screen 0 854x480x24" ./gradlew runSmokeClient --no-daemon > client.log 2>&1 || true
           grep SMOKE client.log > smoke.log || true
+          grep -nE 'ERROR|FATAL|Exception|Caused by' client.log | head -60 || true
+          tail -40 client.log
           cat smoke.log
           grep -q 'SMOKE DONE' smoke.log && ! grep -q 'SMOKE FAIL' smoke.log
       - name: Publish logs and screenshots
@@ -32,15 +36,11 @@ jobs:
           cp run-smoke/screenshots/*.png /tmp/out/screenshots/ 2>/dev/null || true
           cp -r run-smoke/crash-reports /tmp/out/ 2>/dev/null || true
           ls /tmp/out/screenshots/*.png >/dev/null 2>&1 && montage -label '%t' /tmp/out/screenshots/*.png -tile 3x -geometry 570x320+4+4 /tmp/out/montage.jpg || true
-          git config user.name ci && git config user.email ci@users.noreply.github.com
-          git checkout --orphan smoke-log && git rm -rfq --cached . >/dev/null && git clean -fdxq -e build
-          cp -r /tmp/out/* . && git add -f client.log smoke.log build.log screenshots *.jpg crash-reports 2>/dev/null; git add -f *.log
-          git commit -qm "smoke ${GITHUB_SHA}" && git push -f origin smoke-log
+          bash tools/ci/publish.sh smoke-log /tmp/out
       - name: Publish jar
         run: |
           mkdir -p /tmp/jar && cp build/libs/*.jar /tmp/jar/
-          git checkout --orphan jar && git rm -rfq --cached . >/dev/null && git clean -fdxq
-          cp /tmp/jar/*.jar . && git add -f *.jar && git commit -qm "jar ${GITHUB_SHA}" && git push -f origin jar
+          bash tools/ci/publish.sh jar /tmp/jar
       - name: Fail on smoke problems
         if: steps.smoke.outcome == 'failure'
         run: exit 1
