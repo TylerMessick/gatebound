@@ -1,0 +1,81 @@
+SMOKE town BlockPos{x=113, y=139, z=-74}
+SMOKE shot 01_town
+SMOKE shot 02_square
+SMOKE shot 03_smith
+SMOKE shot 04_artificer
+SMOKE PASS artificer in shop
+SMOKE shot 05_trade
+SMOKE PASS evaluation stone in hall
+SMOKE shot 06_measuring
+SMOKE PASS evaluated, not a Player
+SMOKE shot 07_result
+SMOKE PASS first gate outside town
+SMOKE shot 08_gate
+SMOKE PASS inside the dungeon
+SMOKE PASS eight gloomfangs
+SMOKE shot 09_entry
+SMOKE shot class_fighter_1
+SMOKE shot attack_gloomfang_pounce
+SMOKE PASS Fighter used mana
+SMOKE shot class_fighter_2
+SMOKE shot class_tank_1
+SMOKE shot attack_gloomfang_tail
+SMOKE PASS Tank used mana
+SMOKE shot class_tank_2
+SMOKE shot class_assassin_1
+SMOKE shot attack_gloomfang_bite
+SMOKE PASS Assassin used mana
+SMOKE shot class_assassin_2
+SMOKE shot class_ranger_1
+SMOKE PASS Ranger used mana
+SMOKE shot class_ranger_2
+SMOKE PASS Ranger right click fires
+SMOKE shot class_mage_1
+SMOKE PASS Mage used mana
+SMOKE shot class_mage_2
+SMOKE PASS Mage right click fires
+SMOKE shot class_healer_1
+SMOKE PASS Healer used mana
+SMOKE shot class_healer_2
+SMOKE PASS Healer right click fires
+SMOKE shot class_pyromancer_1
+SMOKE PASS Pyromancer used mana
+SMOKE shot class_pyromancer_2
+SMOKE PASS Pyromancer right click fires
+SMOKE shot class_necromancer_1
+SMOKE PASS Necromancer used mana
+SMOKE shot class_necromancer_2
+SMOKE PASS Necromancer right click fires
+SMOKE shot class_summoner_1
+SMOKE PASS Summoner used mana
+SMOKE shot class_summoner_2
+SMOKE PASS Summoner right click fires
+SMOKE shot 10_essence
+SMOKE PASS rooms cleared
+SMOKE PASS essence stones dropped
+SMOKE shot attack_hollowmaw_charge
+SMOKE shot attack_hollowmaw_claw
+SMOKE shot 11_boss
+SMOKE shot attack_hollowmaw_howl
+SMOKE shot attack_hollowmaw_leap
+SMOKE attacks seen [gloomfang_bite, gloomfang_pounce, gloomfang_tail, hollowmaw_charge, hollowmaw_claw, hollowmaw_howl, hollowmaw_leap], hits taken 24
+SMOKE PASS all seven attacks used
+SMOKE PASS attacks connect
+SMOKE shot 12_second_passage
+SMOKE PASS boss essence dropped
+SMOKE shot 13_temple
+SMOKE shot 14_first_law
+SMOKE PASS crouching is spared
+SMOKE PASS second law
+SMOKE shot 15_second_law
+SMOKE shot 16_judge
+SMOKE PASS cantors protect
+SMOKE PASS third law
+SMOKE shot 17_statues
+SMOKE shot 18_offer
+SMOKE PASS System offer shown
+SMOKE PASS a Player, back outside
+SMOKE shot 19_player
+SMOKE PASS gained levels
+SMOKE shot 20_status
+SMOKE DONE
