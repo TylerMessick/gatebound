@@ -37,6 +37,7 @@ public final class ServerEvents {
         int t = server.getTickCount();
         Temple.tick(server);
         if (t % 20 == 0) Dungeon.tick(server);
+        if (t % 10 == 4) Towns.tick(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (t % 10 == 0) Skills.regen(p);
             if (t % 40 == 7) Towns.tick(p);
@@ -53,11 +54,7 @@ public final class ServerEvents {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         Progress.apply(p);
         Net.sync(p);
-        if (!Progress.of(p).awakened()) Scheduler.in(40, () -> {
-            BlockPos town = Towns.first(p.server);
-            p.sendSystemMessage(Component.literal("You feel mana in your body. The Hunters Association can measure it in the town near "
-                    + town.getX() + ", " + town.getZ() + ".").withStyle(net.minecraft.ChatFormatting.AQUA));
-        });
+        if (!Progress.of(p).awakened()) Scheduler.in(40, () -> Towns.welcome(p));
     }
 
     @SubscribeEvent
@@ -128,6 +125,7 @@ public final class ServerEvents {
         Combat.clear();
         Skills.clear();
         Temple.clear();
+        Towns.clear();
     }
 
     @SubscribeEvent
@@ -157,8 +155,13 @@ public final class ServerEvents {
                 }))
                 .then(Commands.literal("town").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
-                    BlockPos t = Towns.ensure(p.server);
-                    p.teleportTo(p.server.overworld(), t.getX() + 0.5, t.getY() + 1, t.getZ() + 0.5, 180, 0);
+                    var towns = com.messickmedia.gatebound.world.WorldState.get(p.server).towns;
+                    if (towns.isEmpty()) {
+                        Towns.welcome(p);
+                        return 0;
+                    }
+                    BlockPos t = towns.get(0);
+                    p.teleportTo(p.server.overworld(), t.getX() + 0.5, t.getY() + 1, t.getZ() + 5.5, 180, 0);
                     return 1;
                 }))
                 .then(Commands.literal("xp").then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000)).executes(c -> {

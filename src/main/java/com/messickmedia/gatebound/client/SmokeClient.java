@@ -41,7 +41,6 @@ import com.messickmedia.gatebound.entity.Sentinel;
 import com.messickmedia.gatebound.entity.TownFolk;
 import com.messickmedia.gatebound.world.Dungeon;
 import com.messickmedia.gatebound.world.Temple;
-import com.messickmedia.gatebound.world.Towns;
 import com.messickmedia.gatebound.world.WorldState;
 
 /** CI only (-Dgatebound.smoke=true): plays 0.1 from the town to the temple's offer, taking screenshots. */
@@ -52,7 +51,8 @@ public final class SmokeClient {
     private static final boolean ON = Boolean.getBoolean("gatebound.smoke");
     private static final List<Step> STEPS = new ArrayList<>();
     private static boolean opened;
-    private static int tick, next;
+    private static int tick, next, last;
+    private static java.util.function.BooleanSupplier hold;
 
     private static volatile boolean fighting;
     private static final java.util.Set<String> SEEN = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -122,28 +122,33 @@ public final class SmokeClient {
                 .min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null);
     }
 
+    private static BlockPos town(ServerPlayer p) {
+        return WorldState.get(p.server).towns.get(0);
+    }
+
     private static void script() {
+        step(20, () -> hold = () -> !WorldState.get(Minecraft.getInstance().getSingleplayerServer()).towns.isEmpty());
         step(60, () -> server(p -> {
             p.server.overworld().setDayTime(3000);
             p.setNoGravity(true);
-            BlockPos t = Towns.ensure(p.server);
+            BlockPos t = town(p);
             log("town " + t);
             tp(p, t.getX() + 0.5, t.getY() + 22, t.getZ() + 44, 180, 32);
         }));
         step(200, () -> shot("01_town"));
         step(5, () -> server(p -> {
             p.setNoGravity(false);
-            BlockPos t = Towns.first(p.server);
+            BlockPos t = town(p);
             tp(p, t.getX() + 0.5, t.getY() + 1, t.getZ() + 6.5, 180, -4);
         }));
         step(60, () -> shot("02_square"));
         step(5, () -> server(p -> {
-            BlockPos t = Towns.first(p.server);
+            BlockPos t = town(p);
             tp(p, t.getX() - 7.5, t.getY() + 1, t.getZ() - 2.5, 90, 4);
         }));
         step(40, () -> shot("03_smith"));
         step(5, () -> server(p -> {
-            BlockPos t = Towns.first(p.server);
+            BlockPos t = town(p);
             tp(p, t.getX() + 8.5, t.getY() + 1, t.getZ() - 2.5, -90, 4);
         }));
         step(40, () -> shot("04_artificer"));
@@ -157,7 +162,7 @@ public final class SmokeClient {
         step(5, () -> {
             Minecraft.getInstance().player.closeContainer();
             server(p -> {
-                BlockPos t = Towns.first(p.server);
+                BlockPos t = town(p);
                 tp(p, t.getX() + 0.5, t.getY() + 1, t.getZ() - 11.6, 180, 8);
             });
         });
@@ -336,14 +341,23 @@ public final class SmokeClient {
             return;
         }
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
-        tick++;
+        int now = mc.getSingleplayerServer().getTickCount();
+        if (now == last) return;
+        if (hold != null) { // waiting for the server to finish something
+            last = now;
+            if (!hold.getAsBoolean()) return;
+            hold = null;
+        }
+        tick += last == 0 ? 1 : now - last; // follow the server's clock, not the frame rate
+        last = now;
         server(SmokeClient::watch);
         LATER.removeIf(l -> {
             if (l.at() > tick) return false;
             l.run().run();
             return true;
         });
-        while (!STEPS.isEmpty() && STEPS.get(0).at() <= tick) {
+        if (!STEPS.isEmpty() && STEPS.get(0).at() <= tick) {
+            tick = STEPS.get(0).at(); // never skip ahead of a step
             Step s = STEPS.remove(0);
             try {
                 s.run().run();

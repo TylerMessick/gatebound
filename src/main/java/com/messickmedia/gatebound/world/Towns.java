@@ -1,19 +1,25 @@
 package com.messickmedia.gatebound.world;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -26,6 +32,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import com.messickmedia.gatebound.Net;
+import com.messickmedia.gatebound.Progress;
 import com.messickmedia.gatebound.Reg;
 import com.messickmedia.gatebound.entity.EvalStone;
 import com.messickmedia.gatebound.entity.GateEntity;
@@ -40,17 +47,62 @@ public final class Towns {
 
     private static final int R = 21, CLEAR = 16;
 
-    /** Checks for a village bell near the player and builds its district the first time. */
+    /** Places whose surroundings are being generated in the background before a town is built there. */
+    private static final Map<ChunkPos, BlockPos> PENDING = new HashMap<>();
+
+    /** Asks for a town here. Nothing is built until every chunk it touches has loaded, so the game never stalls. */
+    private static void request(ServerLevel level, BlockPos at) {
+        ChunkPos c = new ChunkPos(at);
+        if (PENDING.putIfAbsent(c, at) == null) level.getChunkSource().addRegionTicket(TicketType.FORCED, c, 8, c);
+    }
+
+    public static void tick(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        for (var e : List.copyOf(PENDING.entrySet())) {
+            ChunkPos c = e.getKey();
+            boolean ready = true;
+            for (int x = -6; x <= 6 && ready; x++) for (int z = -6; z <= 6 && ready; z++) ready = level.getChunkSource().getChunkNow(c.x + x, c.z + z) != null;
+            if (!ready) continue;
+            PENDING.remove(c);
+            BlockPos square = build(level, bell(level, e.getValue()));
+            level.getChunkSource().removeRegionTicket(TicketType.FORCED, c, 8, c);
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) if (!Progress.of(p).awakened()) invite(p, square);
+        }
+    }
+
+    public static void clear() {
+        PENDING.clear();
+    }
+
+    /** Points a new hunter at the nearest town, founding the first one if the world has none. */
+    public static void welcome(ServerPlayer p) {
+        WorldState state = WorldState.get(p.server);
+        if (!state.towns.isEmpty()) {
+            state.towns.stream().min(java.util.Comparator.comparingDouble(t -> flat(t, p.blockPosition()))).ifPresent(t -> invite(p, t));
+            return;
+        }
+        ServerLevel level = p.server.overworld();
+        if (state.village == null) {
+            BlockPos spawn = level.getSharedSpawnPos();
+            BlockPos found = level.findNearestMapStructure(StructureTags.VILLAGE, spawn, 1, false);
+            state.village = found != null && flat(found, spawn) < 350 ? found : spawn; // too far to walk: found one here
+            state.setDirty();
+        }
+        request(level, state.village);
+    }
+
+    private static void invite(ServerPlayer p, BlockPos t) {
+        p.sendSystemMessage(Component.literal("You feel mana in your body. The Hunters Association can measure it in the town at "
+                + t.getX() + ", " + t.getY() + ", " + t.getZ() + ".").withStyle(ChatFormatting.AQUA));
+    }
+
+    /** Villages become towns the first time someone comes near their bell. */
     public static void tick(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         if (level != p.server.overworld()) return;
         WorldState state = WorldState.get(p.server);
-        if (state.village != null && state.towns.isEmpty() && flat(p.blockPosition(), state.village) < 64) {
-            build(level, bell(level, state.village));
-            return;
-        }
         level.getPoiManager().findClosest(h -> h.is(PoiTypes.MEETING), p.blockPosition(), 48, PoiManager.Occupancy.ANY).ifPresent(b -> {
-            if (state.towns.stream().allMatch(t -> flat(t, b) > 180)) build(level, b);
+            if (state.towns.stream().allMatch(t -> flat(t, b) > 180) && PENDING.values().stream().allMatch(t -> flat(t, b) > 180)) request(level, b);
         });
     }
 
@@ -61,29 +113,6 @@ public final class Towns {
     private static BlockPos bell(ServerLevel level, BlockPos near) {
         return level.getPoiManager().findClosest(h -> h.is(PoiTypes.MEETING), near, 80, PoiManager.Occupancy.ANY)
                 .orElseGet(() -> new BlockPos(near.getX(), top(level, near.getX(), near.getZ()), near.getZ()));
-    }
-
-    /** The town a new hunter is sent to: the village nearest spawn, or a spot near spawn when there is none. */
-    public static BlockPos first(MinecraftServer server) {
-        WorldState state = WorldState.get(server);
-        if (!state.towns.isEmpty()) return state.towns.get(0);
-        if (state.village == null) {
-            ServerLevel level = server.overworld();
-            BlockPos found = level.findNearestMapStructure(StructureTags.VILLAGE, level.getSharedSpawnPos(), 64, false);
-            state.village = found != null ? found : level.getSharedSpawnPos();
-            state.setDirty();
-        }
-        return state.village;
-    }
-
-    /** Builds the first town now if needed and returns its square. */
-    public static BlockPos ensure(MinecraftServer server) {
-        WorldState state = WorldState.get(server);
-        if (!state.towns.isEmpty()) return state.towns.get(0);
-        ServerLevel level = server.overworld();
-        BlockPos v = first(server);
-        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) level.getChunk((v.getX() >> 4) + x, (v.getZ() >> 4) + z);
-        return build(level, bell(level, v));
     }
 
     /** Height of the ground itself, under trees, leaves and snow. */
@@ -102,7 +131,7 @@ public final class Towns {
     private static BlockPos site(ServerLevel level, BlockPos bell) {
         BlockPos best = null;
         double score = Double.MAX_VALUE;
-        for (int ring = 46; ring <= 76; ring += 10) {
+        for (int ring = 46; ring <= 66; ring += 10) {
             for (int i = 0; i < 16; i++) {
                 double a = Math.PI * 2 * i / 16;
                 int cx = bell.getX() + (int) (Math.cos(a) * ring), cz = bell.getZ() + (int) (Math.sin(a) * ring);
