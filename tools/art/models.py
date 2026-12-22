@@ -40,29 +40,29 @@ def gloomfang():
     m.cube(neck, 'mane', (5, 6, 1), (0, 10.4, -10.6), rot=(-16, 0, 0))
     head = m.bone('head', (0, 16, -11), 'neck')
     m.cube(head, 'fur', (7, 6, 6), (0, 16.2, -13.2))
-    m.cube(head, 'skull', (6, 2, 7), (0, 19.2, -14), rot=(12, 0, 0))
-    m.cube(head, 'skull', (4, 2, 8), (0, 17.2, -19.4), rot=(9, 0, 0))
-    m.cube(head, 'skull', (5, 1, 3), (0, 18.5, -17), rot=(22, 0, 0))
-    m.cube(head, 'fur_d', (4, 3, 7), (0, 15.2, -19))
-    m.cube(head, 'dark', (2, 1, 1), (0, 16.9, -23.2))
+    m.cube(head, 'skull', (6, 2, 7), (0, 20, -13.4))
+    m.cube(head, 'skull', (4, 2, 7), (0, 17.4, -19.6))
+    m.cube(head, 'skull', (2, 1, 5), (0, 18.8, -19.6))
+    m.cube(head, 'fur_d', (3, 3, 6), (0, 15, -19))
+    m.cube(head, 'dark', (2, 1, 1), (0, 17.4, -23))
     for s in (-1, 1):
-        m.cube(head, 'skull', (1, 3, 5), (s * 3.6, 14.6, -14), rot=(0, s * 7, 0))
-        m.cube(head, 'skull', (3, 1, 5), (s * 2.9, 19.3, -16.2), rot=(12, 0, s * -22))
-        m.cube(head, 'dark', (3, 3, 2), (s * 2.6, 17.2, -15.9))
-        m.cube(head, 'glare', (2, 1, 1), (s * 3.1, 17.3, -16.7), rot=(0, 0, s * -20))
-        m.cube(head, 'glare', (1, 1, 2), (s * 3.8, 17.5, -15.6), rot=(12, 0, 0))
+        m.cube(head, 'skull', (1, 3, 5), (s * 3.8, 14.8, -13.8))
+        m.cube(head, 'skull', (3, 1, 3), (s * 2.9, 19.4, -17.6), rot=(0, 0, s * -20))
+        m.cube(head, 'dark', (2, 2, 1), (s * 2.9, 17.6, -16.2))
+        m.cube(head, 'glare', (2, 1, 1), (s * 3.1, 17.7, -16.7), rot=(0, 0, s * -18))
+        m.cube(head, 'glare', (1, 1, 1), (s * 3.3, 17.8, -15.6))
         m.seg(head, 'fur', (s * 2.8, 18.5, -11.4), (s * 4.4, 22.5, -8.6), 3, 2)
         m.seg(head, 'fur_d', (s * 4.2, 22, -9), (s * 4.9, 25, -5.8), 2, 1)
-        for z, h in ((-22.2, 3), (-20.4, 2), (-18.8, 2), (-17.2, 1)):
-            m.cube(head, 'tooth', (1, h, 1), (s * 1.6, 13.9 - h / 2, z))
+        for z, h in ((-21.4, 2), (-19.8, 1), (-18.2, 2), (-16.8, 1)):
+            m.cube(head, 'tooth', (1, h, 1), (s * 1.3, 13.8 - h / 2, z))
     jaw = m.bone('jaw', (0, 14, -14), 'head')
-    m.cube(jaw, 'fur_d', (4, 2, 9), (0, 11.9, -18))
-    m.cube(jaw, 'flesh', (3, 1, 8), (0, 13.2, -17.8))
-    m.cube(jaw, 'skull', (3, 1, 4), (0, 10.7, -20.6))
-    m.cube(jaw, 'mane', (3, 3, 1), (0, 9.8, -16.6), rot=(-20, 0, 0))
+    m.cube(jaw, 'fur_d', (4, 2, 7), (0, 11, -17.4))
+    m.cube(jaw, 'flesh', (1, 1, 6), (0, 12.2, -17.4))
+    m.cube(jaw, 'skull', (3, 2, 2), (0, 10.9, -21.4))
+    m.cube(jaw, 'mane', (3, 3, 1), (0, 9, -16.2), rot=(-20, 0, 0))
     for s in (-1, 1):
-        m.cube(jaw, 'tooth', (1, 3, 1), (s * 1.7, 14, -21.8), rot=(0, 0, s * 8))
-        m.cube(jaw, 'tooth', (1, 1, 1), (s * 1.6, 13.4, -19.4))
+        m.cube(jaw, 'tooth', (1, 4, 1), (s * 2.3, 13, -20.6))
+        m.cube(jaw, 'tooth', (1, 1, 1), (s * 2.2, 12.3, -18.6))
     for name, s, front in (('leg_fl', 1, True), ('leg_fr', -1, True), ('leg_bl', 1, False), ('leg_br', -1, False)):
         if front:
             x = s * 4.9
@@ -128,7 +128,7 @@ def gloomfang():
     m.anim('pounce', 1.5, False, {
         'body': {'r': {0: Z, 0.6: [8, 0, 0], 0.75: [-24, 0, 0], 1.0: [16, 0, 0], 1.5: Z},
                  'p': {0: Z, 0.6: [0, -3.5, 2], 0.75: [0, 2, -2], 1.0: [0, 0, -2], 1.15: [0, -2, 0], 1.5: Z}},
-        'leg_fl': {'r': {0: Z, 0.6: [25, 0, 0], 0.75: [-60, 0, 0], 1.0: [-30, 0, 0], 1.5: Z}},
+        'leg_fl': {'r': {0: Z, 0.6: [25, 0, 0], 0.75: [-52, 0, 0], 1.0: [-30, 0, 0], 1.5: Z}},
         'leg_fr': {'r': {0: Z, 0.6: [25, 0, 0], 0.75: [-60, 0, 0], 1.0: [-30, 0, 0], 1.5: Z}},
         'leg_bl': {'r': {0: Z, 0.6: [-35, 0, 0], 0.75: [55, 0, 0], 1.0: [25, 0, 0], 1.5: Z}},
         'leg_br': {'r': {0: Z, 0.6: [-35, 0, 0], 0.75: [55, 0, 0], 1.0: [25, 0, 0], 1.5: Z}},
@@ -147,6 +147,7 @@ def gloomfang():
 
 # ------------------------------------------------------------------ Hollowmaw (den alpha)
 def hollowmaw():
+    YO, YI = 46, 14  # claw: arm held wide of the head, then across the front
     m = Model('hollowmaw', tex=2)
     m.bone('root', (0, 0, 0))
     hips = m.bone('hips', (0, 20, 8), 'root')
@@ -163,37 +164,36 @@ def hollowmaw():
     m.cube(chest, 'fur_d', (16, 12, 4), (0, 24.6, -12.2), rot=(-10, 0, 0))
     m.cube(chest, 'fur', (19, 9, 14), (0, 40, -2.4), rot=(-14, 0, 0))
     m.cube(chest, 'fur_d', (13, 5, 10), (0, 45, -.6), rot=(-20, 0, 0))
-    for rad, z, w, h, mat, lean in ((15, -8, 8, 12, 'fur', -34), (12.5, -12, 7, 11, 'mane', -24)):  # two-layer ruff
-        for a in range(-132, 133, 24):
+    for rad, z, w, h, mat, lean in ((15, -7, 6, 12, 'fur', -30), (12.5, -11.4, 6, 11, 'mane', -22)):  # two-layer ruff
+        for i, a in enumerate(range(-132, 133, 24)):
             q = math.radians(a)
-            m.cube(chest, mat, (w, h, 1), (math.sin(q) * rad, 31 + math.cos(q) * rad, z + abs(a) * .012), rot=(lean, 0, a))
+            m.cube(chest, mat, (w, h, 1), (math.sin(q) * rad, 31 + math.cos(q) * rad, z + (i % 2) * 1.5), rot=(lean, 0, a))
     for x, y, z, d, ln, w in [(0, 45, -1, (0, 1, .55), 19, 6), (-5, 44, -3, (-.5, 1, .4), 14, 5), (5, 44, -3, (.5, 1, .4), 15, 5),
                               (-3, 44, 4, (-.3, 1, 1), 13, 4), (4, 43, 5, (.4, 1, 1.1), 12, 4), (-9, 42, 0, (-1, .9, .4), 10, 4),
                               (9, 42, 0, (1, .9, .4), 9, 4), (0, 37, 7, (0, .8, 1), 9, 3)]:
         m.spike(chest, 'shard', (x, y, z), d, ln, w)
     head = m.bone('head', (0, 31, -12), 'chest')
     m.cube(head, 'fur', (13, 11, 10), (0, 31.4, -17))
-    m.cube(head, 'skull', (12, 4, 10), (0, 37.4, -17.6), rot=(11, 0, 0))
-    m.cube(head, 'skull', (8, 2, 8), (0, 40, -15.6), rot=(6, 0, 0))
-    m.cube(head, 'skull', (8, 4, 12), (0, 33.4, -26.4), rot=(9, 0, 0))
-    m.cube(head, 'skull', (4, 1, 11), (0, 35.6, -25.6), rot=(9, 0, 0))
-    m.cube(head, 'fur_d', (8, 5, 10), (0, 30, -26))
-    m.cube(head, 'flesh', (6, 1, 9), (0, 27.3, -25.8))
-    m.cube(head, 'skull', (8, 3, 2), (0, 30, -31.6))
+    m.cube(head, 'skull', (12, 3, 10), (0, 38.3, -17.4))
+    m.cube(head, 'skull', (8, 2, 7), (0, 40.7, -15.4))
+    m.cube(head, 'skull', (8, 4, 11), (0, 33, -26.5))      # snout
+    m.cube(head, 'skull', (4, 1, 9), (0, 35.4, -26))       # nose ridge
+    m.cube(head, 'skull', (6, 3, 1), (0, 33.2, -32.4))     # nose tip
+    m.cube(head, 'skull', (7, 2, 9), (0, 30.1, -26.4))     # upper jaw
+    m.cube(head, 'flesh', (5, 1, 8), (0, 28.8, -26.2))
+    m.cube(head, 'tooth', (1, 2, 1), (0, 28.3, -30.2))
     for s in (-1, 1):
-        m.cube(head, 'dark', (2, 2, 1), (s * 1.7, 32.7, -32.2), rot=(0, 0, s * 14))
-        m.cube(head, 'skull', (2, 5, 8), (s * 6.4, 30, -18.2), rot=(0, s * 6, 0))
-        m.cube(head, 'skull', (2, 3, 6), (s * 4.6, 29.8, -24.4), rot=(8, s * 8, 0))
-        m.cube(head, 'dark', (5, 5, 2), (s * 4.6, 34.6, -21.9), rot=(0, 0, s * -12))
-        m.cube(head, 'glare', (3, 2, 1), (s * 5, 34.5, -22.8), rot=(0, 0, s * -20))
-        m.cube(head, 'glare', (1, 2, 2), (s * 6.9, 35.2, -21.6))
-        m.cube(head, 'skull', (6, 2, 5), (s * 4.4, 38, -22), rot=(14, 0, s * -22))
-        for i, z in enumerate((-29.4, -27.4, -25.4, -23.4, -21.6)):
-            h = (3, 4, 2, 3, 2)[i]
-            m.cube(head, 'tooth', (1, h, 1), (s * 3.6, 27.8 - h / 2, z))
-        m.seg(head, 'tooth', (s * 3, 28.6, -31), (s * 3.3, 24, -31.8), 2)
-        m.seg(head, 'tooth', (s * 3.3, 24.6, -31.7), (s * 3.2, 21.8, -31.2), 1)
-        m.cube(head, 'tooth', (1, 2, 1), (s * 1, 27.8, -31.6))
+        m.cube(head, 'dark', (2, 2, 1), (s * 1.6, 33.1, -32.7))
+        m.cube(head, 'skull', (2, 5, 8), (s * 7.2, 30, -18))
+        m.cube(head, 'skull', (2, 3, 5), (s * 5.1, 30.6, -24.2))
+        m.cube(head, 'dark', (4, 4, 1), (s * 6, 34.4, -22.3))
+        m.cube(head, 'glare', (3, 2, 1), (s * 5.8, 34.3, -22.8), rot=(0, 0, s * -16))
+        m.cube(head, 'skull', (6, 2, 3), (s * 4.6, 37.5, -23.9), rot=(0, 0, s * -16))
+        for i, z in enumerate((-28.2, -26.4, -24.6, -22.8)):
+            h = (3, 2, 3, 2)[i]
+            m.cube(head, 'tooth', (1, h, 1), (s * 2.9, 29.4 - h / 2, z))
+        m.cube(head, 'tooth', (2, 4, 2), (s * 2.7, 27.9, -30.6))
+        m.cube(head, 'tooth', (1, 2, 1), (s * 2.7, 25.1, -30.6))
         m.seg(head, 'fur', (s * 6.6, 36, -14), (s * 11, 33.4, -9), 4, 2)
         hp = [(s * 5, 38.5, -16), (s * 11, 42, -14.4), (s * 16.4, 42.4, -18), (s * 18.4, 40.4, -24.6), (s * 16.6, 40.6, -31), (s * 14, 43, -34.4)]
         ws = (6, 5, 4, 3, 2)
@@ -204,19 +204,18 @@ def hollowmaw():
             m.spike(head, 'shard', hp[2], (-1, .5, -.3), 7, 3)
             m.spike(head, 'shard', hp[2], (.2, 1, -.4), 6, 2)
     jaw = m.bone('jaw', (0, 28, -17), 'head')
-    m.cube(jaw, 'fur_d', (9, 4, 14), (0, 23.9, -23.6))
-    m.cube(jaw, 'skull', (8, 3, 5), (0, 22.9, -29))
-    m.cube(jaw, 'skull', (10, 2, 8), (0, 24.9, -21.4))
-    m.cube(jaw, 'flesh', (7, 1, 12), (0, 26.2, -23.8))
-    m.cube(jaw, 'flesh', (3, 1, 9), (0, 26.9, -24.4), rot=(5, 0, 0))
-    m.cube(jaw, 'shard', (5, 2, 1), (0, 27.2, -18.4))
-    for z, h in ((-26, 7), (-22, 6)):
-        m.cube(jaw, 'mane', (7, h, 1), (0, 21.8 - h / 2 + 1, z), rot=(-26, 0, 0))
+    m.cube(jaw, 'fur_d', (9, 4, 12), (0, 23.6, -22.6))
+    m.cube(jaw, 'skull', (8, 3, 4), (0, 23.2, -27.8))
+    m.cube(jaw, 'skull', (10, 2, 7), (0, 23.8, -20.4))
+    m.cube(jaw, 'flesh', (5, 1, 9), (0, 25.8, -23.4))
+    m.cube(jaw, 'shard', (4, 1, 1), (0, 26.4, -18.6))
+    for z, h in ((-25.4, 6), (-21.4, 5)):
+        m.cube(jaw, 'mane', (7, h, 1), (0, 22.2 - h / 2, z), rot=(-26, 0, 0))
     for s in (-1, 1):
-        m.seg(jaw, 'tooth', (s * 4.2, 24.4, -29), (s * 5.4, 29.2, -30.6), 2)
-        m.seg(jaw, 'tooth', (s * 5.3, 28.8, -30.5), (s * 5.2, 32, -30.4), 1)
-        for z in (-26.6, -24.2, -21.8):
-            m.cube(jaw, 'tooth', (1, 2, 1), (s * 3.9, 27, z))
+        m.seg(jaw, 'tooth', (s * 4.8, 23.8, -28), (s * 5.6, 28, -28.8), 2)
+        m.seg(jaw, 'tooth', (s * 5.6, 28.4, -28.9), (s * 5.8, 30.6, -29), 1)
+        for z in (-25.4, -23.4):
+            m.cube(jaw, 'tooth', (1, 2, 1), (s * 3.9, 26.2, z))
     for s, n in ((1, 'l'), (-1, 'r')):
         x = s * 15
         arm = m.bone('arm_' + n, (s * 12, 33, -4), 'chest')
@@ -269,162 +268,209 @@ def hollowmaw():
     w = {'hips': {'p': {0: Z, 0.25: [0, 1.5, 0], 0.5: Z, 0.75: [0, 1.5, 0], 1.0: Z}},
          'chest': {'r': {0: [0, 5, 3], 0.5: [0, -5, -3], 1.0: [0, 5, 3]}},
          'head': {'r': {0: [2, -4, 0], 0.5: [2, 4, 0], 1.0: [2, -4, 0]}}}
-    walk(w, [('arm_l', 0), ('leg_r', 0), ('arm_r', 0.5), ('leg_l', 0.5)], 1.0, 30)
-    walk(w, [('fore_l', 0.3), ('fore_r', 0.8), ('shin_r', 0.3), ('shin_l', 0.8)], 1.0, 16)
+    walk(w, [('arm_l', 0), ('leg_l', 0.08), ('arm_r', 0.5), ('leg_r', 0.58)], 1.0, 22)
+    walk(w, [('fore_l', 0.3), ('fore_r', 0.8), ('shin_l', 0.35), ('shin_r', 0.85)], 1.0, 12)
     m.anim('walk', 1.0, True, w)
     # claw: right swipe (contact 0.7) then left swipe (contact 1.3)
     m.anim('claw', 2.0, False, {
-        'chest': {'r': {0: Z, 0.55: [-8, -30, 0], 0.7: [12, 28, 0], 1.15: [-6, 36, 0], 1.3: [14, -26, 0], 1.6: [10, -22, 0], 2.0: Z}},
-        'arm_r': {'r': {0: Z, 0.55: [-110, -20, 25], 0.7: [-55, 40, -20], 1.0: [-20, 30, -10], 2.0: Z}},
-        'fore_r': {'r': {0: Z, 0.55: [-55, 0, 0], 0.7: [-10, 0, 0], 2.0: Z}},
-        'arm_l': {'r': {0: Z, 0.9: [-40, 0, -10], 1.15: [-110, 20, -25], 1.3: [-55, -40, 20], 1.6: [-20, -30, 10], 2.0: Z}},
-        'fore_l': {'r': {0: Z, 1.15: [-55, 0, 0], 1.3: [-10, 0, 0], 2.0: Z}},
+        'chest': {'r': {0: Z, 0.55: [-8, -20, 0], 0.7: [8, 20, 0], 1.15: [-6, 20, 0], 1.3: [8, -20, 0], 1.6: [6, -14, 0], 2.0: Z}},
+        'arm_r': {'r': {0: Z, 0.55: [-88, YO, 34], 0.7: [-52, YI, 4], 1.0: [-20, 0, 4], 2.0: Z}},
+        'fore_r': {'r': {0: Z, 0.55: [-30, 0, 0], 0.7: [-10, 0, 0], 2.0: Z}},
+        'arm_l': {'r': {0: Z, 0.9: [-40, 0, -10], 1.15: [-88, -YO, -34], 1.3: [-52, -YI, -4], 1.6: [-20, 0, -4], 2.0: Z}},
+        'fore_l': {'r': {0: Z, 1.15: [-30, 0, 0], 1.3: [-10, 0, 0], 2.0: Z}},
         'jaw': {'r': {0: Z, 0.55: [30, 0, 0], 0.8: [8, 0, 0], 1.15: [30, 0, 0], 2.0: Z}}})
     # charge: paw the ground 0.9s, then run head-down until 1.9
-    ch = {'chest': {'r': {0: Z, 0.8: [14, 0, 0], 1.9: [24, 0, 0], 2.4: Z}},
+    ch = {'chest': {'r': {0: Z, 0.8: [6, 0, 0], 1.9: [24, 0, 0], 2.4: Z}},
           'head': {'r': {0: Z, 0.8: [10, 0, 0], 1.9: [-8, 0, 0], 2.4: Z}},
-          'arm_r': {'r': {0: Z, 0.2: [-50, 0, 0], 0.4: [30, 0, 0], 0.55: [-50, 0, 0], 0.75: [30, 0, 0], 0.9: Z,
-                          1.05: [-55, 0, 0], 1.2: [45, 0, 0], 1.35: [-55, 0, 0], 1.5: [45, 0, 0], 1.65: [-55, 0, 0], 1.8: [45, 0, 0], 2.4: Z}},
-          'arm_l': {'r': {0: Z, 0.9: Z, 1.05: [45, 0, 0], 1.2: [-55, 0, 0], 1.35: [45, 0, 0], 1.5: [-55, 0, 0], 1.65: [45, 0, 0], 1.8: [-55, 0, 0], 2.4: Z}},
-          'leg_r': {'r': {0: Z, 0.9: Z, 1.05: [30, 0, 0], 1.35: [-30, 0, 0], 1.65: [30, 0, 0], 2.4: Z}},
-          'leg_l': {'r': {0: Z, 0.9: Z, 1.05: [-30, 0, 0], 1.35: [30, 0, 0], 1.65: [-30, 0, 0], 2.4: Z}},
+          'arm_r': {'r': {0: Z, 0.2: [-50, 0, 0], 0.4: [16, 0, 0], 0.55: [-50, 0, 0], 0.75: [16, 0, 0], 0.9: Z,
+                          1.05: [-58, 0, 0], 1.2: [6, 0, 0], 1.35: [-58, 0, 0], 1.5: [6, 0, 0], 1.65: [-58, 0, 0], 1.8: [6, 0, 0], 2.4: Z}},
+          'arm_l': {'r': {0: Z, 0.9: Z, 1.05: [6, 0, 0], 1.2: [-58, 0, 0], 1.35: [6, 0, 0], 1.5: [-58, 0, 0], 1.65: [6, 0, 0], 1.8: [-58, 0, 0], 2.4: Z}},
+          'leg_r': {'r': {0: Z, 0.9: Z, 1.05: [16, 0, 0], 1.35: [-22, 0, 0], 1.65: [16, 0, 0], 2.4: Z}},
+          'leg_l': {'r': {0: Z, 0.9: Z, 1.05: [-22, 0, 0], 1.35: [16, 0, 0], 1.65: [-22, 0, 0], 2.4: Z}},
           'jaw': {'r': {0: Z, 0.8: [26, 0, 0], 2.0: [34, 0, 0], 2.4: Z}}}
     m.anim('charge', 2.4, False, ch)
     m.anim('howl', 2.2, False, {
         'chest': {'r': {0: Z, 0.5: [18, 0, 0], 0.9: [-26, 0, 0], 1.7: [-24, 0, 0], 2.2: Z},
                   's': {0: [1, 1, 1], 0.9: [1.1, 1.08, 1.05], 1.7: [1.08, 1.06, 1.04], 2.2: [1, 1, 1]}},
-        'head': {'r': {0: Z, 0.5: [20, 0, 0], 0.9: [-40, 0, 0], 1.7: [-36, 0, 0], 2.2: Z}},
+        'head': {'r': {0: Z, 0.5: [20, 0, 0], 0.9: [-30, 0, 0], 1.7: [-27, 0, 0], 2.2: Z}},
         'jaw': {'r': {0: Z, 0.9: [58, 0, 0], 1.05: [46, 0, 0], 1.2: [58, 0, 0], 1.7: [50, 0, 0], 2.2: Z}},
-        'arm_r': {'r': {0: Z, 0.9: [-10, 0, -34], 1.7: [-10, 0, -34], 2.2: Z}},
-        'arm_l': {'r': {0: Z, 0.9: [-10, 0, 34], 1.7: [-10, 0, 34], 2.2: Z}}})
+        'arm_r': {'r': {0: Z, 0.9: [-6, 0, 24], 1.7: [-6, 0, 24], 2.2: Z}},
+        'arm_l': {'r': {0: Z, 0.9: [-6, 0, -24], 1.7: [-6, 0, -24], 2.2: Z}}})
     # leap slam: crouch 0.8, airborne to 1.4 (impact)
     m.anim('leap', 2.3, False, {
         'root': {'p': {0: Z, 0.8: Z, 1.1: [0, 22, 0], 1.4: Z, 2.3: Z}},
         'hips': {'p': {0: Z, 0.8: [0, -5, 0], 1.1: [0, 0, 0], 1.4: [0, -6, 0], 1.9: [0, -4, 0], 2.3: Z}},
         'chest': {'r': {0: Z, 0.8: [20, 0, 0], 1.1: [-24, 0, 0], 1.4: [30, 0, 0], 1.9: [22, 0, 0], 2.3: Z}},
-        'arm_r': {'r': {0: Z, 0.8: [25, 0, 0], 1.1: [-160, 0, 0], 1.4: [-40, 0, 0], 2.3: Z}},
-        'arm_l': {'r': {0: Z, 0.8: [25, 0, 0], 1.1: [-160, 0, 0], 1.4: [-40, 0, 0], 2.3: Z}},
-        'leg_r': {'r': {0: Z, 0.8: [-30, 0, 0], 1.1: [40, 0, 0], 1.4: [-30, 0, 0], 2.3: Z}},
-        'leg_l': {'r': {0: Z, 0.8: [-30, 0, 0], 1.1: [40, 0, 0], 1.4: [-30, 0, 0], 2.3: Z}},
+        'arm_r': {'r': {0: Z, 0.8: [0, 0, 6], 1.1: [-88, 46, 34], 1.4: [-40, 0, 0], 2.3: Z}},
+        'arm_l': {'r': {0: Z, 0.8: [0, 0, -6], 1.1: [-88, -46, -34], 1.4: [-40, 0, 0], 2.3: Z}},
+        'leg_r': {'r': {0: Z, 0.8: [-14, 0, 0], 1.1: [36, 0, 0], 1.4: [-14, 0, 0], 2.3: Z}},
+        'leg_l': {'r': {0: Z, 0.8: [-14, 0, 0], 1.1: [36, 0, 0], 1.4: [-14, 0, 0], 2.3: Z}},
         'jaw': {'r': {0: Z, 1.1: [40, 0, 0], 1.4: [5, 0, 0], 2.3: Z}}})
     m.anim('death', 2.0, 'hold', {
         'hips': {'p': {0: Z, 0.7: [0, -5, 0], 1.5: [0, -11, 0], 2.0: [0, -11, 0]}},
         'chest': {'r': {0: Z, 0.6: [-22, 0, 0], 1.5: [34, 0, 0], 2.0: [34, 0, 0]}},
         'head': {'r': {0: Z, 0.6: [-36, 0, 0], 1.5: [20, 12, 0], 2.0: [20, 12, 0]}},
         'jaw': {'r': {0: Z, 0.6: [50, 0, 0], 2.0: [22, 0, 0]}},
-        'arm_r': {'r': {0: Z, 1.5: [-62, 0, -30], 2.0: [-62, 0, -30]}},
-        'arm_l': {'r': {0: Z, 1.5: [-62, 0, 30], 2.0: [-62, 0, 30]}},
+        'arm_r': {'r': {0: Z, 1.5: [-62, 0, 16], 2.0: [-62, 0, 16]}},
+        'arm_l': {'r': {0: Z, 1.5: [-62, 0, -16], 2.0: [-62, 0, -16]}},
         'leg_r': {'r': {0: Z, 1.5: [-55, 0, 0], 2.0: [-55, 0, 0]}},
         'leg_l': {'r': {0: Z, 1.5: [-55, 0, 0], 2.0: [-55, 0, 0]}}})
     return m
 
 
-# ------------------------------------------------------------------ Gatewarden (shrine guardian)
-def warden():
-    """The approved knight. Authored facing +Z (as in the concept), mirrored to -Z on the way in."""
-    m = Model('gatewarden')
-    pos = {}
-
-    def bone(name, rel, parent=None):
-        base = pos.get(parent, (0, 0, 0))
-        p = (base[0] + rel[0], base[1] + rel[1], base[2] + rel[2])
-        pos[name] = p
-        m.bone(name, (p[0], p[1], -p[2]), parent)
-        return name
-
-    def box(b, mat, w, h, d, x, y, z, rx=0, ry=0, rz=0):
-        p = pos[b]
-        at = (p[0] + x, p[1] + y, -(p[2] + z))
-        rot = None
-        if rx or ry or rz:
-            rot = (math.degrees(rx), -math.degrees(ry), -math.degrees(rz))
-        bb = next(q for q in m.bones if q['name'] == b)
-        m.cube(bb, mat, (max(1, round(w)), max(1, round(h)), max(1, round(d))), at, rot=rot)
-
-    root = bone('root', (0, 0, 0))
-    hips = bone('hips', (0, 46, 0), root)
-    box(hips, 'iron_d', 22, 9, 14, 0, 0, 0); box(hips, 'leather', 24, 4, 16, 0, 4, 0)
-    box(hips, 'gold', 8, 7, 2, 0, 3, 8.5); box(hips, 'glow', 3, 3, 1, 0, 3, 10)
-    skirt = bone('skirt', (0, -1, 8), hips)
-    box(skirt, 'cloth', 12, 24, 2, 0, -12, 0); box(skirt, 'gold', 12, 2, 2, 0, -23, 0.5)
+# ------------------------------------------------------------------ The Arbiter (shrine colossus, drawn at 2x scale)
+def arbiter():
+    """A buried god of black stone. Its face is a blank mask; behind the mask is one enormous eye."""
+    m = Model('arbiter', tex=2)
+    m.bone('root', (0, 0, 0))
+    base = m.bone('base', (0, 0, 0), 'root')
+    # robes pouring into the floor
+    for y, w, d, h in ((4, 50, 36, 8), (11, 42, 30, 8), (18, 34, 25, 9)):
+        m.cube(base, 'basalt', (w, h, d), (0, y, 0))
+    for i in range(-5, 6):
+        k = abs(i)
+        m.seg(base, 'marble' if i % 2 else 'basalt', (i * 2.6, 25, -10 + k * .5), (i * 5.2, 0, -20 + k * 1.3), 5, 3)
     for s in (-1, 1):
-        box(hips, 'iron', 9, 15, 3, s * 11, -7, 6, -.08, 0, s * .14); box(hips, 'iron', 4, 13, 13, s * 13, -6, -1, 0, 0, s * .18)
-    for s, n in ((-1, 'r'), (1, 'l')):
-        leg = bone('leg_' + n, (s * 8, -2, 0), hips)
-        box(leg, 'iron_d', 10, 20, 11, 0, -9, 0); box(leg, 'iron', 11, 13, 4, 0, -9, 5)
-        shin = bone('shin_' + n, (0, -20, 0), leg)
-        box(shin, 'steel', 11, 8, 8, 0, 0, 4); box(shin, 'gold', 5, 5, 2, 0, 0, 9, 0, 0, math.pi / 4)
-        box(shin, 'iron', 12, 19, 12, 0, -11, 0); box(shin, 'steel', 4, 17, 2, 0, -11, 6.5); box(shin, 'iron_d', 14, 4, 14, 0, -18, 0)
-        box(shin, 'iron', 13, 7, 18, 0, -21, 2); box(shin, 'steel', 10, 5, 4, 0, -22, 12)
-    chest = bone('chest', (0, 6, 0), hips)
-    box(chest, 'iron_d', 18, 10, 12, 0, 3, 0)
-    for i in range(3):
-        box(chest, 'iron', 17 - i, 3, 13, 0, i * 3.4, .3)
-    box(chest, 'iron', 34, 22, 20, 0, 19, 0); box(chest, 'steel', 28, 7, 4, 0, 26, 10); box(chest, 'steel', 22, 9, 3, 0, 16, 10.5)
-    box(chest, 'gold', 36, 3, 22, 0, 9, 0); box(chest, 'glow', 5, 5, 1, 0, 21, 12.4, 0, 0, math.pi / 4)
-    box(chest, 'iron_d', 26, 8, 18, 0, 32, -1); box(chest, 'iron_d', 12, 12, 6, 0, 20, -12); box(chest, 'glow', 6, 6, 2, 0, 20, -15.5)
-    prev = chest
-    for i in range(4):
-        c = bone(f'cape{i + 1}', (0, 32, -12) if i == 0 else (0, -15, 0), prev)
-        box(c, 'cloth', 30 + i * 3, 16, 1, 0, -7.5, -0.4 * i)
-        prev = c
-    head = bone('head', (0, 34, 2), chest)
-    box(head, 'iron', 15, 15, 15, 0, 8, 0); box(head, 'iron_d', 17, 4, 17, 0, 15, 0); box(head, 'steel', 13, 5, 3, 0, 2, 8)
-    box(head, 'gold', 2, 14, 3, 0, 9, 8.5); box(head, 'iron_d', 13, 2, 1, 0, 10, 8)
+        for i in range(4):
+            m.seg(base, 'marble' if i % 2 else 'basalt', (s * 15, 24, -5 + i * 5), (s * 27, 0, -9 + i * 8), 3, 7)
+    m.cube(base, 'gilt', (36, 2, 27), (0, 22.8, 0))
+    m.seg(base, 'gilt', (0, 25, -13.4), (0, 2, -22.6), 7, 1)
+    m.seg(base, 'basalt_v', (0, 24, -14.2), (0, 4, -22.6), 4, 1)
+    torso = m.bone('torso', (0, 24, 0), 'root')
+    m.cube(torso, 'basalt', (22, 14, 15), (0, 29, 0))
+    m.cube(torso, 'basalt', (34, 18, 19), (0, 44, 0))
+    m.cube(torso, 'basalt', (26, 6, 16), (0, 54, 0))
+    m.cube(torso, 'gilt', (24, 2, 17), (0, 34.6, 0))
     for s in (-1, 1):
-        box(head, 'eye', 5, 2, 1, s * 4, 10, 8.6)
-        box(head, 'bone', 8, 5, 5, s * 11, 12, -1, 0, 0, s * .3)
-        box(head, 'bone', 4, 9, 4, s * 16, 17, -1, 0, 0, -s * .35)
-        box(head, 'bone', 3, 8, 3, s * 18, 24, -1)
-    for i in range(-2, 3):
-        box(head, 'gold', 2, 9 if i == 0 else 5 if abs(i) == 1 else 7, 2, i * 3.6, 21 if i == 0 else 19 if abs(i) == 1 else 20, 6)
-    for s, n in ((-1, 'r'), (1, 'l')):
-        a = bone('arm_' + n, (s * 22, 28, 0), chest)
-        box(a, 'iron', 20, 11, 22, s * 3, 4, 0); box(a, 'gold', 22, 3, 24, s * 3, -1, 0); box(a, 'steel', 16, 6, 18, s * 4, 11, 0)
-        for i in (-1, 0, 1):
-            box(a, 'bone', 3, 12 if i == 0 else 8, 3, s * (8 + abs(i)), 18 if i == 0 else 15, i * 6, 0, 0, -s * .45)
-        box(a, 'iron_d', 9, 16, 10, s * 2, -10, 0)
-        f = bone('fore_' + n, (s * 2, -20, 0), a)
-        box(f, 'steel', 11, 7, 11, 0, 1, 0); box(f, 'iron', 13, 18, 13, 0, -9, 0); box(f, 'gold', 14, 3, 14, 0, -3, 0); box(f, 'glow', 3, 11, 1, 0, -10, 7)
-        hd = bone('hand_' + n, (0, -20, 0), f)
-        box(hd, 'iron_d', 12, 10, 12, 0, -3, 0)
-    sword = bone('sword', (0, -4, 0), 'hand_r')
-    box(sword, 'leather', 4, 4, 18, 0, 0, 1); box(sword, 'gold', 6, 6, 5, 0, 0, -10); box(sword, 'gold', 6, 22, 5, 0, 0, 12)
-    box(sword, 'glow', 4, 4, 7, 0, 0, 12); box(sword, 'steel', 3, 13, 50, 0, 0, 40); box(sword, 'iron_d', 4, 3, 48, 0, 0, 39)
-    for i in range(6):
-        box(sword, 'glow', 5, 1, 4, 0, 0, 21 + i * 8)
-    box(sword, 'steel', 3, 9, 6, 0, 0, 68); box(sword, 'steel', 3, 5, 5, 0, 0, 73.5)
-    sh = bone('shield', (9, -12, 3), 'fore_l')
-    box(sh, 'iron_d', 4, 46, 28, 0, 0, 0); box(sh, 'iron', 2, 40, 22, 2.6, 0, 0); box(sh, 'gold', 3, 48, 3, 0, 0, 14.5); box(sh, 'gold', 3, 48, 3, 0, 0, -14.5)
-    box(sh, 'gold', 3, 3, 30, 0, 23.5, 0); box(sh, 'iron_d', 4, 8, 18, 0, -27, 0); box(sh, 'gold', 2, 12, 12, 4, 3, 0, math.pi / 4); box(sh, 'glow', 2, 6, 6, 5, 3, 0, math.pi / 4)
+        m.cube(torso, 'marble', (15, 11, 3), (s * 8.4, 46, -9.6), rot=(-8, s * -10, s * 5))
+        for i, y in enumerate((37.4, 40)):
+            m.cube(torso, 'marble', (12 - i, 2, 2), (s * 6.4, y, -9.6), rot=(0, 0, s * 12))
+        m.seg(torso, 'gilt', (s * 13, 55, -8.6), (s * 1.6, 38, -11.4), 3, 2)
+        for i, (w, y) in enumerate(((17, 56), (14, 52.4), (11, 49))):  # stacked shoulder plates
+            m.cube(torso, 'marble' if i != 1 else 'basalt', (w, 4, 22 - i * 2), (s * (23 + i * 1.6), y, 0), rot=(0, 0, s * (12 + i * 9)))
+        m.cube(torso, 'gilt', (18, 1, 23), (s * 23.4, 54, 0), rot=(0, 0, s * 12))
+        m.spike(torso, 'gilt', (s * 29, 57, -4), (s * 1, .9, -.1), 11, 4)
+        m.spike(torso, 'gilt', (s * 27, 58, 5), (s * .8, 1, .2), 9, 3)
+    for i in range(8):  # seal on the breast
+        a = i * math.pi / 4
+        m.cube(torso, 'gilt', (4, 2, 1), (math.sin(a) * 4.4, 46 + math.cos(a) * 4.4, -12.2), rot=(0, 0, math.degrees(a)))
+    m.cube(torso, 'shard', (4, 4, 1), (0, 46, -12), rot=(0, 0, 45))
 
-    def pose(p):
-        """Concept pose (radians, +Z facing) -> animation rotation in degrees."""
-        return [math.degrees(p[0]), -math.degrees(p[1]), -math.degrees(p[2])]
+    head = m.bone('head', (0, 57, -1), 'torso')
+    m.cube(head, 'basalt', (9, 6, 9), (0, 58, 0))
+    m.cube(head, 'basalt', (16, 20, 11), (0, 69, 3))
+    m.cube(head, 'basalt', (17, 5, 16), (0, 80, 0), rot=(-8, 0, 0))
+    m.cube(head, 'basalt', (11, 5, 12), (0, 84, 1.4), rot=(-14, 0, 0))
+    for s in (-1, 1):
+        m.cube(head, 'basalt', (3, 22, 14), (s * 8.6, 69, -1), rot=(0, s * 6, s * 3))
+        m.cube(head, 'gilt', (1, 21, 2), (s * 8, 69.4, -8.4), rot=(0, 0, s * 3))
+        m.seg(head, 'marble', (s * 9.6, 60, -2), (s * 13, 48, -5), 5, 9)
+    m.cube(head, 'gilt', (17, 2, 2), (0, 79.4, -8), rot=(-8, 0, 0))
+    m.cube(head, 'dark', (13, 18, 1), (0, 69.4, -3))
+    for i, h in ((-2, 9), (-1, 13), (0, 19), (1, 13), (2, 9)):
+        m.spike(head, 'gilt', (i * 3.8, 80, -4 + abs(i) * 1.4), (i * .2, 1, .1), h, 4 if i == 0 else 3)
+    m.spike(head, 'shard', (0, 81, -7), (0, 1, -.1), 8, 2)
+    eye = m.bone('eye', (0, 69, -4.4), 'head')
+    m.cube(eye, 'shard', (9, 9, 1), (0, 69, -4), rot=(0, 0, 45))
+    m.cube(eye, 'glare', (6, 6, 1), (0, 69, -4.6), rot=(0, 0, 45))
+    m.cube(eye, 'dark', (2, 9, 1), (0, 69, -5.2))
+    for s, n in ((1, 'l'), (-1, 'r')):  # the two halves of the mask
+        k = m.bone('mask_' + n, (s * 7, 69, -6), 'head')
+        m.cube(k, 'porcelain', (6, 13, 2), (s * 3, 71.4, -8))
+        m.cube(k, 'porcelain', (5, 4, 2), (s * 2.5, 63.4, -8.2))
+        m.cube(k, 'porcelain', (3, 2, 2), (s * 1.5, 60.8, -8.4))
+        m.cube(k, 'porcelain', (2, 11, 3), (s * 6.4, 71.2, -6.6), rot=(0, s * 24, 0))
+        m.cube(k, 'porcelain', (4, 1, 1), (s * 3.4, 74.2, -9.2), rot=(0, 0, s * -12))
+        m.cube(k, 'dark', (4, 1, 1), (s * 3.4, 71.2, -8.7), rot=(0, 0, s * 9))
+        m.cube(k, 'gilt', (1, 8, 1), (s * 3.6, 66.6, -8.8))
+        m.cube(k, 'gilt', (1, 12, 1), (s * .5, 71.4, -9))
 
-    GUARD = dict(arm_r=[-.12, 0, -.16], fore_r=[-.55, 0, 0], hand_r=[.95, 0, 0], arm_l=[-.1, 0, .17], fore_l=[-.35, 0, 0],
-                 leg_r=[0, 0, -.04], leg_l=[0, 0, .04], head=[.05, 0, 0], chest=[0, 0, 0], shin_r=[0, 0, 0], shin_l=[0, 0, 0])
-    KNEEL = dict(GUARD, chest=[.3, 0, 0], head=[.55, 0, 0], arm_r=[-.75, 0, -.12], fore_r=[-.55, 0, 0], hand_r=[1.25, 0, 0],
-                 arm_l=[-.2, 0, .2], leg_r=[-1.45, 0, -.04], shin_r=[1.5, 0, 0], leg_l=[.1, 0, .04], shin_l=[1.55, 0, 0])
+    def ring(name, r, n, skip, cz, mat, w, d, blades):
+        h = m.bone(name, (0, 70, cz), 'torso')
+        ln = 2 * math.pi * r / n
+        for i in range(n):
+            if i in skip:
+                continue
+            a = 2 * math.pi * i / n
+            c = (math.sin(a) * r, 70 + math.cos(a) * r, cz)
+            m.cube(h, mat, (round(ln + 1), w, d), c, rot=(0, 0, math.degrees(a)))
+            if blades and i % blades[0] == 0:
+                m.spike(h, mat, (math.sin(a) * (r + 1), 70 + math.cos(a) * (r + 1), cz), (math.sin(a), math.cos(a), 0), blades[1] if i % (2 * blades[0]) == 0 else blades[1] * .6, 5)
+        return h
+    halo = ring('halo', 31, 24, (3, 4, 5, 15), 20, 'gilt', 4, 3, (2, 17))
+    for i, (a, r, q) in enumerate(((44, 34, 22), (60, 39, -30), (75, 35, 50), (226, 36, 15))):  # the broken pieces still hang there
+        t = math.radians(a)
+        m.cube(halo, 'gilt', (6, 4, 3), (math.sin(t) * r, 70 + math.cos(t) * r, 20 + (i % 2) * 3), rot=(q, q * .5, a + q))
+    ring('halo_in', 23, 20, (7, 8), 17, 'shard', 1, 1, (5, 7))
 
-    def clip(name, length, loop, keys):
-        tracks = {}
-        for t, (p, y) in keys.items():
-            for b, v in p.items():
-                tracks.setdefault(b, {}).setdefault('r', {})[t] = pose(v)
-            tracks.setdefault('hips', {}).setdefault('p', {})[t] = [0, y, 0]
-        for i in range(1, 5):
-            tracks[f'cape{i}'] = {'r': {0: [-6, 0, 0], round(length / 2, 3): [-11 - i, 0, 0], length: [-6, 0, 0]}}
-        m.anim(name, length, loop, tracks)
+    def hand(b, c, out, fwd, w, curl):
+        """Palm at c; fingers run along fwd, spread along out."""
+        p = [c[i] + fwd[i] * w * .5 for i in range(3)]
+        m.seg(b, 'marble', c, [c[i] + fwd[i] * w for i in range(3)], w, max(3, w // 2))
+        for j in range(4):
+            o = (j - 1.5) * w * .29
+            a = [c[i] + fwd[i] * w * .95 + out[i] * o for i in range(3)]
+            e = [a[i] + fwd[i] * w * .55 for i in range(3)]
+            f = [e[i] + fwd[i] * w * .45 + curl[i] * w * .35 for i in range(3)]
+            m.seg(b, 'marble', a, e, 2)
+            m.seg(b, 'gilt', e, f, 2)
+        m.seg(b, 'marble', [p[i] + out[i] * w * -.5 for i in range(3)], [p[i] + out[i] * w * -.85 + fwd[i] * w * .5 for i in range(3)], 2)
 
-    g = lambda **o: dict(GUARD, **o)
-    clip('dormant', 4.0, True, {0: (KNEEL, -19), 2.0: (dict(KNEEL, chest=[.33, 0, 0]), -19.6), 4.0: (KNEEL, -19)})
-    clip('rise', 2.5, False, {0: (KNEEL, -19), 0.6: (dict(KNEEL, head=[-.2, 0, 0]), -19), 1.8: (g(chest=[.15, 0, 0]), -3), 2.5: (GUARD, 0)})
-    clip('idle', 3.2, True, {0: (GUARD, 0), 1.6: (g(chest=[.04, 0, 0], head=[.1, .22, 0]), -1.4), 3.2: (GUARD, 0)})
-    up = g(chest=[-.3, -.25, 0], head=[-.15, .15, 0], arm_r=[-2.75, 0, -.2], fore_r=[-.7, 0, 0], hand_r=[.2, 0, 0], arm_l=[-.5, 0, .5])
-    down = g(chest=[.55, .15, 0], head=[-.3, 0, 0], arm_r=[-1.05, 0, -.06], fore_r=[-.1, 0, 0], hand_r=[1.14, 0, 0], arm_l=[.35, 0, .45],
-             leg_r=[-.55, 0, -.06], shin_r=[.75, 0, 0], leg_l=[.3, 0, .06], shin_l=[.35, 0, 0])
-    clip('slam', 2.8, False, {0: (GUARD, 0), 0.95: (up, 2), 1.15: (up, 2), 1.35: (down, -8), 2.05: (down, -8), 2.8: (GUARD, 0)})
+    def arm(tag, s, sh, el, wr, w, out, fwd, curl):
+        n = tag + ('_l' if s > 0 else '_r')
+        q = lambda v: (s * v[0], v[1], v[2])
+        a = m.bone(n, q(sh), 'torso')
+        m.seg(a, 'basalt', q(sh), q(el), w)
+        mid = [sh[i] * .45 + el[i] * .55 for i in range(3)]
+        m.seg(a, 'marble', q([mid[i] * .8 + sh[i] * .2 for i in range(3)]), q([mid[i] * .55 + el[i] * .45 for i in range(3)]), w + 2)
+        f = m.bone(n + '_fore', q(el), n)
+        m.seg(f, 'basalt_v', q(el), q(wr), w - 1)
+        lerp = lambda t: q([el[i] + (wr[i] - el[i]) * t for i in range(3)])
+        m.seg(f, 'marble', lerp(0), lerp(.3), w + 1)
+        m.seg(f, 'gilt', lerp(.62), lerp(.7), w + 1)
+        m.seg(f, 'gilt', lerp(.82), lerp(.9), w + 1)
+        h = m.bone(n + '_hand', q(wr), n + '_fore')
+        hand(h, q(wr), q(out), q(fwd), w + 1, q(curl))
+    for s in (1, -1):
+        arm('main', s, (23, 50, -2), (33, 33, -6), (29, 14, -23), 9, (-1, 0, 0), (-.1, -.35, -.93), (0, -1, 0))
+        arm('pray', s, (15, 43, -8), (19, 31, -17), (3, 37, -23), 6, (0, 0, -1), (-.1, 1, 0), (0, 0, 0))
+        arm('back', s, (18, 53, 7), (36, 58, 11), (42, 78, 6), 7, (1, 0, 0), (.15, .97, -.15), (0, 0, -1))
+
+    still = {'torso': {'r': {0: Z, 3: [.8, 0, 0], 6: Z}}, 'head': {'r': {0: [16, 0, 0], 3: [17, 0, 0], 6: [16, 0, 0]}},
+             'eye': {'s': {0: [.6, .05, 1], 6: [.6, .05, 1]}}, 'halo_in': {'s': {0: [.8, .8, 1], 6: [.8, .8, 1]}},
+             'halo': {'r': {0: Z, 3: [0, 0, 2], 6: Z}}}
+    m.anim('dormant', 6.0, True, still)
+    MO = {'mask_l': ([5.5, 1, -1], [0, 38, -8]), 'mask_r': ([-5.5, 1, -1], [0, -38, 8])}
+    wake = {'torso': {'r': {0: Z, .5: [4, 0, 0], 1.6: [-5, 0, 0], 2.5: [-4, 0, 0]}},
+            'head': {'r': {0: [16, 0, 0], .5: [18, 0, 0], 1.3: [-4, 0, 0], 2.5: [6, 0, 0]}},
+            'eye': {'s': {0: [.6, .05, 1], 1.25: [.6, .05, 1], 1.5: [1.25, 1.35, 1], 1.8: [1, 1, 1], 2.5: [1.05, 1.05, 1]}},
+            'halo': {'r': {0: Z, .7: [0, 0, 4], 2.5: [0, 0, 90]}, 's': {0: [1, 1, 1], 1.5: [1.1, 1.1, 1], 2.5: [1.06, 1.06, 1]}},
+            'halo_in': {'r': {0: Z, .7: Z, 2.5: [0, 0, -120]}, 's': {0: [.8, .8, 1], 1.4: [1.12, 1.12, 1], 2.5: [1.05, 1.05, 1]}}}
+    for k, (p, r) in MO.items():
+        wake[k] = {'p': {0: Z, 1.2: Z, 1.42: [p[0] * 1.2, p[1], p[2]], 2.5: p}, 'r': {0: Z, 1.2: Z, 1.42: [r[0], r[1] * 1.2, r[2]], 2.5: r}}
+    for s, n in ((1, 'l'), (-1, 'r')):
+        wake['back_' + n] = {'r': {0: Z, .6: Z, 1.8: [-6, 0, s * 14], 2.5: [-4, 0, s * 12]}}
+        wake['pray_' + n] = {'r': {0: Z, .8: Z, 1.9: [0, s * -26, s * 8], 2.5: [0, s * -24, s * 8]}}
+        wake['pray_' + n + '_hand'] = {'r': {0: Z, .8: Z, 2.5: [0, s * -20, 0]}}
+        wake['main_' + n] = {'r': {0: Z, .5: [6, 0, 0], 2.5: [-8, 0, s * 4]}}
+    m.anim('wake', 2.5, 'hold', wake)
+    J = 3.2
+    judge = {'torso': {'r': {0: [-4, 0, 0], .95: [-12, -16, 0], 1.15: [-13, -17, 0], 1.35: [20, 9, 0], 2.2: [18, 8, 0], J: [-4, 0, 0]}},
+             'head': {'r': {0: [6, 0, 0], .95: [14, 10, 0], 1.35: [-12, -4, 0], 2.2: [-10, -4, 0], J: [6, 0, 0]}},
+             'eye': {'s': {0: [1.05, 1.05, 1], 1.1: [.8, 1.3, 1], 1.35: [1.5, 1.5, 1], 1.8: [1.1, 1.1, 1], J: [1, 1, 1]}},
+             'halo': {'r': {0: [0, 0, 90], 1.35: [0, 0, 210], J: [0, 0, 270]}, 's': {0: [1.06, 1.06, 1], 1.35: [1.18, 1.18, 1], J: [1.06, 1.06, 1]}},
+             'halo_in': {'r': {0: [0, 0, -120], 1.35: [0, 0, -300], J: [0, 0, -360]}, 's': {0: [1.05, 1.05, 1], 1.35: [1.2, 1.2, 1], J: [1.05, 1.05, 1]}},
+             'main_r': {'r': {0: [-8, 0, -4], .95: [-112, 0, -14], 1.15: [-116, 0, -14], 1.35: [-22, 6, 4], 2.2: [-22, 6, 4], J: [-8, 0, -4]}},
+             'main_r_fore': {'r': {0: Z, .95: [-34, 0, 0], 1.35: [6, 0, 0], 2.2: [6, 0, 0], J: Z}},
+             'main_r_hand': {'r': {0: Z, .95: [-30, 0, 0], 1.35: [10, 0, 0], 2.2: [10, 0, 0], J: Z}},
+             'main_l': {'r': {0: [-8, 0, 4], 1.35: [-26, 0, 10], J: [-8, 0, 4]}}}
+    for k, (p, r) in MO.items():
+        judge[k] = {'p': {0: p, 1.35: [p[0] * 1.3, p[1], p[2]], J: p}, 'r': {0: r, J: r}}
+    for s, n in ((1, 'l'), (-1, 'r')):
+        judge['back_' + n] = {'r': {0: [-4, 0, s * 12], 1.35: [-10, 0, s * 24], J: [-4, 0, s * 12]}}
+        judge['pray_' + n] = {'r': {0: [0, s * -24, s * 8], 1.35: [0, s * -34, s * 14], J: [0, s * -24, s * 8]}}
+        judge['pray_' + n + '_hand'] = {'r': {0: [0, s * -20, 0], J: [0, s * -20, 0]}}
+    m.anim('judge', J, 'hold', judge)
     return m
 
 
@@ -509,4 +555,4 @@ def gate():
     return m
 
 
-ALL = [gloomfang(), hollowmaw(), warden(), gate()]
+ALL = [gloomfang(), hollowmaw(), arbiter(), gate()]

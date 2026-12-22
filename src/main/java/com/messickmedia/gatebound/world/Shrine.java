@@ -17,25 +17,27 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
+import com.messickmedia.gatebound.Combat;
 import com.messickmedia.gatebound.Net;
 import com.messickmedia.gatebound.Progress;
 import com.messickmedia.gatebound.Reg;
 import com.messickmedia.gatebound.Scheduler;
+import com.messickmedia.gatebound.entity.Arbiter;
 import com.messickmedia.gatebound.entity.GateEntity;
-import com.messickmedia.gatebound.entity.Warden;
 
 /**
- * The sealed shrine: a cracked outcrop near spawn, stairs down, and the Gatewarden kneeling behind an altar.
- * Walking up to it nearly kills you, and that is the awakening.
+ * The sealed shrine: a cracked outcrop near spawn, stairs down, and a stone god sitting in the dark behind an altar.
+ * Walking up to the altar wakes it. Its palm strike nearly kills you and tears the first gate open: the awakening.
  */
 public final class Shrine {
     private Shrine() {}
 
     private static final Map<UUID, Boolean> BUSY = new HashMap<>();
-    public static final int DEPTH = 14;
+    public static final int DEPTH = 24, ALTAR_Z = 20;
 
     /** Places the shrine once per world, about 70 blocks from spawn. `shrine` stores the surface crack. */
     public static BlockPos ensure(MinecraftServer server) {
@@ -43,10 +45,16 @@ public final class Shrine {
         if (state.shrine != null) return state.shrine;
         ServerLevel level = server.overworld();
         BlockPos spawn = level.getSharedSpawnPos();
-        double a = level.random.nextDouble() * Math.PI * 2;
-        int x = spawn.getX() + (int) (Math.cos(a) * 70), z = spawn.getZ() + (int) (Math.sin(a) * 70);
-        level.getChunk(x >> 4, z >> 4);
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int x = spawn.getX() + 70, z = spawn.getZ(), y = spawn.getY();
+        for (int tries = 0; tries < 24; tries++) { // look for dry land
+            double a = level.random.nextDouble() * Math.PI * 2;
+            double d = 60 + tries * 3;
+            x = spawn.getX() + (int) (Math.cos(a) * d);
+            z = spawn.getZ() + (int) (Math.sin(a) * d);
+            level.getChunk(x >> 4, z >> 4);
+            y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) break;
+        }
         y = Math.max(level.getMinBuildHeight() + DEPTH + 4, Math.min(y, level.getMaxBuildHeight() - 16));
         BlockPos crack = new BlockPos(x, y, z);
         build(level, crack);
@@ -57,7 +65,7 @@ public final class Shrine {
 
     /** Where the altar is, relative to the surface crack. */
     public static BlockPos altar(BlockPos crack) {
-        return crack.offset(0, -DEPTH, DEPTH + 18);
+        return crack.offset(0, -DEPTH, DEPTH + 1 + ALTAR_Z);
     }
 
     public static void build(ServerLevel level, BlockPos crack) {
@@ -81,30 +89,62 @@ public final class Shrine {
             Build.fill(level, s, s.offset(1, 0, 0), Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
             if (i % 5 == 2) Build.set(level, s.offset(0, 4, 0), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
-        // the hall
-        BlockPos floor = crack.offset(0, -DEPTH - 1, DEPTH + 1);
-        Build.fill(level, floor.offset(-10, 0, 0), floor.offset(11, 12, 27), Blocks.DEEPSLATE_TILES.defaultBlockState());
-        Build.fill(level, floor.offset(-9, 1, 1), floor.offset(10, 11, 26), Blocks.AIR.defaultBlockState());
+        hall(level, crack.offset(0, -DEPTH - 1, DEPTH + 1));
+    }
+
+    /** A nave 18 blocks high. floor = the first floor block inside the door. */
+    private static void hall(ServerLevel level, BlockPos floor) {
+        BlockState tile = Blocks.DEEPSLATE_TILES.defaultBlockState(), brick = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-14, 0, 0), floor.offset(15, 20, 44))) {
+            int x = p.getX() - floor.getX(), y = p.getY() - floor.getY(), z = p.getZ() - floor.getZ();
+            boolean shell = x == -14 || x == 15 || z == 0 || z == 44 || y == 0 || y >= 19;
+            int n = Build.noise(p, 5);
+            Build.set(level, p, !shell ? Blocks.AIR.defaultBlockState() : n < 12 ? Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState()
+                    : y == 0 || n < 60 ? tile : brick);
+        }
         Build.fill(level, floor.offset(0, 1, 0), floor.offset(1, 4, 0), Blocks.AIR.defaultBlockState());
-        Build.fill(level, floor.offset(-1, 0, 1), floor.offset(2, 0, 20), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
-        for (int z = 4; z <= 22; z += 6) {
-            for (int x : new int[]{-7, 8}) {
-                Build.fill(level, floor.offset(x, 1, z), floor.offset(x, 11, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-                Build.set(level, floor.offset(x + (x < 0 ? 1 : -1), 4, z), Blocks.SOUL_LANTERN.defaultBlockState());
-                Build.set(level, floor.offset(x + (x < 0 ? 1 : -1), 3, z), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+        for (int z = 1; z < 28; z++) { // the approach, edged in gold
+            Build.fill(level, floor.offset(-1, 0, z), floor.offset(2, 0, z), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+            BlockState rim = (z % 3 == 0 ? Blocks.GILDED_BLACKSTONE : Blocks.CHISELED_POLISHED_BLACKSTONE).defaultBlockState();
+            Build.set(level, floor.offset(-2, 0, z), rim);
+            Build.set(level, floor.offset(3, 0, z), rim);
+        }
+        for (int z = 5; z <= 35; z += 6) {
+            for (int s = -1; s <= 1; s += 2) {
+                BlockPos c = floor.offset(s < 0 ? -11 : 11, 0, z);
+                Build.fill(level, c.offset(0, 1, 0), c.offset(1, 18, 1), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                Build.fill(level, c.offset(-1, 1, -1), c.offset(2, 1, 2), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+                Build.fill(level, c.offset(-1, 18, -1), c.offset(2, 18, 2), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+                Build.fill(level, c.offset(0, 9, 0), c.offset(1, 9, 1), Blocks.GILDED_BLACKSTONE.defaultBlockState());
+                BlockPos lamp = c.offset(s < 0 ? 2 : -1, 5, 0);
+                Build.set(level, lamp, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+                Build.set(level, lamp.above(), Blocks.SOUL_LANTERN.defaultBlockState());
             }
         }
-        Build.fill(level, floor.offset(-3, 1, 21), floor.offset(4, 1, 26), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
-        Build.fill(level, floor.offset(0, 1, 17), floor.offset(1, 1, 17), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
-        Build.set(level, floor.offset(-1, 2, 21), Blocks.SOUL_LANTERN.defaultBlockState());
-        Build.set(level, floor.offset(2, 2, 21), Blocks.SOUL_LANTERN.defaultBlockState());
-        Warden warden = Reg.WARDEN.get().create(level);
-        if (warden != null) {
-            warden.moveTo(floor.getX() + 1.0, floor.getY() + 2, floor.getZ() + 23.5, 180, 0);
-            warden.setYBodyRot(180);
-            warden.setYHeadRot(180);
-            warden.setNoAi(true);
-            level.addFreshEntity(warden);
+        // stepped dais, altar and the god
+        Build.fill(level, floor.offset(-8, 1, 30), floor.offset(9, 1, 43), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+        Build.fill(level, floor.offset(-8, 1, 30), floor.offset(9, 1, 30), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+        for (int x = -8; x <= 9; x += 17) Build.set(level, floor.offset(x, 2, 30), Blocks.SOUL_LANTERN.defaultBlockState());
+        Build.fill(level, floor.offset(0, 1, ALTAR_Z), floor.offset(1, 1, ALTAR_Z), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+        for (int x = -10; x <= 11; x += 7) { // even fill light; also keeps vanilla monsters from spawning here
+            for (int z = 3; z <= 42; z += 6) {
+                for (int y = 4; y <= 16; y += 6) {
+                    BlockPos p = floor.offset(x, y, z);
+                    if (level.getBlockState(p).isAir()) Build.set(level, p, Build.light(z > 27 ? 11 : 9));
+                }
+            }
+        }
+        BlockPos seat = floor.offset(0, 2, 37);
+        for (BlockPos p : BlockPos.betweenClosed(seat.offset(-1, 0, -1), seat.offset(2, 9, 2))) {
+            Build.set(level, p, Blocks.BARRIER.defaultBlockState());
+        }
+        Arbiter god = Reg.ARBITER.get().create(level);
+        if (god != null) {
+            god.moveTo(seat.getX() + 1.0, seat.getY(), seat.getZ() + 0.5, 180, 0);
+            god.setYBodyRot(180);
+            god.setYHeadRot(180);
+            god.setNoAi(true);
+            level.addFreshEntity(god);
         }
     }
 
@@ -118,36 +158,56 @@ public final class Shrine {
         trial(p, altar);
     }
 
+    /** 0s it wakes, 2.5s it raises its hand, 3.85s the palm lands, 6.9s you awaken. */
     public static void trial(ServerPlayer p, BlockPos altar) {
         ServerLevel level = p.serverLevel();
-        List<Warden> wardens = level.getEntitiesOfClass(Warden.class, new AABB(altar).inflate(14));
-        Warden w = wardens.isEmpty() ? null : wardens.get(0);
+        BlockPos gateAt = altar.offset(0, 0, 6);
+        List<Arbiter> found = level.getEntitiesOfClass(Arbiter.class, new AABB(altar).inflate(30));
+        Arbiter god = found.isEmpty() ? null : found.get(0);
         BUSY.put(p.getUUID(), true);
-        if (w != null) w.setState(Warden.RISE);
-        level.playSound(null, altar, Reg.sound("gate_hum"), SoundSource.HOSTILE, 3.0F, 0.5F);
-        Net.notice(p, Net.INFO, "...", "Something in the dark is moving.");
+        Combat.protect(p, 160);
+        if (god != null) god.setState(Arbiter.WAKE);
+        level.playSound(null, altar, Reg.sound("gate_hum"), SoundSource.HOSTILE, 4.0F, 0.5F);
+        Net.shake(level, altar.getCenter(), 40);
+        Net.notice(p, Net.INFO, "...", "The god has opened its eye.");
+        Scheduler.in(26, () -> level.playSound(null, altar, Reg.sound("roar"), SoundSource.HOSTILE, 4.0F, 0.5F));
         Scheduler.in(50, () -> {
-            if (w != null) w.setState(Warden.SLAM);
+            if (god != null) god.setState(Arbiter.JUDGE);
         });
         Scheduler.in(77, () -> {
-            BUSY.remove(p.getUUID());
-            if (!p.isAlive() || p.hasDisconnected()) return;
-            level.playSound(null, p.blockPosition(), Reg.sound("slam"), SoundSource.HOSTILE, 3.0F, 0.8F);
-            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, p.getX(), p.getY(), p.getZ() + 2, 1, 0, 0, 0, 0);
+            Net.shake(level, altar.getCenter(), 40);
+            level.playSound(null, gateAt, Reg.sound("slam"), SoundSource.HOSTILE, 4.0F, 0.7F);
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, gateAt.getX() + 1, gateAt.getY() + 1, gateAt.getZ() + 2, 2, 1.5, 0.3, 0.5, 0);
+            for (int i = 0; i < 64; i++) {
+                double a = Math.PI * 2 * i / 64;
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, gateAt.getX() + 1, gateAt.getY() + 0.2, gateAt.getZ() + 1, 0,
+                        Math.cos(a), 0.05, Math.sin(a), 0.7);
+            }
+            if (level.getEntitiesOfClass(GateEntity.class, new AABB(gateAt).inflate(4)).isEmpty()) {
+                GateEntity gate = new GateEntity(Reg.GATE.get(), level);
+                gate.setPos(gateAt.getX() + 1.0, gateAt.getY(), gateAt.getZ() + 0.5);
+                level.addFreshEntity(gate);
+            }
+            if (gone(p, level)) return;
             p.setHealth(1.0F);
-            p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 70, 0, false, false));
-            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 3, false, false));
-            Scheduler.in(60, () -> {
-                if (!p.isAlive() || p.hasDisconnected()) return;
-                Progress.awaken(p);
-                p.setHealth(p.getMaxHealth());
-                openGate(level, altar.offset(0, -1, -9));
-                Net.notice(p, Net.QUEST, "QUEST: THE FIRST GATE", "A blue gate has opened in the shrine.");
-            });
+            p.setDeltaMovement(0, 0.45, -1.1);
+            p.hurtMarked = true;
+            p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0, false, false));
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3, false, false));
         });
-        Scheduler.in(160, () -> {
-            if (w != null) w.setState(Warden.DORMANT);
+        Scheduler.in(137, () -> {
+            BUSY.remove(p.getUUID());
+            if (gone(p, level)) return;
+            Progress.awaken(p);
+            p.setHealth(p.getMaxHealth());
         });
+        Scheduler.in(240, () -> {
+            if (god != null) god.setState(Arbiter.DORMANT);
+        });
+    }
+
+    private static boolean gone(ServerPlayer p, ServerLevel level) {
+        return !p.isAlive() || p.hasDisconnected() || p.level() != level || Progress.of(p).awakened();
     }
 
     public static GateEntity openGate(ServerLevel level, BlockPos at) {

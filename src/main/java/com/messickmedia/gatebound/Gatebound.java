@@ -6,7 +6,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 
 import com.messickmedia.gatebound.entity.GateMonster;
-import com.messickmedia.gatebound.entity.Warden;
 
 @Mod(Gatebound.ID)
 public final class Gatebound {
@@ -23,7 +22,7 @@ public final class Gatebound {
         bus.addListener(EntityAttributeCreationEvent.class, e -> {
             e.put(Reg.GLOOMFANG.get(), GateMonster.attributes(24, 0.30, 2).build());
             e.put(Reg.HOLLOWMAW.get(), GateMonster.attributes(200, 0.27, 6).build());
-            e.put(Reg.WARDEN.get(), Warden.attributes().build());
+            e.put(Reg.ARBITER.get(), com.messickmedia.gatebound.entity.Arbiter.attributes().build());
         });
         NeoForge.EVENT_BUS.register(new ServerEvents());
     }

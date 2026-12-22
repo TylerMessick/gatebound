@@ -55,7 +55,11 @@ public final class ClientSetup {
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(Reg.GLOOMFANG.get(), c -> new Glowing<>(c, "gloomfang", 0.5F));
         e.registerEntityRenderer(Reg.HOLLOWMAW.get(), HollowmawRenderer::new);
-        e.registerEntityRenderer(Reg.WARDEN.get(), c -> new Glowing<>(c, "gatewarden", 1.6F));
+        e.registerEntityRenderer(Reg.ARBITER.get(), c -> {
+            var r = new Glowing<>(c, "arbiter", 0.0F);
+            r.withScale(2.0F);
+            return r;
+        });
         e.registerEntityRenderer(Reg.GATE.get(), GateRenderer::new);
     }
 
@@ -110,6 +114,18 @@ public final class ClientSetup {
     @EventBusSubscriber(modid = Gatebound.ID, value = Dist.CLIENT)
     public static final class Game {
         private static boolean forced;
+
+        /** Heavy impacts kick the camera. */
+        @SubscribeEvent
+        public static void shake(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
+            float k = (ClientState.shakeUntil - System.currentTimeMillis()) / 700.0F;
+            if (k <= 0) return;
+            k = Math.min(1.2F, k) * 2.4F;
+            double t = System.currentTimeMillis() / 26.0;
+            e.setPitch(e.getPitch() + (float) Math.sin(t * 1.3) * k);
+            e.setYaw(e.getYaw() + (float) Math.sin(t) * k * 0.6F);
+            e.setRoll(e.getRoll() + (float) Math.sin(t * 0.8 + 1) * k);
+        }
 
         @SubscribeEvent
         public static void tick(ClientTickEvent.Post e) {

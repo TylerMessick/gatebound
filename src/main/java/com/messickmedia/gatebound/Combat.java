@@ -26,6 +26,11 @@ public final class Combat {
         return IMMUNE.getOrDefault(e.getUUID(), 0L) > e.level().getGameTime();
     }
 
+    /** No damage for a while; used while the shrine scene plays. */
+    public static void protect(LivingEntity e, int ticks) {
+        IMMUNE.put(e.getUUID(), e.level().getGameTime() + ticks);
+    }
+
     public static void fangStrike(ServerPlayer p) {
         p.getCooldowns().addCooldown(Reg.DAGGER.get(), HEAVY_COOLDOWN);
         Animations.heavy(p);

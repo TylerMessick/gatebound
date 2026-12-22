@@ -20,7 +20,7 @@ button[aria-pressed=true]{border-color:#59e3ff;color:#59e3ff}
 <script>
 const DATA=/*DATA*/;
 const INFO={gloomfang:['Gloomfang','Pack hunter · bite, pounce, tail swipe'],hollowmaw:['Hollowmaw','Den alpha · claw, charge, howl, leap'],
- gatewarden:['The Gatewarden','Shrine guardian'],gate:['Blue Gate','E-rank entrance']};
+ arbiter:['The Arbiter','Buried god of the shrine · about 13 blocks tall'],gate:['Blue Gate','E-rank entrance']};
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x07080d);
 const C=new THREE.PerspectiveCamera(34,1,1,4000);
@@ -41,7 +41,7 @@ function build(m){
  for(const b of geo.bones){const g=new THREE.Group();g.userData.pivot=[-b.pivot[0],b.pivot[1],b.pivot[2]];bones[b.name]=g;
   const par=b.parent?bones[b.parent]:null,pp=par?par.userData.pivot:[0,0,0];
   g.userData.base=g.userData.pivot.map((v,i)=>v-pp[i]);g.position.set(...g.userData.base);(par||root).add(g);
-  for(const c of b.cubes||[]){const[w,h,d]=c.size,bg=new THREE.BoxGeometry(Math.max(w,.02),Math.max(h,.02),Math.max(d,.02));uvBox(bg,c.uv[0],c.uv[1],w,h,d,W);
+  for(const c of b.cubes||[]){const[w,h,d]=c.size,f=2*(c.inflate||0),bg=new THREE.BoxGeometry(Math.max(w+f,.02),Math.max(h+f,.02),Math.max(d+f,.02));uvBox(bg,c.uv[0],c.uv[1],w,h,d,W);
    const at=[-(c.origin[0]+w/2),c.origin[1]+h/2,c.origin[2]+d/2];
    const holder=new THREE.Group();const pv=c.pivot?[-c.pivot[0],c.pivot[1],c.pivot[2]]:at;
    holder.position.set(pv[0]-g.userData.pivot[0],pv[1]-g.userData.pivot[1],pv[2]-g.userData.pivot[2]);
@@ -59,7 +59,7 @@ function pose(t){const M=built[cur],A=M.anims[clip];
   if(c.rotation){const v=sample(c.rotation,t);g.rotation.set(-v[0]*D,-v[1]*D,v[2]*D)}
   if(c.position){const v=sample(c.position,t);g.position.x+=-v[0];g.position.y+=v[1];g.position.z+=v[2]}
   if(c.scale){const v=sample(c.scale,t);g.scale.set(v[0]||.001,v[1]||.001,v[2]||.001)}}}
-function frame(){const box={gloomfang:[92,11],hollowmaw:[165,27],gatewarden:[330,62],gate:[185,40]}[cur];dist=box[0];target=box[1]}
+function frame(){const box={gloomfang:[92,11],hollowmaw:[165,27],arbiter:[250,54],gate:[185,40]}[cur];dist=box[0];target=box[1]}
 function show(n){for(const k in built)S.remove(built[k].root);cur=n;if(!built[n])built[n]=build(DATA[n]);S.add(built[n].root);frame();
  title.textContent=INFO[n][0];sub.textContent=INFO[n][1]+' · drag to rotate, scroll to zoom';
  for(const b of models.children)b.setAttribute('aria-pressed',b.dataset.n===n);

@@ -83,24 +83,26 @@ public final class SmokeClient {
         step(100, () -> server(p -> {
             p.server.overworld().setDayTime(6000);
             BlockPos s = Shrine.ensure(p.server);
-            p.teleportTo(p.server.overworld(), s.getX() + 1.0, s.getY() + 1, s.getZ() - 9.0, 0, 5);
+            int y = p.server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, s.getX() + 1, s.getZ() - 10);
+            p.teleportTo(p.server.overworld(), s.getX() + 1.0, y + 1, s.getZ() - 10.0, 0, 5);
         }));
-        step(60, () -> shot("01_outcrop"));
+        step(120, () -> shot("01_outcrop"));
         step(5, () -> server(p -> {
             BlockPos a = Shrine.altar(WorldState.get(p.server).shrine);
-            p.teleportTo(p.server.overworld(), a.getX() + 1.0, a.getY(), a.getZ() - 11.0, 0, -14);
+            p.teleportTo(p.server.overworld(), a.getX() + 1.0, a.getY(), a.getZ() - 12.0, 0, -16);
         }));
-        step(30, () -> shot("02_warden_dormant"));
+        step(30, () -> shot("02_altar"));
         step(5, () -> server(p -> {
             BlockPos a = Shrine.altar(WorldState.get(p.server).shrine);
-            p.teleportTo(p.server.overworld(), a.getX() + 1.0, a.getY(), a.getZ() - 6.0, 0, -18);
+            p.teleportTo(p.server.overworld(), a.getX() + 1.0, a.getY(), a.getZ() - 6.0, 0, -24);
         }));
-        step(72, () -> shot("03_warden_slam"));
-        step(110, () -> {
+        step(48, () -> shot("03_awake"));
+        step(24, () -> shot("03_judge"));
+        step(125, () -> {
             shot("04_awakening");
             server(p -> check("awakened as the first Player", Progress.of(p).awakened() && Progress.of(p).player));
         });
-        step(100, () -> {
+        step(65, () -> {
             shot("05_rank");
             server(p -> {
                 var gates = p.serverLevel().getEntitiesOfClass(GateEntity.class, new AABB(p.blockPosition()).inflate(40));
@@ -176,7 +178,7 @@ public final class SmokeClient {
                 LevelSettings settings = new LevelSettings("smoke", GameType.SURVIVAL, false, Difficulty.NORMAL, true,
                         new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel("smoke", settings, new WorldOptions(12345L, false, false),
-                        r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                        r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(),
                         new TitleScreen());
                 script();
             }

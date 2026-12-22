@@ -18,12 +18,16 @@ RAMPS = {  # dark -> light, hue shifted
     'shard': ramp('0b3f86', '0f64bd', '1690e2', '3dbdf8', '84e2ff', 'dcfaff'),
     'glare': ramp('5fd8ff', '8be8ff', 'b5f3ff', 'd8fbff', 'f2ffff', 'ffffff'),
     'obsid': ramp('05060d', '0b0e1c', '141a31', '22304f', '3a5480', '6a93c4'),
+    'marble': ramp('191b26', '2b2f3e', '444a5c', '626a7d', '858d9f', 'aab1bf'),
+    'basalt': ramp('0a0b12', '12141f', '1d2030', '2b3044', '3e455c', '565f79'),
+    'porcelain': ramp('4a4654', '77727d', 'a39da2', 'cdc7c4', 'ebe6dd', 'ffffff'),
+    'gilt': ramp('2e1c10', '5e3d1a', '946527', 'c8973c', 'ecc868', 'fff3bd'),
     'vein': ramp('1590dc', '3cc2fb', '86e4ff', 'c9f6ff', 'ffffff', 'ffffff'),
 }
 STYLE = {'fur': 'fur', 'fur_d': 'fur', 'mane': 'strand', 'skull': 'bone', 'tooth': 'tooth', 'flesh': 'flesh', 'dark': 'plain',
-         'stone': 'stone', 'stone_v': 'stone', 'shard': 'facet', 'glare': 'plain', 'obsid': 'stone', 'obsid_v': 'stone'}
+         'stone': 'stone', 'stone_v': 'stone', 'shard': 'facet', 'glare': 'plain', 'obsid': 'stone', 'obsid_v': 'stone', 'marble': 'stone', 'basalt': 'stone', 'basalt_v': 'stone', 'porcelain': 'bone', 'gilt': 'metal'}
 GLOWS = {'shard', 'glare'}
-ALIAS = {'stone_v': 'stone', 'obsid_v': 'obsid'}
+ALIAS = {'basalt_v': 'basalt', 'stone_v': 'stone', 'obsid_v': 'obsid'}
 
 
 def grid_noise(seed, cell):
@@ -113,6 +117,10 @@ def paint(img, glow, x0, y0, w, h, mat, face, seed, level):
                     v += .2 if y == 0 or x == 0 else -.16
                 if (x, y) in crack:
                     v -= .3
+            elif style == 'metal':
+                v += .1 + .16 * math.sin((x + y * 1.6) * .35 + big(x, y) * 3)
+                if edge:
+                    v += .2 if y == 0 or x == 0 else -.26
             elif style == 'facet':
                 v -= .06
                 k = (x * 1.0 + y * .55) / max(3, w * .5)

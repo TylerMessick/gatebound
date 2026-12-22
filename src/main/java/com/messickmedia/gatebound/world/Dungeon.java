@@ -173,6 +173,13 @@ public final class Dungeon {
                 Build.set(level, p, Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState());
             }
         }
+        // faint fill light so the shapes read between lanterns
+        for (int dx = -6; dx <= 6; dx += 6) {
+            for (int dz = -hz + 3; dz <= hz - 3; dz += 6) {
+                BlockPos p = c.offset(dx, 4, dz);
+                if (level.getBlockState(p).isAir()) Build.set(level, p, Build.light(8));
+            }
+        }
         // lanterns hung on chains
         int step = theme == 3 ? 9 : 6;
         for (int dx = -step; dx <= step; dx += step * 2) {

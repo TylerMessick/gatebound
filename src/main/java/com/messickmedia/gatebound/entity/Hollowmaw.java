@@ -96,6 +96,7 @@ public class Hollowmaw extends GateMonster {
         }
         if (m == HOWL && t == 18) {
             voice("roar", 2.5F);
+            com.messickmedia.gatebound.Net.shake(level, position(), 24);
             strike(5.0, -1.0, 5.0F, 1.8);
             for (int i = 0; i < 48; i++) {
                 double a = Math.PI * 2 * i / 48;
@@ -109,6 +110,7 @@ public class Hollowmaw extends GateMonster {
             if (t == 28) {
                 setDeltaMovement(0, -0.6, 0);
                 strike(3.2, -1.0, 10.0F, 1.2);
+                com.messickmedia.gatebound.Net.shake(level, position(), 24);
                 level.playSound(null, blockPosition(), Reg.sound("slam"), SoundSource.HOSTILE, 2.0F, 1.0F);
                 level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 6, 1.4, 0.1, 1.4, 0);
             }

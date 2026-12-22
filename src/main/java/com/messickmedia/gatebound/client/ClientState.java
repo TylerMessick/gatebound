@@ -17,6 +17,7 @@ public final class ClientState {
     public static Net.Notice notice;
     public static long noticeStart;
     public static int noticeLength;
+    public static long shakeUntil;
 
     public static void sync(CompoundTag tag) {
         Hunter.CODEC.parse(NbtOps.INSTANCE, tag).result().ifPresent(h -> {
@@ -25,6 +26,10 @@ public final class ClientState {
     }
 
     public static void notice(Net.Notice n) {
+        if (n.kind() == Net.SHAKE) {
+            shakeUntil = System.currentTimeMillis() + 700;
+            return;
+        }
         // an awakening window is not replaced by smaller messages
         if (notice != null && notice.kind() == Net.AWAKEN && n.kind() != Net.AWAKEN && System.currentTimeMillis() - noticeStart < noticeLength) return;
         notice = n;

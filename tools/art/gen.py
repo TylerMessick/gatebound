@@ -7,7 +7,7 @@ Coordinates are Bedrock geo space: pixels, front = -Z, +rx bends a head/torso fo
 import base64, io, json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
-import hd
+import hd, solid
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets/gatebound')
@@ -190,6 +190,8 @@ def geo_json(model, size):
         cubes = []
         for c in b['cubes']:
             q = {'origin': r3(c['origin']), 'size': c['size'], 'uv': c['uv']}
+            if c.get('inflate'):
+                q['inflate'] = c['inflate']
             if 'rot' in c:
                 q['rotation'], q['pivot'] = r3(c['rot']), r3(c['pivot'])
             cubes.append(q)
@@ -236,6 +238,7 @@ def write(models):
     for sub in ('geo/entity', 'animations/entity', 'textures/entity'):
         os.makedirs(os.path.join(ASSETS, sub), exist_ok=True)
     for m in models:
+        solid.settle(m)
         size = pack(m)
         img, glow = textures(m, size)
         geo, anim = geo_json(m, size), anim_json(m)

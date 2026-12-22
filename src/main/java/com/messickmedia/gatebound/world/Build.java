@@ -16,6 +16,11 @@ final class Build {
         level.setBlock(p, state, 2);
     }
 
+    static BlockState light(int strength) {
+        return net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, strength);
+    }
+
     /** Stable per-position noise in 0..99. */
     static int noise(BlockPos p, int salt) {
         long h = p.asLong() * 0x9E3779B97F4A7C15L + salt * 0x2545F4914F6CDD1DL;

@@ -21,8 +21,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import com.messickmedia.gatebound.entity.GateEntity;
 import com.messickmedia.gatebound.entity.Gloomfang;
+import com.messickmedia.gatebound.entity.Arbiter;
 import com.messickmedia.gatebound.entity.Hollowmaw;
-import com.messickmedia.gatebound.entity.Warden;
 
 public final class Reg {
     private Reg() {}
@@ -43,8 +43,8 @@ public final class Reg {
             () -> EntityType.Builder.of(Gloomfang::new, MobCategory.MONSTER).sized(0.9F, 1.0F).clientTrackingRange(10).build("gloomfang"));
     public static final DeferredHolder<EntityType<?>, EntityType<Hollowmaw>> HOLLOWMAW = ENTITIES.register("hollowmaw",
             () -> EntityType.Builder.of(Hollowmaw::new, MobCategory.MONSTER).sized(1.9F, 2.6F).clientTrackingRange(12).build("hollowmaw"));
-    public static final DeferredHolder<EntityType<?>, EntityType<Warden>> WARDEN = ENTITIES.register("gatewarden",
-            () -> EntityType.Builder.of(Warden::new, MobCategory.MISC).sized(2.6F, 6.5F).clientTrackingRange(12).fireImmune().build("gatewarden"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Arbiter>> ARBITER = ENTITIES.register("arbiter",
+            () -> EntityType.Builder.of(Arbiter::new, MobCategory.MISC).sized(6.0F, 14.0F).clientTrackingRange(12).fireImmune().build("arbiter"));
     public static final DeferredHolder<EntityType<?>, EntityType<GateEntity>> GATE = ENTITIES.register("gate",
             () -> EntityType.Builder.of(GateEntity::new, MobCategory.MISC).sized(2.2F, 3.4F).clientTrackingRange(12).fireImmune().build("gate"));
 

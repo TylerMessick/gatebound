@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class Net {
     private Net() {}
 
-    public static final int AWAKEN = 0, LEVEL = 1, QUEST = 2, INFO = 3;
+    public static final int AWAKEN = 0, LEVEL = 1, QUEST = 2, INFO = 3, SHAKE = 4;
     public static final int SPEND = 0, DODGE = 1;
 
     /** Server to client: this player's hunter data. */
@@ -64,6 +64,10 @@ public final class Net {
     public static void sync(ServerPlayer p) {
         CompoundTag tag = (CompoundTag) Hunter.CODEC.encodeStart(NbtOps.INSTANCE, Progress.of(p)).getOrThrow();
         PacketDistributor.sendToPlayer(p, new Sync(tag));
+    }
+
+    public static void shake(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, double range) {
+        for (ServerPlayer p : level.players()) if (p.position().distanceTo(at) < range) notice(p, SHAKE, "", "");
     }
 
     public static void notice(ServerPlayer p, int kind, String title, String body) {

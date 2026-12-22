@@ -17,13 +17,13 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** The knight that kneels in the sealed shrine. Cannot be hurt; the shrine drives its state. */
-public class Warden extends PathfinderMob implements GeoEntity {
-    public static final int DORMANT = 0, RISE = 1, SLAM = 2;
-    private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Warden.class, EntityDataSerializers.INT);
+/** The stone god buried in the shrine. Cannot be hurt; the shrine drives its state. */
+public class Arbiter extends PathfinderMob implements GeoEntity {
+    public static final int DORMANT = 0, WAKE = 1, JUDGE = 2;
+    private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Arbiter.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public Warden(EntityType<? extends PathfinderMob> type, Level level) {
+    public Arbiter(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         setPersistenceRequired();
     }
@@ -52,6 +52,11 @@ public class Warden extends PathfinderMob implements GeoEntity {
     }
 
     @Override
+    public boolean isPickable() {
+        return false;
+    }
+
+    @Override
     public boolean isPushable() {
         return false;
     }
@@ -63,8 +68,8 @@ public class Warden extends PathfinderMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "base", 6, s -> {
-            String anim = state() == RISE ? "rise" : state() == SLAM ? "slam" : "dormant";
+        controllers.add(new AnimationController<>(this, "base", 8, s -> {
+            String anim = state() == WAKE ? "wake" : state() == JUDGE ? "judge" : "dormant";
             RawAnimation raw = state() == DORMANT ? RawAnimation.begin().thenLoop(anim) : RawAnimation.begin().thenPlayAndHold(anim);
             return s.setAndContinue(raw);
         }));
@@ -72,7 +77,7 @@ public class Warden extends PathfinderMob implements GeoEntity {
 
     @Override
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(3); // the model is larger than the hitbox
+        return getBoundingBox().inflate(5); // the model is larger than the hitbox
     }
 
     @Override
