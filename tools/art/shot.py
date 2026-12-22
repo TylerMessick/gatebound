@@ -15,6 +15,7 @@ async def main(out, specs):
         await pg.add_init_script('window.STILL=true')
         await pg.goto('file://' + os.path.join(ROOT, 'preview/gatebound.html'))
         await pg.wait_for_timeout(800)
+        await pg.add_style_tag(content='header,nav{display:none!important}')
         shots = []
         for s in specs:
             n, a, t, y, pt = s.split(':')

@@ -102,6 +102,11 @@ public class GateEntity extends Entity implements GeoEntity {
     }
 
     @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(2.5); // the model is larger than the hitbox
+    }
+
+    @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }

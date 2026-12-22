@@ -17,46 +17,92 @@ def walk(tracks, legs, length, swing, lift=0.0):
 
 # ------------------------------------------------------------------ Gloomfang (pack hunter)
 def gloomfang():
-    m = Model('gloomfang')
+    m = Model('gloomfang', tex=2)
     m.bone('root', (0, 0, 0))
-    body = m.bone('body', (0, 10, 0), 'root')
-    m.cube(body, 'hide', (8, 7, 9), (0, 10.5, -2))
-    m.cube(body, 'hide', (6, 6, 7), (0, 10, 5.5))
-    m.cube(body, 'belly', (6, 2, 14), (0, 6.5, 0.5))
-    for i, (z, h) in enumerate([(-4, 5), (-1, 4), (2, 3), (5, 3)]):
-        m.cube(body, 'crystal', (1, h, 2), (0, 14 + h / 2 - 1, z), rot=(28, 0, 0), pivot=(0, 13, z))
-    neck = m.bone('neck', (0, 12, -6), 'body')
-    m.cube(neck, 'hide', (5, 5, 5), (0, 12, -7.5), rot=(-18, 0, 0), pivot=(0, 12, -6))
-    head = m.bone('head', (0, 13, -9), 'neck')
-    m.cube(head, 'hide', (7, 5, 6), (0, 14, -11.5))
-    m.cube(head, 'hide_d', (5, 3, 6), (0, 13, -17))
-    m.cube(head, 'hide_d', (7, 1, 3), (0, 16.5, -13.5))
+    body = m.bone('body', (0, 12, 0), 'root')
+    m.cube(body, 'fur', (9, 9, 9), (0, 12.4, -4), rot=(-8, 0, 0))
+    m.cube(body, 'fur_d', (7, 3, 8), (0, 7.4, -4.4), rot=(-10, 0, 0))
+    m.cube(body, 'fur', (8, 5, 7), (0, 17, -4.4), rot=(-12, 0, 0))
+    m.cube(body, 'fur_d', (6, 6, 7), (0, 13, 2.8), rot=(6, 0, 0))
+    m.cube(body, 'fur', (8, 8, 7), (0, 13, 7.6), rot=(12, 0, 0))
+    for s in (-1, 1):  # exposed ribs on the starved waist
+        for z in (1, 3, 5):
+            m.cube(body, 'skull', (1, 5, 1), (s * 3.1, 12.4, z), rot=(14, 0, s * -10))
+        m.cube(body, 'mane', (1, 6, 7), (s * 4.7, 15, -4), rot=(-14, 0, s * -14))
+    for i, (z, y, w, h) in enumerate([(-8, 19.6, 6, 6), (-5.6, 20.4, 8, 6), (-3, 19.8, 7, 6), (-0.4, 17.8, 5, 5), (6, 17.4, 5, 4), (8.6, 17, 4, 4)]):
+        m.cube(body, 'mane', (w, h, 1), (0, y, z), rot=(-58, 0, 0))
+    for z, y, ln, w in [(-6.5, 19, 7, 3), (-3.4, 19, 9, 3), (-.2, 17.5, 7, 3), (3, 15.5, 5, 2), (6.4, 16.4, 5, 2)]:
+        m.spike(body, 'shard', (0, y, z), (0, 1, .75), ln, w)
+    neck = m.bone('neck', (0, 14.5, -7), 'body')
+    m.cube(neck, 'fur', (6, 7, 7), (0, 14.8, -9), rot=(22, 0, 0))
     for s in (-1, 1):
-        m.cube(head, 'eye', (1, 1, 2), (s * 3.5, 15, -13))
-        m.cube(head, 'bone', (1, 1, 5), (s * 2.5, 17, -8.5), rot=(25, s * 14, 0), pivot=(s * 2.5, 17, -10))
-        for z in (-19, -17, -15.5):
-            m.cube(head, 'claw', (1, 2, 1), (s * 2, 11, z))
-    jaw = m.bone('jaw', (0, 12, -11), 'head')
-    m.cube(jaw, 'mouth', (5, 1, 8), (0, 11, -15))
-    m.cube(jaw, 'belly', (5, 1, 8), (0, 10, -15))
+        m.cube(neck, 'mane', (1, 8, 6), (s * 3.8, 14, -8.4), rot=(-10, s * 16, s * -12))
+    m.cube(neck, 'mane', (5, 6, 1), (0, 10.4, -10.6), rot=(-16, 0, 0))
+    head = m.bone('head', (0, 16, -11), 'neck')
+    m.cube(head, 'fur', (7, 6, 6), (0, 16.2, -13.2))
+    m.cube(head, 'skull', (6, 2, 7), (0, 19.2, -14), rot=(12, 0, 0))
+    m.cube(head, 'skull', (4, 2, 8), (0, 17.2, -19.4), rot=(9, 0, 0))
+    m.cube(head, 'skull', (5, 1, 3), (0, 18.5, -17), rot=(22, 0, 0))
+    m.cube(head, 'fur_d', (4, 3, 7), (0, 15.2, -19))
+    m.cube(head, 'dark', (2, 1, 1), (0, 16.9, -23.2))
     for s in (-1, 1):
-        m.cube(jaw, 'claw', (1, 2, 1), (s * 2, 12, -18))
-    for name, x, z, front in (('leg_fl', 5, -4, True), ('leg_fr', -5, -4, True), ('leg_bl', 4, 6, False), ('leg_br', -4, 6, False)):
-        leg = m.bone(name, (x, 10, z), 'body')
-        m.cube(leg, 'hide', (3, 6, 4), (x, 8, z))
-        low = m.bone(name + '_low', (x, 5, z), name)
-        m.cube(low, 'hide_d', (2, 5, 2), (x, 3, z - (0 if front else -1)))
-        m.cube(low, 'hide_d', (3, 2, 4), (x, 1, z - 1))
-        for t in (-1, 0, 1):
-            m.cube(low, 'claw', (1, 1, 1), (x + t, 0.5, z - 3.5))
-    prev = 'body'
-    z = 9
-    for i, (w, ln) in enumerate([(4, 6), (3, 6), (2, 6)]):
-        t = m.bone(f'tail{i + 1}', (0, 11, z), prev)
-        m.cube(t, 'hide', (w, w, ln), (0, 11, z + ln / 2))
+        m.cube(head, 'skull', (1, 3, 5), (s * 3.6, 14.6, -14), rot=(0, s * 7, 0))
+        m.cube(head, 'skull', (3, 1, 5), (s * 2.9, 19.3, -16.2), rot=(12, 0, s * -22))
+        m.cube(head, 'dark', (3, 3, 2), (s * 2.6, 17.2, -15.9))
+        m.cube(head, 'glare', (2, 1, 1), (s * 3.1, 17.3, -16.7), rot=(0, 0, s * -20))
+        m.cube(head, 'glare', (1, 1, 2), (s * 3.8, 17.5, -15.6), rot=(12, 0, 0))
+        m.seg(head, 'fur', (s * 2.8, 18.5, -11.4), (s * 4.4, 22.5, -8.6), 3, 2)
+        m.seg(head, 'fur_d', (s * 4.2, 22, -9), (s * 4.9, 25, -5.8), 2, 1)
+        for z, h in ((-22.2, 3), (-20.4, 2), (-18.8, 2), (-17.2, 1)):
+            m.cube(head, 'tooth', (1, h, 1), (s * 1.6, 13.9 - h / 2, z))
+    jaw = m.bone('jaw', (0, 14, -14), 'head')
+    m.cube(jaw, 'fur_d', (4, 2, 9), (0, 11.9, -18))
+    m.cube(jaw, 'flesh', (3, 1, 8), (0, 13.2, -17.8))
+    m.cube(jaw, 'skull', (3, 1, 4), (0, 10.7, -20.6))
+    m.cube(jaw, 'mane', (3, 3, 1), (0, 9.8, -16.6), rot=(-20, 0, 0))
+    for s in (-1, 1):
+        m.cube(jaw, 'tooth', (1, 3, 1), (s * 1.7, 14, -21.8), rot=(0, 0, s * 8))
+        m.cube(jaw, 'tooth', (1, 1, 1), (s * 1.6, 13.4, -19.4))
+    for name, s, front in (('leg_fl', 1, True), ('leg_fr', -1, True), ('leg_bl', 1, False), ('leg_br', -1, False)):
+        if front:
+            x = s * 4.9
+            leg = m.bone(name, (s * 4.4, 12.5, -5), 'body')
+            m.cube(leg, 'fur', (4, 8, 6), (x, 10.6, -4.6), rot=(14, 0, 0))
+            m.cube(leg, 'mane', (1, 5, 5), (s * 6.7, 12, -4.4), rot=(-10, 0, s * -10))
+            low = m.bone(name + '_low', (x, 7, -4), name)
+            m.cube(low, 'fur_d', (3, 9, 3), (x, 3, -4), rot=(-6, 0, 0))
+            m.cube(low, 'mane', (1, 4, 2), (x, 5, -2), rot=(20, 0, 0))
+            foot, fz = m.bone(name + '_foot', (x, -1, -4.4), name + '_low'), -5.4
+        else:
+            x = s * 4.4
+            leg = m.bone(name, (s * 3.8, 13.5, 7.4), 'body')
+            m.cube(leg, 'fur', (4, 9, 7), (x, 11, 6.8), rot=(-20, 0, 0))
+            low = m.bone(name + '_low', (x, 7.4, 5), name)
+            m.cube(low, 'fur_d', (3, 9, 3), (x, 4, 7.6), rot=(34, 0, 0))
+            foot, fz = m.bone(name + '_foot', (x, .4, 10), name + '_low'), 4.4 + 3.4
+            m.cube(foot, 'fur_d', (2, 5, 2), (x, .2, 9.6), rot=(-14, 0, 0))
+        m.cube(foot, 'fur', (4, 2, 5), (x, -2, fz))
+        for t in (-1.3, 0, 1.3):
+            m.cube(foot, 'tooth', (1, 1, 2), (x + t, -2.3, fz - 3.2), rot=(14, 0, 0))
+    prev, z = 'body', 10
+    for i, (w, ln) in enumerate([(4, 7), (3, 7), (2, 7)]):
+        t = m.bone(f'tail{i + 1}', (0, 14.5, z), prev)
+        m.cube(t, 'fur', (w, w, ln), (0, 14.5, z + ln / 2))
+        m.cube(t, 'mane', (w + 1, 5 - i, 1), (0, 14.5 + w / 2, z + ln * .6), rot=(-64, 0, 0))
+        m.cube(t, 'mane', (1, 4 - i, 5), (0, 14.5 - w / 2 - 1, z + ln * .5))
         if i == 2:
-            m.cube(t, 'crystal', (1, 3, 5), (0, 11, z + ln + 2))
+            m.cube(t, 'shard', (1, 5, 4), (0, 14.5, z + ln + 1))
+            m.cube(t, 'shard', (1, 3, 4), (0, 14.9, z + ln + 4.4))
+            m.cube(t, 'shard', (1, 1, 3), (0, 15.4, z + ln + 7.4))
+            for s in (-1, 1):
+                m.spike(t, 'shard', (0, 14.5, z + ln - 1), (s * .8, .2, 1), 5, 2)
         prev, z = f'tail{i + 1}', z + ln
+    for b in m.bones[1:]:  # stand it up on the longer legs
+        b['pivot'][1] += 3
+        for c in b['cubes']:
+            c['origin'][1] += 3
+            if 'pivot' in c:
+                c['pivot'] = [c['pivot'][0], c['pivot'][1] + 3, c['pivot'][2]]
 
     idle = {'body': {'p': {0: Z, 1: [0, -0.5, 0], 2: Z}}, 'head': {'r': {0: Z, 0.7: [3, 8, 0], 1.4: [2, -8, 0], 2: Z}},
             'jaw': {'r': {0: [4, 0, 0], 1: [12, 0, 0], 2: [4, 0, 0]}}}
@@ -65,8 +111,11 @@ def gloomfang():
     m.anim('idle', 2.0, True, idle)
     w = {'body': {'p': {0: Z, 0.15: [0, 0.8, 0], 0.3: Z, 0.45: [0, 0.8, 0], 0.6: Z}},
          'head': {'r': {0: [4, 0, 0], 0.3: [-2, 0, 0], 0.6: [4, 0, 0]}}}
-    walk(w, [('leg_fl', 0), ('leg_br', 0), ('leg_fr', 0.5), ('leg_bl', 0.5)], 0.6, 36)
+    walk(w, [('leg_fl', 0), ('leg_br', 0), ('leg_fr', 0.5), ('leg_bl', 0.5)], 0.6, 30)
     walk(w, [('leg_fl_low', 0.25), ('leg_br_low', 0.25), ('leg_fr_low', 0.75), ('leg_bl_low', 0.75)], 0.6, 18)
+    for leg in ('leg_fl', 'leg_fr', 'leg_bl', 'leg_br'):  # paws stay level with the ground
+        a, b = w[leg]['r'], w[leg + '_low']['r']
+        w[leg + '_foot'] = {'r': {t: [-.85 * (a[t][0] + b[t][0]), 0, 0] for t in a}}
     for i in range(1, 4):
         w[f'tail{i}'] = {'r': {0: [12, -10, 0], 0.3: [12, 10, 0], 0.6: [12, -10, 0]}}
     m.anim('walk', 0.6, True, w)
@@ -98,59 +147,117 @@ def gloomfang():
 
 # ------------------------------------------------------------------ Hollowmaw (den alpha)
 def hollowmaw():
-    m = Model('hollowmaw')
+    m = Model('hollowmaw', tex=2)
     m.bone('root', (0, 0, 0))
     hips = m.bone('hips', (0, 20, 8), 'root')
-    m.cube(hips, 'hide', (14, 12, 12), (0, 20, 9))
-    m.cube(hips, 'belly', (10, 3, 10), (0, 14, 9))
+    m.cube(hips, 'fur', (15, 13, 13), (0, 21, 10.5), rot=(10, 0, 0))
+    m.cube(hips, 'fur_d', (12, 12, 11), (0, 21.5, 2))
+    m.cube(hips, 'fur_d', (9, 3, 16), (0, 15, 5))
+    for s in (-1, 1):
+        for i, z in enumerate((-1.5, 1.5, 4.5)):
+            m.cube(hips, 'skull', (1, 9 - i, 2), (s * 6.4, 21.6, z), rot=(10, 0, s * -9))
+    for z, y in ((7, 28.4), (11, 27.6), (15, 25.4)):
+        m.cube(hips, 'mane', (10, 7, 1), (0, y, z), rot=(-62, 0, 0))
     chest = m.bone('chest', (0, 22, 4), 'hips')
-    m.cube(chest, 'hide', (22, 18, 16), (0, 27, -3))
-    m.cube(chest, 'belly', (14, 12, 3), (0, 24, -12))
-    m.cube(chest, 'hide_d', (18, 8, 14), (0, 38, -1))
-    for x, z, h, tilt in [(0, -2, 15, 0), (-6, -1, 11, -22), (6, -1, 11, 22), (0, 4, 11, 0), (-9, 3, 7, -38), (9, 3, 7, 38), (0, -8, 8, 0)]:
-        m.cube(chest, 'crystal', (3, h, 3), (x, 40 + h / 2, z), rot=(24, 0, tilt), pivot=(x, 40, z))
-    head = m.bone('head', (0, 30, -11), 'chest')
-    m.cube(head, 'hide', (14, 11, 10), (0, 31, -16))
-    m.cube(head, 'hide_d', (10, 6, 9), (0, 30, -25))
-    m.cube(head, 'hide_d', (15, 3, 6), (0, 37, -19))
-    m.cube(head, 'mouth', (8, 1, 8), (0, 27, -25))
+    m.cube(chest, 'fur', (22, 18, 16), (0, 29, -4), rot=(-6, 0, 0))
+    m.cube(chest, 'fur_d', (16, 12, 4), (0, 24.6, -12.2), rot=(-10, 0, 0))
+    m.cube(chest, 'fur', (19, 9, 14), (0, 40, -2.4), rot=(-14, 0, 0))
+    m.cube(chest, 'fur_d', (13, 5, 10), (0, 45, -.6), rot=(-20, 0, 0))
+    for rad, z, w, h, mat, lean in ((15, -8, 8, 12, 'fur', -34), (12.5, -12, 7, 11, 'mane', -24)):  # two-layer ruff
+        for a in range(-132, 133, 24):
+            q = math.radians(a)
+            m.cube(chest, mat, (w, h, 1), (math.sin(q) * rad, 31 + math.cos(q) * rad, z + abs(a) * .012), rot=(lean, 0, a))
+    for x, y, z, d, ln, w in [(0, 45, -1, (0, 1, .55), 19, 6), (-5, 44, -3, (-.5, 1, .4), 14, 5), (5, 44, -3, (.5, 1, .4), 15, 5),
+                              (-3, 44, 4, (-.3, 1, 1), 13, 4), (4, 43, 5, (.4, 1, 1.1), 12, 4), (-9, 42, 0, (-1, .9, .4), 10, 4),
+                              (9, 42, 0, (1, .9, .4), 9, 4), (0, 37, 7, (0, .8, 1), 9, 3)]:
+        m.spike(chest, 'shard', (x, y, z), d, ln, w)
+    head = m.bone('head', (0, 31, -12), 'chest')
+    m.cube(head, 'fur', (13, 11, 10), (0, 31.4, -17))
+    m.cube(head, 'skull', (12, 4, 10), (0, 37.4, -17.6), rot=(11, 0, 0))
+    m.cube(head, 'skull', (8, 2, 8), (0, 40, -15.6), rot=(6, 0, 0))
+    m.cube(head, 'skull', (8, 4, 12), (0, 33.4, -26.4), rot=(9, 0, 0))
+    m.cube(head, 'skull', (4, 1, 11), (0, 35.6, -25.6), rot=(9, 0, 0))
+    m.cube(head, 'fur_d', (8, 5, 10), (0, 30, -26))
+    m.cube(head, 'flesh', (6, 1, 9), (0, 27.3, -25.8))
+    m.cube(head, 'skull', (8, 3, 2), (0, 30, -31.6))
     for s in (-1, 1):
-        m.cube(head, 'eye', (3, 2, 1), (s * 4, 34, -21.5))
-        m.cube(head, 'bone', (4, 4, 9), (s * 8, 37, -13), rot=(18, s * 38, 0), pivot=(s * 6, 37, -15))
-        m.cube(head, 'bone', (3, 3, 8), (s * 12.5, 40, -8), rot=(38, s * 12, 0), pivot=(s * 11, 39, -10))
-        for z, h in [(-29, 4), (-26, 3), (-23, 2)]:
-            m.cube(head, 'claw', (1, h, 1), (s * 4, 27 - h / 2, z))
-    jaw = m.bone('jaw', (0, 27, -17), 'head')
-    m.cube(jaw, 'hide', (10, 4, 13), (0, 23, -23))
-    m.cube(jaw, 'mouth', (8, 1, 11), (0, 25, -24))
+        m.cube(head, 'dark', (2, 2, 1), (s * 1.7, 32.7, -32.2), rot=(0, 0, s * 14))
+        m.cube(head, 'skull', (2, 5, 8), (s * 6.4, 30, -18.2), rot=(0, s * 6, 0))
+        m.cube(head, 'skull', (2, 3, 6), (s * 4.6, 29.8, -24.4), rot=(8, s * 8, 0))
+        m.cube(head, 'dark', (5, 5, 2), (s * 4.6, 34.6, -21.9), rot=(0, 0, s * -12))
+        m.cube(head, 'glare', (3, 2, 1), (s * 5, 34.5, -22.8), rot=(0, 0, s * -20))
+        m.cube(head, 'glare', (1, 2, 2), (s * 6.9, 35.2, -21.6))
+        m.cube(head, 'skull', (6, 2, 5), (s * 4.4, 38, -22), rot=(14, 0, s * -22))
+        for i, z in enumerate((-29.4, -27.4, -25.4, -23.4, -21.6)):
+            h = (3, 4, 2, 3, 2)[i]
+            m.cube(head, 'tooth', (1, h, 1), (s * 3.6, 27.8 - h / 2, z))
+        m.seg(head, 'tooth', (s * 3, 28.6, -31), (s * 3.3, 24, -31.8), 2)
+        m.seg(head, 'tooth', (s * 3.3, 24.6, -31.7), (s * 3.2, 21.8, -31.2), 1)
+        m.cube(head, 'tooth', (1, 2, 1), (s * 1, 27.8, -31.6))
+        m.seg(head, 'fur', (s * 6.6, 36, -14), (s * 11, 33.4, -9), 4, 2)
+        hp = [(s * 5, 38.5, -16), (s * 11, 42, -14.4), (s * 16.4, 42.4, -18), (s * 18.4, 40.4, -24.6), (s * 16.6, 40.6, -31), (s * 14, 43, -34.4)]
+        ws = (6, 5, 4, 3, 2)
+        for i in range(5 if s > 0 else 2):
+            m.seg(head, 'skull', hp[i], hp[i + 1], ws[i])
+        if s < 0:  # the broken horn regrew as crystal
+            m.spike(head, 'shard', hp[2], (-.35, .5, -1), 11, 4)
+            m.spike(head, 'shard', hp[2], (-1, .5, -.3), 7, 3)
+            m.spike(head, 'shard', hp[2], (.2, 1, -.4), 6, 2)
+    jaw = m.bone('jaw', (0, 28, -17), 'head')
+    m.cube(jaw, 'fur_d', (9, 4, 14), (0, 23.9, -23.6))
+    m.cube(jaw, 'skull', (8, 3, 5), (0, 22.9, -29))
+    m.cube(jaw, 'skull', (10, 2, 8), (0, 24.9, -21.4))
+    m.cube(jaw, 'flesh', (7, 1, 12), (0, 26.2, -23.8))
+    m.cube(jaw, 'flesh', (3, 1, 9), (0, 26.9, -24.4), rot=(5, 0, 0))
+    m.cube(jaw, 'shard', (5, 2, 1), (0, 27.2, -18.4))
+    for z, h in ((-26, 7), (-22, 6)):
+        m.cube(jaw, 'mane', (7, h, 1), (0, 21.8 - h / 2 + 1, z), rot=(-26, 0, 0))
     for s in (-1, 1):
-        m.cube(jaw, 'claw', (2, 5, 2), (s * 4, 27, -28))
-        m.cube(jaw, 'claw', (1, 2, 1), (s * 3, 26, -24))
+        m.seg(jaw, 'tooth', (s * 4.2, 24.4, -29), (s * 5.4, 29.2, -30.6), 2)
+        m.seg(jaw, 'tooth', (s * 5.3, 28.8, -30.5), (s * 5.2, 32, -30.4), 1)
+        for z in (-26.6, -24.2, -21.8):
+            m.cube(jaw, 'tooth', (1, 2, 1), (s * 3.9, 27, z))
     for s, n in ((1, 'l'), (-1, 'r')):
-        x = s * 14
-        arm = m.bone('arm_' + n, (s * 12, 32, -4), 'chest')
-        m.cube(arm, 'hide', (9, 17, 9), (x, 25, -4))
-        m.cube(arm, 'hide_d', (11, 7, 11), (x, 34, -4))
-        m.cube(arm, 'crystal', (2, 8, 2), (s * 18, 39, -3), rot=(0, 0, s * 30), pivot=(s * 17, 35, -3))
-        fore = m.bone('fore_' + n, (x, 17, -4), 'arm_' + n)
-        m.cube(fore, 'hide', (8, 14, 8), (x, 10, -5))
-        m.cube(fore, 'belly', (9, 7, 9), (x, 8, -5))
-        hand = m.bone('hand_' + n, (x, 3, -5), 'fore_' + n)
-        m.cube(hand, 'hide_d', (11, 5, 12), (x, 2.5, -7))
+        x = s * 15
+        arm = m.bone('arm_' + n, (s * 12, 33, -4), 'chest')
+        m.cube(arm, 'fur', (10, 11, 12), (s * 14, 34.4, -4), rot=(0, 0, s * 10))
+        m.cube(arm, 'fur', (8, 14, 9), (x, 24.6, -4), rot=(4, 0, 0))
+        for i, (y, w) in enumerate(((36, 11), (32, 10), (28, 8))):
+            m.cube(arm, 'mane' if i != 1 else 'fur', (1, 8, w), (s * (19.6 - i * .4), y, -4), rot=(0, 0, s * -14))
+        m.spike(arm, 'shard', (s * 16, 39, -5), (s * .9, 1, .1), 10, 4)
+        m.spike(arm, 'shard', (s * 15, 38.6, -.4), (s * .6, 1, .6), 8, 3)
+        fore = m.bone('fore_' + n, (x, 18.4, -4), 'arm_' + n)
+        m.cube(fore, 'fur_d', (8, 15, 8), (x, 11.4, -4.6), rot=(4, 0, 0))
+        for y, w in ((15.4, 10), (11, 11), (6.6, 12)):
+            m.cube(fore, 'stone_v', (w, 4, w), (x, y, -4.8), rot=(6, 0, s * -3))
+        m.spike(fore, 'shard', (s * 19.6, 13, -3), (s, .9, .5), 8, 3)
+        m.spike(fore, 'shard', (s * 20, 8.6, -4), (s, .7, .3), 6, 3)
+        hand = m.bone('hand_' + n, (x, 4, -5), 'fore_' + n)
+        m.cube(hand, 'fur_d', (11, 5, 10), (x, 2.6, -6.4))
+        m.cube(hand, 'stone', (9, 2, 7), (x, 5.2, -7.4), rot=(10, 0, 0))
         for t in (-4, 0, 4):
-            m.cube(hand, 'claw', (2, 3, 5), (x + t, 1.5, -15))
-        leg = m.bone('leg_' + n, (s * 8, 19, 10), 'hips')
-        m.cube(leg, 'hide', (7, 12, 9), (s * 9, 14, 10))
-        low = m.bone('shin_' + n, (s * 9, 9, 12), 'leg_' + n)
-        m.cube(low, 'hide_d', (5, 9, 5), (s * 9, 5.5, 13))
-        m.cube(low, 'hide_d', (7, 3, 10), (s * 9, 1.5, 9))
-        for t in (-2, 2):
-            m.cube(low, 'claw', (1, 2, 3), (s * 9 + t, 1, 3))
-    prev, z = 'hips', 15
-    for i, (w, ln) in enumerate([(6, 9), (4, 9), (3, 8)]):
-        t = m.bone(f'tail{i + 1}', (0, 22, z), prev)
-        m.cube(t, 'hide', (w, w, ln), (0, 22, z + ln / 2))
-        m.cube(t, 'crystal', (1, 4, 3), (0, 22 + w / 2 + 1, z + ln / 2), rot=(28, 0, 0))
+            m.cube(hand, 'fur_d', (3, 4, 5), (x + t, 2.1, -12.4), rot=(10, 0, 0))
+            m.seg(hand, 'tooth', (x + t, 2.6, -14.2), (x + t, 1.6, -18.4), 2)
+            m.seg(hand, 'tooth', (x + t, 1.7, -18), (x + t, .5, -20.6), 1)
+        m.seg(hand, 'tooth', (x - s * 5.4, 2.6, -8), (x - s * 7, 1, -12.6), 2)
+        leg = m.bone('leg_' + n, (s * 7, 21, 11), 'hips')
+        m.cube(leg, 'fur', (8, 13, 11), (s * 9, 16, 10), rot=(-16, 0, 0))
+        m.cube(leg, 'mane', (1, 8, 8), (s * 13.2, 18, 10.6), rot=(-14, 0, s * -9))
+        low = m.bone('shin_' + n, (s * 9, 10, 7), 'leg_' + n)
+        m.cube(low, 'fur_d', (6, 10, 5), (s * 9, 7, 10.6), rot=(34, 0, 0))
+        m.cube(low, 'fur_d', (5, 5, 4), (s * 9, 3.4, 13), rot=(-10, 0, 0))
+        m.cube(low, 'fur', (8, 3, 10), (s * 9, 1.6, 9.4))
+        for t in (-2.6, 0, 2.6):
+            m.seg(low, 'tooth', (s * 9 + t, 1.6, 4.8), (s * 9 + t, .6, 1.4), 2)
+    prev, z = 'hips', 16
+    for i, (w, ln) in enumerate([(7, 9), (5, 9), (4, 9)]):
+        t = m.bone(f'tail{i + 1}', (0, 23, z), prev)
+        m.cube(t, 'fur', (w, w, ln + 1), (0, 23, z + ln / 2))
+        m.cube(t, 'mane', (w + 2, 7 - i, 1), (0, 23 + w / 2 + .6, z + ln * .5), rot=(-60, 0, 0))
+        m.spike(t, 'shard', (0, 23 + w / 2 - .5, z + ln * .5), (0, 1, .9), 8 - i, 3)
+        if i == 2:
+            for d, q in (((0, .3, 1), 13), ((.8, .3, 1), 9), ((-.8, .3, 1), 9), ((0, 1, .8), 8), ((0, -.6, 1), 7)):
+                m.spike(t, 'shard', (0, 23, z + ln - 1), d, q, 4)
         prev, z = f'tail{i + 1}', z + ln
 
     idle = {'chest': {'r': {0: Z, 1.25: [3, 0, 0], 2.5: Z}, 's': {0: [1, 1, 1], 1.25: [1.03, 1.03, 1.02], 2.5: [1, 1, 1]}},
@@ -175,7 +282,7 @@ def hollowmaw():
         'jaw': {'r': {0: Z, 0.55: [30, 0, 0], 0.8: [8, 0, 0], 1.15: [30, 0, 0], 2.0: Z}}})
     # charge: paw the ground 0.9s, then run head-down until 1.9
     ch = {'chest': {'r': {0: Z, 0.8: [14, 0, 0], 1.9: [24, 0, 0], 2.4: Z}},
-          'head': {'r': {0: Z, 0.8: [22, 0, 0], 1.9: [14, 0, 0], 2.4: Z}},
+          'head': {'r': {0: Z, 0.8: [10, 0, 0], 1.9: [-8, 0, 0], 2.4: Z}},
           'arm_r': {'r': {0: Z, 0.2: [-50, 0, 0], 0.4: [30, 0, 0], 0.55: [-50, 0, 0], 0.75: [30, 0, 0], 0.9: Z,
                           1.05: [-55, 0, 0], 1.2: [45, 0, 0], 1.35: [-55, 0, 0], 1.5: [45, 0, 0], 1.65: [-55, 0, 0], 1.8: [45, 0, 0], 2.4: Z}},
           'arm_l': {'r': {0: Z, 0.9: Z, 1.05: [45, 0, 0], 1.2: [-55, 0, 0], 1.35: [45, 0, 0], 1.5: [-55, 0, 0], 1.65: [45, 0, 0], 1.8: [-55, 0, 0], 2.4: Z}},
@@ -323,31 +430,82 @@ def warden():
 
 # ------------------------------------------------------------------ Gate
 def gate():
-    m = Model('gate')
+    """A burning tear: seven drifting layers with real depth, held open by a crown of black shards."""
+    m = Model('gate', tex=2)
     m.bone('root', (0, 0, 0))
-    disc = m.bone('disc', (0, 28, 0), 'root')
-    for w, h, z, mat in [(20, 46, 0, 'gate'), (30, 36, 0.3, 'gate'), (36, 22, 0.6, 'gate'), (14, 52, 0.9, 'gate')]:
-        m.cube(disc, mat, (w, h, 1), (0, 28, z))
-    core = m.bone('core', (0, 28, -1), 'root')
-    m.cube(core, 'gate_c', (12, 24, 1), (0, 28, -1.2))
-    m.cube(core, 'gate_c', (18, 14, 1), (0, 28, -0.9))
-    for ring, (n, rx, ry, sz) in enumerate([(14, 24, 31, 5), (9, 29, 38, 3)]):
-        b = m.bone(f'ring{ring}', (0, 28, 0), 'root')
-        for i in range(n):
-            a = 2 * math.pi * i / n + ring * 0.3
-            x, y = math.cos(a) * rx, 28 + math.sin(a) * ry
-            m.cube(b, 'rock' if ring == 0 else 'crystal', (sz, sz + 3 * (i % 2), sz - 1), (x, y, ring * 1.5),
-                   rot=(0, 0, math.degrees(a) - 90))
-    spin = {'ring0': {'p': {0: Z, 1: [0, 1.2, 0], 2: Z, 3: [0, -1.2, 0], 4: Z}},
-            'ring1': {'r': {0: Z, 2: [0, 0, 4], 4: Z}, 'p': {0: Z, 1: [0, -1.5, 0], 3: [0, 1.5, 0], 4: Z}},
-            'disc': {'s': {0: [1, 1, 1], 2: [1.05, 0.97, 1], 4: [1, 1, 1]}},
-            'core': {'s': {0: [1, 1, 1], 1: [1.18, 1.1, 1], 2: [0.92, 0.95, 1], 3: [1.12, 1.06, 1], 4: [1, 1, 1]}}}
-    m.anim('idle', 4.0, True, spin)
-    zero, one = [0.02, 0.02, 1], [1, 1, 1]
-    m.anim('open', 1.2, 'hold', {'disc': {'s': {0: zero, 0.5: zero, 1.0: [1.15, 1.15, 1], 1.2: one}},
-                                 'core': {'s': {0: zero, 0.3: zero, 0.8: [1.4, 1.4, 1], 1.2: one}},
-                                 'ring0': {'s': {0: [0, 0, 0], 0.6: [1.12, 1.12, 1.12], 0.9: one}},
-                                 'ring1': {'s': {0: [0, 0, 0], 0.4: [0, 0, 0], 1.1: one}}})
+    CY = 39
+    oval = m.bone('oval', (0, CY, 0), 'root')
+    P = (64, 64, 0)
+    for name, art, zs in (('void', 'void', (0,)), ('inner', 'inner', (-2, 2)), ('outer', 'outer', (-3.6, 3.6)), ('rim', 'rim', (-5, 5))):
+        b = m.bone(name, (0, CY, 0), 'oval')
+        for z in zs:
+            m.plane(b, art, P, (0, CY, z))
+    rx, ry = 25, 35
+    at = lambda a, k=1.0: (math.cos(a) * rx * k, CY + math.sin(a) * ry * k)
+    # crown of shards, longest at the shoulders and the foot, leaning along the spin
+    crown = m.bone('crown', (0, CY, 0), 'root')
+    lens = [15, 9, 19, 10, 13, 22, 12, 9, 17, 10, 14, 24, 13, 20, 11, 20, 12, 24]
+    for i, ln in enumerate(lens):
+        a = 2 * math.pi * i / len(lens) + .12
+        x, y = at(a, 1.0)
+        lean = a + (.42 if i % 2 else .3)
+        d = (math.cos(lean), math.sin(lean) * 1.1, 0)
+        w = 7 if ln > 16 else 5
+        zz = (1.6 if i % 3 == 0 else -1.4 if i % 3 == 1 else 0)
+        m.seg(crown, 'obsid_v', (x - d[0] * 3, y - d[1] * 3, zz), (x + d[0] * ln * .42, y + d[1] * ln * .42, zz), w, w + 2)
+        m.seg(crown, 'obsid', (x + d[0] * ln * .3, y + d[1] * ln * .3, zz), (x + d[0] * ln * .74, y + d[1] * ln * .74, zz), max(2, w - 2))
+        m.seg(crown, 'obsid', (x + d[0] * ln * .66, y + d[1] * ln * .66, zz), (x + d[0] * ln, y + d[1] * ln, zz), max(1, w - 4))
+    # shards punched up through the floor
+    base = m.bone('base', (0, 0, 0), 'root')
+    m.plane(base, 'ground', (96, 0, 48), (0, .4, 0))
+    for x, z, d, ln, w in [(-20, -4, (-.5, 1, -.3), 24, 8), (21, 3, (.55, 1, .2), 27, 8), (-27, 5, (-.8, 1, .4), 16, 6), (28, -6, (.8, 1, -.4), 17, 6),
+                           (-13, -9, (-.3, 1, -.8), 11, 5), (12, -10, (.3, 1, -.8), 10, 5), (-11, 9, (-.3, 1, .8), 11, 5), (14, 10, (.4, 1, .8), 12, 5),
+                           (-34, -3, (-1, .9, -.2), 9, 4), (35, 2, (1, .9, .2), 9, 4)]:
+        m.spike(base, 'obsid_v' if ln > 12 else 'obsid', (x, -1, z), d, ln, w)
+    for x, z, ln in [(-23, -9, 9), (24, 8, 10), (17, -8, 6), (-16, 8, 6), (31, -1, 7), (-30, 1, 7)]:
+        m.spike(base, 'shard', (x, -1, z), (x / 40, 1, z / 30), ln, 3)
+    # debris hanging in the pull
+    for g in range(3):
+        b = m.bone(f'debris{g}', (0, CY, 0), 'root')
+        for i in range(5):
+            a = 2 * math.pi * (i + g / 3) / 5 + .5
+            k = 1.62 + .16 * ((i * 7 + g * 3) % 4)
+            x, y = at(a, k * .92)
+            if y < 6:
+                continue
+            q = 2 + (i + g) % 3
+            m.cube(b, 'shard' if (i + g) % 4 == 0 else 'obsid', (q, q + 1, q), (x, y, ((i * 5 + g) % 5 - 2) * 3), rot=(i * 40, g * 50, i * 25))
+    for i, (a, art) in enumerate(((.5, 'bolt1'), (2.3, 'bolt2'), (3.75, 'bolt3'), (5.5, 'bolt4'))):
+        x, y = at(a, .95)
+        b = m.bone(f'bolt{i}', (x, y, 0), 'root')
+        m.plane(b, art, (26, 14, 0), (x + 13, y, -1.5))
+        b['cubes'][-1]['rot'], b['cubes'][-1]['pivot'] = [0, 0, -math.degrees(a)], [x, y, -1.5]
+
+    L = 12.0
+    shape = [.8, 1.1, 1]
+    turn = lambda n: {'r': {0: Z, L: [0, 0, 360 * n]}, 'lin': True}
+    idle = {'oval': {'s': {i * 1.5: [shape[0] * (1 + .025 * (i % 2)), shape[1] * (1 + .018 * ((i + 1) % 2)), 1] for i in range(9)}},
+            'void': turn(1), 'inner': turn(2), 'outer': turn(1), 'rim': turn(-1),
+            'crown': {'s': {0: [1, 1, 1], 3: [1.025, 1.025, 1], 6: [1, 1, 1], 9: [1.025, 1.025, 1], 12: [1, 1, 1]}}}
+    for g in range(3):
+        idle[f'debris{g}'] = {'p': {i * 2.0: [0, 1.8 * math.sin(i * math.pi / 3 * (1 + g % 2) + g), 1.2 * math.cos(i * math.pi / 3 + g)] for i in range(7)}}
+    off, on = [0, 0, 0], [1, 1, 1]
+    for i in range(4):
+        k = {0: off}
+        for t in ([.6, 4.1, 8.3], [2.0, 6.7, 10.2], [1.3, 5.2, 9.1], [3.0, 7.6, 11.1])[i]:
+            k.update({t: off, t + .04: on, t + .12: [1.1, .8, 1], t + .16: [.3, 1, 1], t + .22: on, t + .34: off})
+        k[L] = off
+        idle[f'bolt{i}'] = {'s': k, 'lin': True}
+    m.anim('idle', L, True, idle)
+    zero = [.01, .01, 1]
+    op = {'oval': {'s': {0: zero, .3: [.03, .9, 1], .55: [.06, 1.15, 1], .85: [.95, 1.2, 1], 1.2: shape}},
+          'crown': {'s': {0: off, .55: off, .9: [1.12, 1.12, 1.1], 1.2: on}}, 'base': {'s': {0: [1, 0, 1], .5: [1, 0, 1], .8: [1.06, 1.1, 1.06], 1.2: on}},
+          'inner': {'r': {0: Z, 1.2: [0, 0, 360]}}, 'rim': {'r': {0: Z, 1.2: [0, 0, -360]}}}
+    for g in range(3):
+        op[f'debris{g}'] = {'s': {0: off, .6: off, 1.2: on}}
+    for i in range(4):
+        op[f'bolt{i}'] = {'s': {0: off, .3 + i * .1: off, .35 + i * .1: on, .6 + i * .1: [1.2, .8, 1], .75 + i * .1: off, 1.2: off}}
+    m.anim('open', 1.2, 'hold', op)
     return m
 
 

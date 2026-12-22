@@ -260,6 +260,11 @@ public abstract class GateMonster extends Monster implements GeoEntity {
     protected void extraTriggers(AnimationController<GateMonster> act) {}
 
     @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(2); // the model is larger than the hitbox
+    }
+
+    @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }

@@ -5,7 +5,7 @@ import json, os, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 data = open(os.path.join(ROOT, 'preview/models.json')).read()
 three = open(sys.argv[1]).read()
-PAGE = r'''<title>Gatebound 0.1 models</title>
+PAGE = r'''<meta charset="utf-8"><title>Gatebound 0.1 models</title>
 <style>
 html,body{margin:0;height:100%;background:#07080d;overflow:hidden;font:13px/1.4 ui-monospace,Menlo,monospace;color:#dfe6f3}
 canvas{display:block;touch-action:none}header{position:fixed;left:14px;top:12px;pointer-events:none}
@@ -52,14 +52,14 @@ function build(m){
 const built={};let cur,clip,t0=performance.now(),yaw=2.6,pitch=.22,dist=100,target=10;
 function sample(keys,t){const ts=Object.keys(keys).map(Number).sort((a,b)=>a-b),get=k=>keys[Object.keys(keys).find(s=>Number(s)===k)].vector;
  if(t<=ts[0])return get(ts[0]);if(t>=ts[ts.length-1])return get(ts[ts.length-1]);
- let i=0;while(ts[i+1]<t)i++;let u=(t-ts[i])/(ts[i+1]-ts[i]);u=(1-Math.cos(Math.PI*u))/2;const a=get(ts[i]),b=get(ts[i+1]);return a.map((v,j)=>v+(b[j]-v)*u)}
+ let i=0;while(ts[i+1]<t)i++;let u=(t-ts[i])/(ts[i+1]-ts[i]);if(keys[Object.keys(keys).find(s=>Number(s)===ts[i+1])].easing!=='linear')u=(1-Math.cos(Math.PI*u))/2;const a=get(ts[i]),b=get(ts[i+1]);return a.map((v,j)=>v+(b[j]-v)*u)}
 function pose(t){const M=built[cur],A=M.anims[clip];
  for(const n in M.bones){const g=M.bones[n];g.rotation.order='ZYX';g.rotation.set(0,0,0);g.position.set(...g.userData.base);g.scale.set(1,1,1)}
  for(const n in A.bones){const g=M.bones[n],c=A.bones[n];
   if(c.rotation){const v=sample(c.rotation,t);g.rotation.set(-v[0]*D,-v[1]*D,v[2]*D)}
   if(c.position){const v=sample(c.position,t);g.position.x+=-v[0];g.position.y+=v[1];g.position.z+=v[2]}
   if(c.scale){const v=sample(c.scale,t);g.scale.set(v[0]||.001,v[1]||.001,v[2]||.001)}}}
-function frame(){const box={gloomfang:[105,10],hollowmaw:[190,24],gatewarden:[330,62],gate:[170,28]}[cur];dist=box[0];target=box[1]}
+function frame(){const box={gloomfang:[92,11],hollowmaw:[165,27],gatewarden:[330,62],gate:[185,40]}[cur];dist=box[0];target=box[1]}
 function show(n){for(const k in built)S.remove(built[k].root);cur=n;if(!built[n])built[n]=build(DATA[n]);S.add(built[n].root);frame();
  title.textContent=INFO[n][0];sub.textContent=INFO[n][1]+' · drag to rotate, scroll to zoom';
  for(const b of models.children)b.setAttribute('aria-pressed',b.dataset.n===n);
