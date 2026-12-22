@@ -58,7 +58,9 @@ public final class Skills {
     }
 
     static void refill(ServerPlayer p) {
-        state(p).mana = Progress.of(p).maxMana();
+        State s = state(p);
+        s.mana = Progress.of(p).maxMana();
+        s.ready[0] = s.ready[1] = 0;
         send(p);
     }
 

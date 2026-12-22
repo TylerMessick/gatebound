@@ -122,6 +122,11 @@ public class Hollowmaw extends GateMonster {
         super.aiStep();
         if (level().isClientSide) return;
         bar.setProgress(getHealth() / getMaxHealth());
+        double door = com.messickmedia.gatebound.world.Dungeon.BOSS_Z - 13;
+        if (getPersistentData().contains("gatebound_slot") && getZ() < door) { // it does not leave its den
+            setPos(getX(), getY(), door);
+            setDeltaMovement(getDeltaMovement().multiply(1, 1, 0));
+        }
         if (tickCount % 10 == 0) { // the bar belongs to the boss chamber, not the rooms before it
             for (ServerPlayer p : ((ServerLevel) level()).players()) {
                 if (distanceTo(p) < 24) bar.addPlayer(p);

@@ -182,7 +182,7 @@ public final class SmokeClient {
             check("first gate outside town", g != null);
             if (g == null) return;
             Dungeon.FORCE_DOUBLE = true;
-            tp(p, g.getX(), g.getY() + 1, g.getZ() - 6, 0, 0);
+            tp(p, g.getX(), g.getY() + 1, g.getZ() - 4, 0, -4);
         }));
         step(60, () -> shot("08_gate"));
         step(5, () -> server(p -> {
@@ -207,7 +207,8 @@ public final class SmokeClient {
                 BlockPos o = Dungeon.origin(Dungeon.slotAt(p.getX()));
                 tp(p, o.getX() + 0.5, o.getY() + 1, o.getZ() + 18.5, 0, 8);
                 p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
-                monsters(p).stream().filter(m -> m.isAlly()).forEach(m -> m.discard());
+                monsters(p).stream().filter(m -> !m.getPersistentData().contains("gatebound_slot")).forEach(m -> m.discard());
+                monsters(p).stream().filter(m -> !(m instanceof Hollowmaw)).forEach(m -> m.teleportTo(o.getX() + 0.5, o.getY() + 1, o.getZ() + 84));
                 for (int i = 0; i < 2; i++) {
                     var g = Reg.GLOOMFANG.get().create(p.serverLevel());
                     g.moveTo(o.getX() + (i == 0 ? -1.5 : 2.5), o.getY() + 1, o.getZ() + 23.5, 180, 0);
@@ -270,7 +271,7 @@ public final class SmokeClient {
         }));
         step(30, () -> shot("12_second_passage"));
         step(5, () -> server(p -> {
-            check("boss essence dropped", near(p, net.minecraft.world.entity.item.ItemEntity.class, 40, i -> i.getItem().is(Reg.ESSENCE_BOSS.get())) != null
+            check("boss essence dropped", near(p, net.minecraft.world.entity.item.ItemEntity.class, 90, i -> i.getItem().is(Reg.ESSENCE_BOSS.get())) != null
                     || p.getInventory().contains(new ItemStack(Reg.ESSENCE_BOSS.get())));
             Vec3 a = Temple.altar(Dungeon.slotAt(p.getX()));
             tp(p, a.x, a.y, a.z - 13, 0, -16);

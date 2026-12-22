@@ -46,11 +46,12 @@ public final class Hud {
         if (mc.player == null || mc.options.hideGui) return;
         Hunter h = ClientState.hunter;
         Font font = mc.font;
-        if (h.awakened()) {
+        boolean covered = ClientState.notice != null && (ClientState.notice.kind() == Net.EVALUATE || ClientState.notice.kind() == Net.AWAKEN);
+        if (h.awakened() && !covered) {
             Rank r = h.rankValue();
             HunterClass c = h.typeValue();
             int w = 132, y = 12;
-            frame(g, 8, 8, w, h.player ? 50 : 40, h.player ? EDGE : GOLD);
+            frame(g, 8, 8, w, h.player ? 50 : 46, h.player ? EDGE : GOLD);
             g.drawString(font, r.name() + "-Rank " + c.title, 13, y, r.color);
             if (h.player) {
                 String lv = "LV " + h.level;
@@ -106,7 +107,7 @@ public final class Hud {
             return;
         }
         int w = Math.max(170, Math.max(font.width(n.title()), font.width(n.body())) + 24);
-        int y = n.kind() == Net.INFO ? g.guiHeight() - 90 : 46;
+        int y = n.kind() == Net.INFO ? g.guiHeight() - 90 : 64;
         panel(g, cx - (int) (w * open) / 2, y, Math.max(1, (int) (w * open)), 30);
         if (open < 1) return;
         g.drawCenteredString(font, n.title(), cx, y + 5, n.kind() == Net.LEVEL ? 0xFFFFD36B : ClientState.hunter.player ? EDGE : 0xFFECC868);

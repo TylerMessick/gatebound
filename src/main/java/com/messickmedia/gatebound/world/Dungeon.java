@@ -72,9 +72,9 @@ public final class Dungeon {
         }
         CompoundTag ret = new CompoundTag();
         ret.putString("dim", p.level().dimension().location().toString());
-        ret.putDouble("x", p.getX() - Math.sin(Math.toRadians(-p.getYRot())) * 2.5);
-        ret.putDouble("y", p.getY());
-        ret.putDouble("z", p.getZ() - Math.cos(Math.toRadians(p.getYRot())) * 2.5);
+        ret.putDouble("x", gate.getX());
+        ret.putDouble("y", gate.getY());
+        ret.putDouble("z", gate.getZ());
         p.getPersistentData().put("gatebound_return", ret);
         BlockPos o = origin(gate.slot);
         p.teleportTo(dim, o.getX() + 0.5, o.getY() + 1, o.getZ() + 1.5, 0, 0);
@@ -95,7 +95,22 @@ public final class Dungeon {
             y = ret.getDouble("y");
             z = ret.getDouble("z");
         }
-        p.teleportTo(to, x, y, z, p.getYRot(), 0);
+        // stand beside where the gate was, never inside the hill it opened in
+        Vec3 at = new Vec3(x, y, z);
+        search:
+        for (int r = 3; r <= 9; r++) {
+            for (int i = 0; i < 12; i++) {
+                for (int dy : new int[]{0, 1, -1, 2, -2, 3, -3}) {
+                    BlockPos q = BlockPos.containing(x + Math.cos(i * Math.PI / 6) * r, y + dy, z + Math.sin(i * Math.PI / 6) * r);
+                    if (to.getBlockState(q.below()).isFaceSturdy(to, q.below(), net.minecraft.core.Direction.UP) && to.getFluidState(q).isEmpty()
+                            && to.getBlockState(q).getCollisionShape(to, q).isEmpty() && to.getBlockState(q.above()).getCollisionShape(to, q.above()).isEmpty()) {
+                        at = new Vec3(q.getX() + 0.5, q.getY(), q.getZ() + 0.5);
+                        break search;
+                    }
+                }
+            }
+        }
+        p.teleportTo(to, at.x, at.y, at.z, p.getYRot(), 0);
     }
 
     public static void build(ServerLevel level, int slot, long seed) {

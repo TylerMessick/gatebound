@@ -662,7 +662,7 @@ def statue(name, cantor):
     head = m.bone('head', (0, 30.5, 0), 'body')
     m.cube(head, 'basalt', (6, 7, 6), (0, 34, 0)); m.cube(head, 'porcelain', (5, 6, 1), (0, 33.6, -3.3))
     for s in (-1, 1):
-        m.cube(head, 'dark', (2, 1, 1), (s * 1.3, 34.4, -3.6), rot=(0, 0, s * 10)); m.cube(head, 'marble', (1, 7, 7), (s * 3.5, 34, .2))
+        m.cube(head, 'dark', (2, 1, 1), (s * 1.3, 34.4, -3.6), rot=(0, 0, s * 10)); m.cube(head, 'glare', (1, 1, 1), (s * 1.3, 34.4, -3.8)); m.cube(head, 'marble', (1, 7, 7), (s * 3.5, 34, .2))
     m.cube(head, 'marble', (7, 2, 7), (0, 38, .2))
     for i in ((-1, 0, 1) if cantor else (0,)):
         m.spike(head, 'gilt', (i * 2.2, 38.4, 0), (i * .4, 1, .1 if cantor else .7), 5 if cantor else 9, 2)

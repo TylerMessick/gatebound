@@ -459,16 +459,26 @@ public final class Towns {
     public static GateEntity openGateNear(ServerPlayer p, int distance) {
         ServerLevel level = p.serverLevel();
         BlockPos at = p.blockPosition();
-        for (int i = 0; i < 24; i++) {
-            double a = Math.toRadians(p.getYRot() + 90) + i * 0.9;
-            int x = p.getBlockX() + (int) (Math.cos(a) * distance), z = p.getBlockZ() + (int) (Math.sin(a) * distance);
+        double best = Double.MAX_VALUE;
+        for (int i = 0; i < 40; i++) { // the flattest open spot around, outside any town
+            double a = Math.toRadians(p.getYRot() + 90) + i * 0.62, d = distance + i * 0.6;
+            int x = p.getBlockX() + (int) (Math.cos(a) * d), z = p.getBlockZ() + (int) (Math.sin(a) * d);
             int y = top(level, x, z);
-            at = new BlockPos(x, y, z);
-            if (Math.abs(y - p.getBlockY()) < 9 && level.getFluidState(at.below()).isEmpty() && level.getBlockState(at.above(2)).getCollisionShape(level, at.above(2)).isEmpty()) break;
+            BlockPos q = new BlockPos(x, y, z);
+            double score = Math.abs(y - p.getBlockY()) * 0.4 + i * 0.05;
+            for (int k = 0; k < 8; k++) score += Math.abs(top(level, x + (int) (Math.cos(k * 0.785) * 4), z + (int) (Math.sin(k * 0.785) * 4)) - y);
+            if (!level.getFluidState(q.below()).isEmpty()) score += 40;
+            if (WorldState.get(level.getServer()).towns.stream().anyMatch(t -> Math.max(Math.abs(t.getX() - x), Math.abs(t.getZ() - z)) < R + 4)) score += 60;
+            if (score < best) {
+                best = score;
+                at = q;
+            }
         }
-        for (BlockPos q : BlockPos.betweenClosed(at.offset(-3, 0, -2), at.offset(3, 6, 2))) {
+        for (BlockPos q : BlockPos.betweenClosed(at.offset(-4, 0, -4), at.offset(4, 6, 4))) { // the tear burns away what stands in it
             BlockState s = level.getBlockState(q);
-            if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS)) Build.set(level, q, Blocks.AIR.defaultBlockState());
+            if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(BlockTags.DIRT) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SAND)) {
+                Build.set(level, q, Blocks.AIR.defaultBlockState());
+            }
         }
         GateEntity gate = new GateEntity(Reg.GATE.get(), level);
         gate.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
