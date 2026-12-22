@@ -1,0 +1,270 @@
+package com.messickmedia.gatebound.world;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+import com.messickmedia.gatebound.Net;
+import com.messickmedia.gatebound.Progress;
+import com.messickmedia.gatebound.Reg;
+import com.messickmedia.gatebound.entity.GateEntity;
+import com.messickmedia.gatebound.entity.GateMonster;
+import com.messickmedia.gatebound.entity.Hollowmaw;
+
+/**
+ * One E-rank cave per gate, in its own slot of the gate dimension: entry, three rooms in a shuffled order, then a
+ * boss chamber sealed by bars until the rooms are clear.
+ */
+public final class Dungeon {
+    private Dungeon() {}
+
+    public static final int SPACING = 1024, FLOOR = 40, BOSS_Z = 118;
+    private static final String SLOT = "gatebound_slot", BOSS = "gatebound_boss";
+
+    public static BlockPos origin(int slot) {
+        return new BlockPos(slot * SPACING, FLOOR, 0);
+    }
+
+    public static int slotAt(double x) {
+        return (int) Math.floor((x + SPACING / 2.0) / SPACING);
+    }
+
+    public static ServerLevel level(net.minecraft.server.MinecraftServer server) {
+        return server.getLevel(Reg.GATE_DIM);
+    }
+
+    public static void enter(ServerPlayer p, GateEntity gate) {
+        ServerLevel dim = level(p.server);
+        if (dim == null) return;
+        WorldState state = WorldState.get(p.server);
+        if (gate.slot < 0) {
+            gate.slot = state.nextSlot++;
+            state.setDirty();
+            build(dim, gate.slot, p.getRandom().nextLong());
+        }
+        boolean fresh = !Progress.of(p).awakened();
+        if (fresh) Progress.awaken(p);
+        else Progress.rollPlayer(p);
+        CompoundTag ret = new CompoundTag();
+        ret.putString("dim", p.level().dimension().location().toString());
+        ret.putDouble("x", p.getX() - Math.sin(Math.toRadians(-p.getYRot())) * 2.5);
+        ret.putDouble("y", p.getY());
+        ret.putDouble("z", p.getZ() - Math.cos(Math.toRadians(p.getYRot())) * 2.5);
+        p.getPersistentData().put("gatebound_return", ret);
+        BlockPos o = origin(gate.slot);
+        p.teleportTo(dim, o.getX() + 0.5, o.getY() + 1, o.getZ() - 3 + 0.5, 0, 0);
+        Net.notice(p, Net.QUEST, "QUEST: E-RANK GATE", "Clear the three chambers, then kill the den alpha.");
+    }
+
+    public static void leave(ServerPlayer p) {
+        CompoundTag ret = p.getPersistentData().getCompound("gatebound_return");
+        ServerLevel to = p.server.overworld();
+        BlockPos spawn = to.getSharedSpawnPos();
+        double x = spawn.getX() + 0.5, y = spawn.getY(), z = spawn.getZ() + 0.5;
+        if (ret.contains("dim")) {
+            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                    net.minecraft.resources.ResourceLocation.parse(ret.getString("dim")));
+            if (p.server.getLevel(key) != null) to = p.server.getLevel(key);
+            x = ret.getDouble("x");
+            y = ret.getDouble("y");
+            z = ret.getDouble("z");
+        }
+        p.teleportTo(to, x, y, z, p.getYRot(), 0);
+    }
+
+    public static void build(ServerLevel level, int slot, long seed) {
+        BlockPos o = origin(slot);
+        Random rng = new Random(seed);
+        List<Integer> themes = new ArrayList<>(List.of(0, 1, 2));
+        Collections.shuffle(themes, rng);
+        room(level, o, 6, 6, 6, -1, slot);
+        int[] counts = {2, 3, 3};
+        int total = 0;
+        for (int i = 0; i < 3; i++) {
+            room(level, o.offset(0, 0, 24 + i * 28), 9, 9, 8, themes.get(i), slot);
+            total += counts[i];
+        }
+        room(level, o.offset(0, 0, BOSS_Z), 15, 15, 14, 3, slot);
+        corridor(level, o, 6, 15);
+        corridor(level, o, 33, 43);
+        corridor(level, o, 61, 71);
+        corridor(level, o, 89, 103);
+        // bars across the last corridor until the rooms are clear
+        Build.fill(level, o.offset(-2, 1, 96), o.offset(2, 4, 96), Blocks.IRON_BARS.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.IronBarsBlock.EAST, true)
+                .setValue(net.minecraft.world.level.block.IronBarsBlock.WEST, true));
+        for (int i = 0; i < 3; i++) {
+            for (int k = 0; k < counts[i]; k++) {
+                spawn(level, Reg.GLOOMFANG.get(), o.offset(rng.nextInt(7) - 3, 1, 24 + i * 28 + rng.nextInt(7) - 2), slot);
+            }
+        }
+        Hollowmaw boss = (Hollowmaw) spawn(level, Reg.HOLLOWMAW.get(), o.offset(0, 1, BOSS_Z + 6), slot);
+        if (boss != null) boss.getPersistentData().putBoolean(BOSS, true);
+        WorldState state = WorldState.get(level.getServer());
+        state.remaining.put(slot, total);
+        state.setDirty();
+    }
+
+    private static Mob spawn(ServerLevel level, EntityType<? extends Mob> type, BlockPos pos, int slot) {
+        Mob m = type.create(level);
+        if (m == null) return null;
+        m.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
+        m.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
+        m.setPersistenceRequired();
+        m.getPersistentData().putInt(SLOT, slot);
+        level.addFreshEntity(m);
+        return m;
+    }
+
+    /** A rough cave room around centre c: hx/hz half sizes, h = air height. */
+    private static void room(ServerLevel level, BlockPos c, int hx, int hz, int h, int theme, int slot) {
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-hx - 3, -2, -hz - 3), c.offset(hx + 3, h + 3, hz + 3))) {
+            int dx = p.getX() - c.getX(), dz = p.getZ() - c.getZ(), dy = p.getY() - c.getY();
+            // rounded, ragged walls and ceiling
+            double ex = Math.abs(dx) / (hx + 0.5), ez = Math.abs(dz) / (hz + 0.5);
+            double shape = Math.pow(ex, 4) + Math.pow(ez, 4) + Math.pow(Math.max(0, dy - 2.0) / (h - 1.0), 4);
+            int n = Build.noise(p, slot);
+            boolean air = dy >= 1 && dy <= h && shape + (n - 50) / 260.0 < 1.0;
+            Build.set(level, p, air ? Blocks.AIR.defaultBlockState() : wall(n, dy, theme));
+        }
+        decorate(level, c, hx, hz, h, theme, slot);
+    }
+
+    private static BlockState wall(int n, int dy, int theme) {
+        if (dy <= 0) {
+            return (n < 55 ? Blocks.DEEPSLATE : n < 75 ? Blocks.COBBLED_DEEPSLATE : n < 92 ? Blocks.TUFF
+                    : theme == 3 ? Blocks.CRYING_OBSIDIAN : Blocks.MOSS_BLOCK).defaultBlockState();
+        }
+        return (n < 50 ? Blocks.DEEPSLATE : n < 72 ? Blocks.BLACKSTONE : n < 88 ? Blocks.TUFF : n < 98 ? Blocks.COBBLED_DEEPSLATE
+                : Blocks.SEA_LANTERN).defaultBlockState();
+    }
+
+    private static void decorate(ServerLevel level, BlockPos c, int hx, int hz, int h, int theme, int slot) {
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-hx, 1, -hz), c.offset(hx, 1, hz))) {
+            if (!level.getBlockState(p).isAir() || level.getBlockState(p.below()).isAir()) continue;
+            int n = Build.noise(p, slot + 7);
+            boolean edge = Math.abs(p.getX() - c.getX()) > hx - 4 || Math.abs(p.getZ() - c.getZ()) > hz - 4;
+            boolean path = Math.abs(p.getX() - c.getX()) < 4;
+            if (!edge || path) continue;
+            if (theme == 0 && n < 9) { // crystal cavern
+                Build.set(level, p, Blocks.AMETHYST_BLOCK.defaultBlockState());
+                Build.set(level, p.above(), Blocks.AMETHYST_CLUSTER.defaultBlockState());
+            } else if (theme == 1 && n < 10) { // bone den
+                Build.set(level, p, Blocks.BONE_BLOCK.defaultBlockState());
+                if (n < 3) Build.set(level, p.above(), Blocks.SKELETON_SKULL.defaultBlockState());
+            } else if (theme == 2 && n < 8) { // old mine
+                Build.fill(level, p, p.above(1 + n % 3), Blocks.DARK_OAK_FENCE.defaultBlockState());
+            } else if (n < 14 && theme != 3) {
+                Build.set(level, p, Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState());
+            }
+        }
+        // lanterns hung on chains
+        int step = theme == 3 ? 9 : 6;
+        for (int dx = -step; dx <= step; dx += step * 2) {
+            for (int dz = -step; dz <= step; dz += step) {
+                BlockPos top = c.offset(dx, h, dz);
+                while (top.getY() > c.getY() + 3 && !level.getBlockState(top).isAir()) top = top.below();
+                BlockPos up = top.above();
+                while (level.getBlockState(up).isAir() && up.getY() < c.getY() + h + 3) up = up.above();
+                if (!level.getBlockState(top).isAir()) continue;
+                int drop = Math.max(0, up.getY() - c.getY() - 5);
+                for (int k = 1; k <= drop; k++) Build.set(level, up.below(k), Blocks.CHAIN.defaultBlockState());
+                Build.set(level, up.below(drop + 1), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            }
+        }
+        if (theme == 3) { // boss chamber: four crystal pillars
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    BlockPos base = c.offset(sx * 9, 1, sz * 9);
+                    Build.fill(level, base, base.offset(1, 5, 1), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                    Build.fill(level, base.above(6), base.offset(1, 7, 1), Blocks.AMETHYST_BLOCK.defaultBlockState());
+                    Build.set(level, base.above(8), Blocks.SEA_LANTERN.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    private static void corridor(ServerLevel level, BlockPos o, int z0, int z1) {
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(-4, -1, z0), o.offset(4, 6, z1))) {
+            int dx = Math.abs(p.getX() - o.getX()), dy = p.getY() - o.getY();
+            if (dx <= 2 && dy >= 1 && dy <= 4) Build.set(level, p, Blocks.AIR.defaultBlockState());
+            else if (level.getBlockState(p).isAir() && (dx <= 3 && dy <= 5)) Build.set(level, p, wall(Build.noise(p, 3), dy, 0));
+        }
+        int mid = (z0 + z1) / 2;
+        Build.set(level, o.offset(-2, 3, mid), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        Build.set(level, o.offset(-2, 4, mid), Blocks.CHAIN.defaultBlockState());
+        Build.set(level, o.offset(-2, 5, mid), Blocks.DEEPSLATE.defaultBlockState());
+    }
+
+    public static List<ServerPlayer> inSlot(ServerLevel level, int slot) {
+        return level.players().stream().filter(p -> slotAt(p.getX()) == slot).toList();
+    }
+
+    public static void onMonsterDeath(GateMonster m) {
+        if (!(m.level() instanceof ServerLevel level) || !level.dimension().equals(Reg.GATE_DIM)
+                || !m.getPersistentData().contains(SLOT)) return;
+        int slot = m.getPersistentData().getInt(SLOT);
+        List<ServerPlayer> players = inSlot(level, slot);
+        players.forEach(p -> Progress.addXp(p, m.xpValue()));
+        WorldState state = WorldState.get(level.getServer());
+        BlockPos o = origin(slot);
+        if (m.getPersistentData().getBoolean(BOSS)) {
+            BlockPos c = o.offset(0, 1, BOSS_Z);
+            ItemEntity core = new ItemEntity(level, m.getX(), m.getY() + 1, m.getZ(), new ItemStack(Reg.CORE.get()));
+            core.setGlowingTag(true);
+            level.addFreshEntity(core);
+            GateEntity exit = new GateEntity(Reg.GATE.get(), level);
+            exit.setPos(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+            exit.setExit();
+            level.addFreshEntity(exit);
+            players.forEach(p -> {
+                Progress.addXp(p, 60);
+                Net.notice(p, Net.QUEST, "GATE CLEARED", "Take the alpha's core and step into the gate.");
+            });
+            removeEntranceGates(level.getServer(), slot);
+            return;
+        }
+        int left = state.remaining.getOrDefault(slot, 1) - 1;
+        state.remaining.put(slot, left);
+        state.setDirty();
+        if (left == 0) {
+            Build.fill(level, o.offset(-2, 1, 96), o.offset(2, 4, 96), Blocks.AIR.defaultBlockState());
+            players.forEach(p -> Net.notice(p, Net.QUEST, "THE SEAL IS OPEN", "The den alpha is waiting."));
+        } else {
+            players.forEach(p -> Net.notice(p, Net.INFO, "QUEST", left + " hunters of the pack remain"));
+        }
+    }
+
+    public static void removeEntranceGates(net.minecraft.server.MinecraftServer server, int slot) {
+        WorldState state = WorldState.get(server);
+        state.closed.add(slot);
+        state.setDirty();
+        for (ServerLevel level : server.getAllLevels()) {
+            List<GateEntity> found = new ArrayList<>();
+            for (var e : level.getAllEntities()) {
+                if (e instanceof GateEntity g && !g.isExit() && g.slot == slot) found.add(g);
+            }
+            found.forEach(GateEntity::discard);
+        }
+    }
+
+    public static AABB bounds(int slot) {
+        BlockPos o = origin(slot);
+        return new AABB(o.getX() - 40, 0, -40, o.getX() + 40, 128, BOSS_Z + 40);
+    }
+}

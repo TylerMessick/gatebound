@@ -1,0 +1,2 @@
+{ "required": true, "minVersion": "0.8", "package": "com.messickmedia.gatebound.mixin", "compatibilityLevel": "JAVA_21",
+  "mixins": ["PrimaryLevelDataMixin", "WorldDimensionsMixin"], "client": ["WorldOpenFlowsMixin"], "injectors": { "defaultRequire": 1 } }
