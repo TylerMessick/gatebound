@@ -56,7 +56,12 @@ public final class ClientSetup {
         e.registerEntityRenderer(Reg.GLOOMFANG.get(), c -> new Glowing<>(c, "gloomfang", 0.5F));
         e.registerEntityRenderer(Reg.HOLLOWMAW.get(), HollowmawRenderer::new);
         e.registerEntityRenderer(Reg.ARBITER.get(), c -> {
-            var r = new Glowing<>(c, "arbiter", 0.0F);
+            var r = new Glowing<com.messickmedia.gatebound.entity.Arbiter>(c, "arbiter", 0.0F) {
+                @Override
+                protected int getBlockLightLevel(com.messickmedia.gatebound.entity.Arbiter god, BlockPos pos) {
+                    return 14; // lit as if by its own halo
+                }
+            };
             r.withScale(2.0F);
             return r;
         });
@@ -98,7 +103,7 @@ public final class ClientSetup {
         }
     }
 
-    static final class Glowing<T extends Entity & GeoAnimatable> extends GeoEntityRenderer<T> {
+    static class Glowing<T extends Entity & GeoAnimatable> extends GeoEntityRenderer<T> {
         Glowing(EntityRendererProvider.Context ctx, String name, float shadow) {
             super(ctx, new DefaultedEntityGeoModel<T>(Reg.id(name)));
             shadowRadius = shadow;

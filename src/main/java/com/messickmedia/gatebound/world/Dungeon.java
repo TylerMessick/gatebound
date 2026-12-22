@@ -137,21 +137,30 @@ public final class Dungeon {
             int dx = p.getX() - c.getX(), dz = p.getZ() - c.getZ(), dy = p.getY() - c.getY();
             // rounded, ragged walls and ceiling
             double ex = Math.abs(dx) / (hx + 0.5), ez = Math.abs(dz) / (hz + 0.5);
+            int soft = (int) (Build.blobs(p, slot + 31, 3) * 100);
             double shape = Math.pow(ex, 4) + Math.pow(ez, 4) + Math.pow(Math.max(0, dy - 2.0) / (h - 1.0), 4);
-            int n = Build.noise(p, slot);
-            boolean air = dy >= 1 && dy <= h && shape + (n - 50) / 260.0 < 1.0;
-            Build.set(level, p, air ? Blocks.AIR.defaultBlockState() : wall(n, dy, theme));
+            boolean air = dy >= 1 && dy <= h && shape + (soft - 50) / 240.0 < 1.0;
+            Build.set(level, p, air ? Blocks.AIR.defaultBlockState() : wall(p, dy, theme));
         }
         decorate(level, c, hx, hz, h, theme, slot);
     }
 
-    private static BlockState wall(int n, int dy, int theme) {
+    /** Rock in large patches rather than speckles; each theme has its own accent. */
+    private static BlockState wall(BlockPos p, int dy, int theme) {
+        double patch = Build.blobs(p, 21, 4.5), vein = Math.abs(Build.blobs(p, 22, 6) - 0.5);
+        int n = Build.noise(p, 23);
         if (dy <= 0) {
-            return (n < 55 ? Blocks.DEEPSLATE : n < 75 ? Blocks.COBBLED_DEEPSLATE : n < 92 ? Blocks.TUFF
-                    : theme == 3 ? Blocks.CRYING_OBSIDIAN : Blocks.MOSS_BLOCK).defaultBlockState();
+            if (theme == 3 && vein < 0.035) return Blocks.CRYING_OBSIDIAN.defaultBlockState();
+            if (theme == 2 && patch > 0.62) return Blocks.COARSE_DIRT.defaultBlockState();
+            if (theme == 1 && patch > 0.62) return Blocks.SOUL_SOIL.defaultBlockState();
+            if (theme == 0 && patch > 0.62) return Blocks.CALCITE.defaultBlockState();
+            return (patch > 0.5 && n < 80 ? Blocks.COBBLED_DEEPSLATE : patch < 0.3 ? Blocks.TUFF : Blocks.DEEPSLATE).defaultBlockState();
         }
-        return (n < 50 ? Blocks.DEEPSLATE : n < 72 ? Blocks.BLACKSTONE : n < 88 ? Blocks.TUFF : n < 98 ? Blocks.COBBLED_DEEPSLATE
-                : Blocks.SEA_LANTERN).defaultBlockState();
+        if (theme == 0 && vein < 0.05) return (n < 12 ? Blocks.BUDDING_AMETHYST : Blocks.AMETHYST_BLOCK).defaultBlockState();
+        if (theme == 3 && vein < 0.03) return Blocks.AMETHYST_BLOCK.defaultBlockState();
+        if (theme == 1 && vein < 0.03) return Blocks.BONE_BLOCK.defaultBlockState();
+        return (patch > 0.64 ? Blocks.BLACKSTONE : patch > 0.5 && n < 85 ? Blocks.COBBLED_DEEPSLATE : patch < 0.28 ? Blocks.TUFF
+                : Blocks.DEEPSLATE).defaultBlockState();
     }
 
     private static void decorate(ServerLevel level, BlockPos c, int hx, int hz, int h, int theme, int slot) {
@@ -177,7 +186,7 @@ public final class Dungeon {
         for (int dx = -6; dx <= 6; dx += 6) {
             for (int dz = -hz + 3; dz <= hz - 3; dz += 6) {
                 BlockPos p = c.offset(dx, 4, dz);
-                if (level.getBlockState(p).isAir()) Build.set(level, p, Build.light(8));
+                if (level.getBlockState(p).isAir()) Build.set(level, p, Build.light(10));
             }
         }
         // lanterns hung on chains
@@ -210,7 +219,7 @@ public final class Dungeon {
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-4, -1, z0), o.offset(4, 6, z1))) {
             int dx = Math.abs(p.getX() - o.getX()), dy = p.getY() - o.getY();
             if (dx <= 2 && dy >= 1 && dy <= 4) Build.set(level, p, Blocks.AIR.defaultBlockState());
-            else if (level.getBlockState(p).isAir() && (dx <= 3 && dy <= 5)) Build.set(level, p, wall(Build.noise(p, 3), dy, 0));
+            else if (level.getBlockState(p).isAir() && (dx <= 3 && dy <= 5)) Build.set(level, p, wall(p, dy, -1));
         }
         int mid = (z0 + z1) / 2;
         Build.set(level, o.offset(-2, 3, mid), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
@@ -231,7 +240,7 @@ public final class Dungeon {
         WorldState state = WorldState.get(level.getServer());
         BlockPos o = origin(slot);
         if (m.getPersistentData().getBoolean(BOSS)) {
-            BlockPos c = o.offset(0, 1, BOSS_Z);
+            BlockPos c = o.offset(0, 1, BOSS_Z + 10); // at the back, clear of the fight
             ItemEntity core = new ItemEntity(level, m.getX(), m.getY() + 1, m.getZ(), new ItemStack(Reg.CORE.get()));
             core.setGlowingTag(true);
             level.addFreshEntity(core);

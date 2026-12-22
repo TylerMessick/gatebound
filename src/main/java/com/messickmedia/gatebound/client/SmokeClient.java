@@ -43,6 +43,29 @@ public final class SmokeClient {
     private static boolean opened;
     private static int tick, next;
 
+    private static volatile boolean fighting;
+    private static final java.util.Set<String> SEEN = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static volatile int hits;
+
+    /** Keeps the player standing while counting hits, and photographs each boss attack as it lands. */
+    private static void watch(ServerPlayer p) {
+        if (!fighting || !p.isAlive()) return;
+        if (p.getHealth() < p.getMaxHealth()) {
+            hits++;
+            p.setHealth(p.getMaxHealth());
+        }
+        for (GateMonster m : monsters(p)) {
+            if (m.currentMove() == null) continue;
+            String name = m.getType().toShortString() + "_" + m.currentMove().anim();
+            if (SEEN.add(name)) {
+                int id = tick + m.currentMove().windup() + 2;
+                Minecraft.getInstance().execute(() -> LATER.add(new Step(id, () -> shot("attack_" + name))));
+            }
+        }
+    }
+
+    private static final List<Step> LATER = new ArrayList<>();
+
     private record Step(int at, Runnable run) {}
 
     private static void log(String s) {
@@ -83,15 +106,16 @@ public final class SmokeClient {
         step(100, () -> server(p -> {
             p.server.overworld().setDayTime(6000);
             BlockPos s = Shrine.ensure(p.server);
-            int y = p.server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, s.getX() + 1, s.getZ() - 10);
-            p.teleportTo(p.server.overworld(), s.getX() + 1.0, y + 1, s.getZ() - 10.0, 0, 5);
+            p.setNoGravity(true);
+            p.teleportTo(p.server.overworld(), s.getX() + 1.0, s.getY() + 9, s.getZ() - 16.0, 0, 28);
         }));
         step(120, () -> shot("01_outcrop"));
         step(5, () -> server(p -> {
+            p.setNoGravity(false);
             BlockPos a = Shrine.altar(WorldState.get(p.server).shrine);
             p.teleportTo(p.server.overworld(), a.getX() + 1.0, a.getY(), a.getZ() - 12.0, 0, -16);
         }));
-        step(30, () -> shot("02_altar"));
+        step(100, () -> shot("02_altar"));
         step(5, () -> server(p -> {
             BlockPos a = Shrine.altar(WorldState.get(p.server).shrine);
             p.teleportTo(p.server.overworld(), a.getX() + 1.0, a.getY(), a.getZ() - 6.0, 0, -24);
@@ -118,7 +142,7 @@ public final class SmokeClient {
                 .stream().findFirst().ifPresent(g -> p.teleportTo(p.serverLevel(), g.getX(), g.getY(), g.getZ(), 0, 0))));
         step(80, () -> server(p -> {
             check("inside the gate dimension", p.level() == Dungeon.level(p.server));
-            p.setInvulnerable(true);
+            fighting = true;
         }));
         step(10, () -> shot("07_entry"));
         step(5, () -> server(p -> {
@@ -129,6 +153,10 @@ public final class SmokeClient {
             face(p, false, 4.0);
         }));
         step(14, () -> shot("08_gloomfang"));
+        for (int i = 0; i < 8; i++) {
+            double d = i % 2 == 0 ? 2.2 : 5.5;
+            step(55, () -> server(p -> face(p, false, d)));
+        }
         step(2, () -> {
             Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
             server(p -> Combat.fangStrike(p));
@@ -147,9 +175,21 @@ public final class SmokeClient {
         }));
         step(30, () -> server(p -> face(p, true, 9.0)));
         step(16, () -> shot("11_boss"));
-        step(30, () -> shot("12_boss_attack"));
-        step(5, () -> server(p -> monsters(p).forEach(m -> m.hurt(p.damageSources().playerAttack(p), m.getMaxHealth() * 0.8F))));
+        for (int i = 0; i < 6; i++) { // step in and out so both close and far attacks come up
+            double d = i % 2 == 0 ? 9 : 3;
+            step(70, () -> server(p -> face(p, true, d)));
+        }
+        step(10, () -> server(p -> monsters(p).forEach(m -> m.setHealth(m.getMaxHealth() * 0.45F))));
         step(70, () -> shot("13_boss_enraged"));
+        for (int i = 0; i < 9; i++) {
+            double d = i % 3 == 0 ? 3 : 10;
+            step(75, () -> server(p -> face(p, true, d)));
+        }
+        step(5, () -> {
+            log("attacks seen " + new java.util.TreeSet<>(SEEN) + ", hits taken " + hits);
+            check("all seven attacks used", SEEN.size() == 7);
+            check("attacks connect", hits >= 3);
+        });
         step(5, () -> server(p -> monsters(p).forEach(m -> m.hurt(p.damageSources().playerAttack(p), 10000))));
         step(70, () -> {
             shot("14_cleared");
@@ -159,7 +199,7 @@ public final class SmokeClient {
         step(20, () -> shot("15_status"));
         step(5, () -> {
             Minecraft.getInstance().setScreen(null);
-            server(p -> p.teleportTo(p.serverLevel(), p.getX(), Dungeon.FLOOR + 1, Dungeon.BOSS_Z + 0.5, 0, 0));
+            server(p -> p.teleportTo(p.serverLevel(), p.getX(), Dungeon.FLOOR + 1, Dungeon.BOSS_Z + 10.5, 0, 0));
         });
         step(60, () -> server(p -> check("back outside", p.level() == p.server.overworld())));
         step(20, () -> {
@@ -186,6 +226,12 @@ public final class SmokeClient {
         }
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
         tick++;
+        server(SmokeClient::watch);
+        LATER.removeIf(l -> {
+            if (l.at() > tick) return false;
+            l.run().run();
+            return true;
+        });
         while (!STEPS.isEmpty() && STEPS.get(0).at() <= tick) {
             Step s = STEPS.remove(0);
             try {

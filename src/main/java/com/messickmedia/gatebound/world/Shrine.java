@@ -130,7 +130,7 @@ public final class Shrine {
             for (int z = 3; z <= 42; z += 6) {
                 for (int y = 4; y <= 16; y += 6) {
                     BlockPos p = floor.offset(x, y, z);
-                    if (level.getBlockState(p).isAir()) Build.set(level, p, Build.light(z > 27 ? 11 : 9));
+                    if (level.getBlockState(p).isAir()) Build.set(level, p, Build.light(z > 24 ? 15 : 13));
                 }
             }
         }

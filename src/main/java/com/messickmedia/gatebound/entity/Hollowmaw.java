@@ -122,6 +122,15 @@ public class Hollowmaw extends GateMonster {
         super.aiStep();
         if (level().isClientSide) return;
         bar.setProgress(getHealth() / getMaxHealth());
+        if (tickCount % 10 == 0) { // the bar belongs to the boss chamber, not the rooms before it
+            for (ServerPlayer p : ((ServerLevel) level()).players()) {
+                if (distanceTo(p) < 24) bar.addPlayer(p);
+                else if (distanceTo(p) > 40 && bar.getPlayers().contains(p)) {
+                    bar.removePlayer(p);
+                    stopMusic(p);
+                }
+            }
+        }
         if (!enraged() && isAlive() && getHealth() <= getMaxHealth() / 2 && currentMove() == null) {
             entityData.set(ENRAGED, true);
             bar.setColor(BossEvent.BossBarColor.RED);
@@ -139,12 +148,12 @@ public class Hollowmaw extends GateMonster {
     @Override
     public void startSeenByPlayer(ServerPlayer p) {
         super.startSeenByPlayer(p);
-        bar.addPlayer(p);
     }
 
     @Override
     public void stopSeenByPlayer(ServerPlayer p) {
         super.stopSeenByPlayer(p);
+        if (!bar.getPlayers().contains(p)) return;
         bar.removePlayer(p);
         stopMusic(p);
     }
