@@ -1,0 +1,158 @@
+#version 150
+// Repaints everything inside the ring using the depth buffer: near ground turns to black water, far terrain
+// is replaced by an endless flooded plain, and the sky by the drowned moon.
+uniform sampler2D Sampler0; // colour
+uniform sampler2D Sampler1; // depth
+uniform sampler2D Sampler2; // mirrored shrine
+uniform mat4 InvMat;
+uniform mat4 Mat;
+uniform vec3 Cam;    // camera minus centre
+uniform vec2 Fwd;    // horizontal direction the caster faced
+uniform float Rad;
+uniform float Time;
+uniform float CutIn; // 1 = only the caster exists
+uniform vec3 Caster; // caster feet minus camera
+uniform vec3 Look;
+uniform float Orb;
+uniform float Eyes;
+uniform float Wake;  // rings spreading from the shrine
+uniform float Sink;
+in vec2 uv;
+out vec4 fragColor;
+
+float h(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+float h2(vec2 p) { return h(vec3(p, 7.7)); }
+float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+float fb(vec2 p) { return n(p) * .5 + n(p * 2.03 + 3.) * .25 + n(p * 4.1 + 7.) * .125 + n(p * 8.3) * .0625; }
+
+vec3 rayAt(vec2 q, float d) { vec4 p = InvMat * vec4(q * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }
+vec3 local(vec3 v) { return vec3(v.x * -Fwd.y + v.z * Fwd.x, v.y, -(v.x * Fwd.x + v.z * Fwd.y)); } // shrine axes: -z is away
+
+vec3 sky(vec3 d) { // d in shrine axes
+    vec3 b = mix(vec3(.030, .075, .19), vec3(.004, .009, .028), smoothstep(-.02, .75, d.y));
+    vec2 q = d.xz / (abs(d.y) + .16);
+    float c = fb(q * vec2(.55, 1.7) + vec2(Time * .03, 0.));
+    b += vec3(.05, .13, .32) * pow(c, 2.) * 1.5;
+    vec2 sq = floor(vec2(atan(d.x, -d.z), d.y) * 95.);
+    float s = h2(sq);
+    b += step(.9955, s) * smoothstep(.02, .25, d.y) * vec3(.7, .85, 1.) * (.45 + .55 * sin(Time * 2. + s * 900.));
+    vec3 mc = normalize(vec3(0., .40, -1.)), rt = normalize(cross(mc, vec3(0, 1, 0))), up = cross(rt, mc);
+    if (dot(d, mc) > 0.) {
+        vec2 m = vec2(dot(d, rt), dot(d, up)) / .43;
+        vec2 pm = floor(m * 46.) / 46.;
+        float r = length(m), rp = length(pm);
+        float cr = fb(pm * 2.4 + 3.2), pits = fb(pm * 7. + 20.);
+        vec3 mo = mix(vec3(.17, .29, .52), vec3(.66, .79, .96), smoothstep(.30, .62, cr)) * (.82 + .36 * pits);
+        mo *= .55 + .45 * sqrt(max(0., 1. - rp * rp));
+        float bands = smoothstep(.45, .7, fb(vec2(m.x * 1.3 + Time * .02, m.y * 7.)));
+        mo *= 1. - .55 * bands * smoothstep(.5, -.9, m.y);
+        b = mix(b, mo, step(rp, 1.));
+        b += vec3(.16, .38, .86) * exp(-max(0., r - 1.) * 2.4) * .55 * step(1., rp);
+    }
+    return b;
+}
+
+vec3 water(vec3 w, vec3 d, vec2 suv) { // w: point in shrine axes, d: view direction
+    float far = length(w.xz - local(Cam).xz);
+    float det = 1. / (1. + far * .035);
+    vec2 a = w.xz;
+    float e = .12;
+    float t = Time;
+    #define HT(q) (fb((q) * .55 + vec2(t * .10, t * .22)) * .7 + fb((q) * 1.7 - vec2(t * .3, t * .1)) * .3)
+    float c0 = HT(a);
+    vec2 g = vec2(HT(a + vec2(e, 0.)) - c0, HT(a + vec2(0., e)) - c0) / e;
+    float rw = length(a - vec2(0., -42.));   // rings from the shrine front
+    float wave = Wake * 58.;
+    float pulse = sin((rw - wave) * 1.3) * exp(-abs(rw - wave) * .22) * (1. - Wake) * step(.001, Wake);
+    g += normalize(a - vec2(0., -42.) + .001) * pulse * .9;
+    float rc = length(a);                    // slow rings around the caster
+    g += normalize(a + .001) * sin(rc * 3.2 - t * 3.6) * .10 * exp(-rc * .16);
+    vec3 nn = normalize(vec3(-g.x * .20 * det, 1., -g.y * .20 * det));
+    vec3 r = reflect(d, nn);
+    r.y = abs(r.y);
+    float fres = .10 + .90 * pow(1. - max(0., dot(-d, nn)), 3.2);
+    vec3 c = vec3(.002, .006, .016) + sky(normalize(r)) * fres * 1.05;
+    vec4 mir = texture(Sampler2, clamp(suv + vec2(nn.x, nn.z * .6) * .42 * min(1., 9. / (far + 3.)), .001, .999));
+    c = mix(c, mir.rgb * (.35 + .55 * fres), mir.a * .92);
+    float streak = smoothstep(.56, .72, fb(vec2(a.x * .13 + t * .05, a.y * 1.15)));
+    c += vec3(.06, .16, .36) * streak * .35 * det;
+    float vein = smoothstep(.022, .0, abs(fb(a * .30 + vec2(t * .03, 0.)) - .455));
+    c += vec3(.22, .55, 1.) * vein * .16 * det;
+    c += vec3(.5, .8, 1.) * max(0., pulse) * .35;
+    return mix(c, sky(normalize(vec3(d.x, .015, d.z))), smoothstep(60., 260., far));
+}
+
+void main() {
+    float depth = texture(Sampler1, uv).r;
+    vec4 src = texture(Sampler0, uv);
+    vec3 rel = rayAt(uv, depth);
+    vec3 dir = normalize(rayAt(uv, .99));
+    vec3 col = src.rgb;
+    float outD = depth;
+    vec2 px = 1. / vec2(textureSize(Sampler1, 0));
+    if (CutIn > .001) {
+        vec3 rx = rayAt(uv + vec2(px.x, 0), texture(Sampler1, uv + vec2(px.x, 0)).r) - rel;
+        vec3 ry = rayAt(uv + vec2(0, px.y), texture(Sampler1, uv + vec2(0, px.y)).r) - rel;
+        vec3 N = normalize(cross(rx, ry)); if (dot(N, rel) > 0.) N = -N;
+        vec3 q = rel - Caster;
+        float self = step(length(q.xz), .95) * step(.10, q.y) * step(q.y, 2.15) * step(depth, .99999);
+        vec3 orb = Caster + Look * .62 + vec3(0., 1.16, 0.);
+        vec3 L = orb - rel; float ld = length(L);
+        float lum = dot(src.rgb, vec3(.3, .59, .11));
+        vec3 side = normalize(cross(Look, vec3(0, 1, 0)));
+        vec3 c = mix(src.rgb, vec3(lum), .55) * (vec3(.55, .8, 1.) * max(0., dot(N, L / ld)) / (.10 + ld * ld * 1.6) * Orb * .55
+               + vec3(.35, .62, 1.) * (pow(max(0., dot(N, normalize(side - Look * .5))), 1.5) + pow(max(0., dot(N, normalize(-side - Look * .7))), 1.5)) * 1.1 + .015);
+        c *= self * smoothstep(0., .4, Eyes + Orb);
+        vec3 eye = Caster + vec3(0., 1.53, 0.) + Look * .27; // two lit eyes
+        for (int i = -1; i <= 1; i += 2) {
+            vec3 p = eye + side * .125 * float(i);
+            vec2 e = abs(vec2(dot(dir * length(p) - p, side), (dir * length(p) - p).y));
+            float vis = step(length(p) - .12, length(rel));
+            c += vec3(.75, .92, 1.) * Eyes * vis * (step(max(e.x - .035, e.y), .028) * 2.6 + .010 / (.004 + dot(e, e)) * .10);
+        }
+        float od = length(cross(dir, orb)), core = .085 * Orb;
+        float halo = exp(-max(0., od - core) * 13.) * Orb;
+        c = mix(c, vec3(0.), smoothstep(core, core * .86, od) * step(.01, Orb));
+        c += vec3(.30, .62, 1.) * halo * step(core, od) * 1.15 + vec3(.85, .95, 1.) * smoothstep(.02, .0, abs(od - core)) * Orb * 1.2;
+        col = mix(col, c, CutIn);
+    }
+    if (Rad > .01) {
+        vec3 P = rel + Cam;
+        bool isSky = depth > .999995;
+        float dist = isSky ? 150. : length(P);
+        float edge = dist - Rad;
+        if (edge < 0.) {
+            vec3 d = local(dir);
+            vec3 lp = local(P);
+            float gone = 25. + 5. * h(floor(P * 2. + .01));
+            bool vanish = isSky || (dist > gone && Rad > gone) || P.y < -3.;
+            if (vanish) {
+                if (dir.y < -.0004 && Cam.y > 0.) {
+                    float t = -Cam.y / dir.y;
+                    vec3 hit = dir * t;
+                    vec4 cl = Mat * vec4(hit, 1.);
+                    outD = clamp(cl.z / cl.w * .5 + .5, 0., .999999);
+                    col = water(local(hit + Cam), d, uv);
+                } else { outD = 1.; col = sky(d); }
+            } else {
+                vec3 xa = rayAt(uv + vec2(px.x, 0), texture(Sampler1, uv + vec2(px.x, 0)).r) - rel, xb = rel - rayAt(uv - vec2(px.x, 0), texture(Sampler1, uv - vec2(px.x, 0)).r);
+                vec3 ya = rayAt(uv + vec2(0, px.y), texture(Sampler1, uv + vec2(0, px.y)).r) - rel, yb = rel - rayAt(uv - vec2(0, px.y), texture(Sampler1, uv - vec2(0, px.y)).r);
+                vec3 N = normalize(cross(dot(xa, xa) < dot(xb, xb) ? xa : xb, dot(ya, ya) < dot(yb, yb) ? ya : yb));
+                if (dot(N, rel) > 0.) N = -N;
+                vec3 ln = local(N);
+                float lum = dot(src.rgb, vec3(.3, .59, .11));
+                vec3 c = mix(vec3(.012, .03, .085), vec3(.42, .66, 1.), pow(lum, 1.35));
+                float key = max(0., dot(ln, normalize(vec3(.1, .55, -1.)))), fill = max(0., dot(ln, normalize(vec3(-.4, .5, .8))));
+                c *= .22 + key * 1.15 + fill * .32;
+                c += vec3(.22, .5, 1.) * pow(1. - max(0., dot(N, -dir)), 3.) * .30 * smoothstep(.1, .5, ln.y + .6);
+                c += vec3(1., .5, .16) * lum * max(0., -ln.z) * .22 * smoothstep(34., 6., length(lp - vec3(0., 4., -34.)));
+                if (ln.y > .8 && P.y < 1.2) c = mix(c, water(lp, d, uv), .86);
+                col = c * (1. - .35 * smoothstep(14., 30., dist));
+            }
+        }
+        float w = exp(-abs(edge) * (edge > 0. ? 2.6 : .8)) * step(Rad, 135.);
+        col += vec3(.45, .76, 1.) * w * 1.5 + vec3(1.) * exp(-abs(edge) * 9.) * step(Rad, 135.);
+    }
+    fragColor = vec4(col, 1.);
+    gl_FragDepth = outD;
+}
