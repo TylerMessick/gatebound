@@ -85,6 +85,7 @@ public final class FilmClient {
     }
 
     private static int top(ServerLevel l, int x, int z) {
+        l.getChunk(x >> 4, z >> 4);
         return l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
     }
 
@@ -112,7 +113,7 @@ public final class FilmClient {
     }
 
     private static void place(ServerPlayer p) {
-        p.teleportTo(p.serverLevel(), stage.getX() + 0.5, top(p.serverLevel(), stage.getX(), stage.getZ()), stage.getZ() + 0.5, yaw, 6);
+        p.teleportTo(p.serverLevel(), stage.getX() + 0.5, stage.getY(), stage.getZ() + 0.5, yaw, 6);
     }
 
     /** Spawns targets at (ahead, sideways) offsets. */
