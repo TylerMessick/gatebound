@@ -1,0 +1,13 @@
+FILM stage BlockPos{x=377, y=64, z=364} yaw 0.0 cost 17.0
+FILM SEGMENT 0 crescent
+FILM PASS crescent: 3/3 hit
+FILM SEGMENT 1 tidebreaker
+FILM PASS tidebreaker: 5/5 hit
+FILM SEGMENT 2 undertow
+FILM PASS undertow: 4/4 hit
+FILM SEGMENT 3 drowned_moon
+FILM PASS drowned_moon: 7/7 hit
+FILM PASS camera given back
+FILM PASS finisher kills
+FILM PASS finisher ended
+FILM DONE
