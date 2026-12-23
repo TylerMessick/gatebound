@@ -140,6 +140,16 @@ public final class Fx {
         }
     }
 
+    /** Water thrown up along the front of the shrine. */
+    private static void splash(int n) {
+        Vec3 f = Vec3.directionFromRotation(0, yaw), side = new Vec3(-f.z, 0, f.x);
+        for (int i = 0; i < n && CUBES.size() < 900; i++) {
+            double s = (RND.nextDouble() - 0.5) * 40, a = 21 + RND.nextDouble() * 12;
+            CUBES.add(new Cube(ticks + RND.nextFloat() * 3, centre.add(f.scale(a)).add(side.scale(s)), side.scale((RND.nextDouble() - 0.5) * 0.4).add(f.scale(-RND.nextDouble() * 0.35)).add(0, 0.5 + RND.nextDouble() * 0.75, 0),
+                    0.15F + RND.nextFloat() * RND.nextFloat() * 0.6F, 0xE8F6FF, (float) centre.y - 1.5F, RND.nextFloat() * 30 - 15, 30 + RND.nextInt(14)));
+        }
+    }
+
     static void tick() {
         ticks++;
         sideO = side;
@@ -162,7 +172,12 @@ public final class Fx {
         }
         if (t >= 0) {
             // weight: each part of the shrine lands with its own thud
-            for (float land : Shrine.landings()) if ((int) land == (int) t) trauma = Math.min(1, trauma + 0.30F);
+            for (float land : Shrine.landings()) if ((int) land == (int) t) {
+                trauma = Math.min(1, trauma + 0.30F);
+                kick = Math.max(kick, 0.22F);
+                splash(26);
+            }
+            if ((int) t == Power.RISE + 3) splash(70);
             if (t > Power.RISE && t < Power.RISE + 40) trauma = Math.max(trauma, 0.28F);
         }
     }

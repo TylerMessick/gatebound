@@ -76,7 +76,7 @@ final class Pipeline {
     static float radius(float t) {
         if (t < Power.BURST) return 0;
         if (t > Power.FADE) return 200 * (1 - ss(Power.FADE + 4, Power.END - 1, t));
-        float k = Mth.clamp((t - Power.BURST) / 26F, 0, 1);
+        float k = Mth.clamp((t - Power.BURST) / 24F, 0, 1);
         return 0.6F + (float) Math.pow(k, 2.5) * 200;
     }
 
@@ -249,7 +249,7 @@ final class Pipeline {
             float k = (now - s.start()) / s.life();
             if (k < 0 || k > 1) continue;
             float z = s.size() * (1 - (1 - k) * (1 - k) * (1 - k));
-            quad(b, s.at().subtract(cam).toVector3f(), right, up, z, z, 1, 1 - k, 1);
+            quad(b, s.at().subtract(cam).toVector3f(), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), z, z, 1, 1 - k, 1);
         }
         draw(b.build(), view, proj, blade);
         RenderSystem.disableBlend();
@@ -286,7 +286,7 @@ final class Pipeline {
         RenderSystem.setShaderTexture(1, a1.getColorTextureId());
         RenderSystem.setShaderTexture(2, b1.getColorTextureId());
         float flash = 0;
-        if (t >= Power.BURST && t < Power.BURST + 5) flash = 0.75F * (1 - (t - Power.BURST) / 5);
+        if (t >= Power.BURST && t < Power.BURST + 5) flash = 0.5F * (1 - (t - Power.BURST) / 5);
         if (t >= Power.LAST + 3 && t < Power.LAST + 9) flash = 0.8F * (1 - (t - Power.LAST - 3) / 6);
         grade.safeGetUniform("Glow").set(cut ? 0.75F : inside && radius(t) > 150 ? 0.62F : 0.30F);
         grade.safeGetUniform("Flash").set(flash);

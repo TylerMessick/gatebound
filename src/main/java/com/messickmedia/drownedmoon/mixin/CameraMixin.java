@@ -19,6 +19,6 @@ public abstract class CameraMixin {
     @Inject(method = "setup", at = @At("TAIL"))
     private void drownedmoon$shoulder(BlockGetter level, Entity e, boolean detached, boolean mirrored, float partial, CallbackInfo ci) {
         float s = Fx.shoulder();
-        if (detached && !mirrored && s > 0.01F) move(0.3F * s, 0.45F * s, -1.25F * s);
+        if (detached && !mirrored && s > 0.01F) move(-0.4F * s, 0.75F * s, -1.9F * s);
     }
 }

@@ -93,7 +93,7 @@ vec3 water(vec3 w, vec3 d, vec2 suv, vec3 hit) { // w: point in shrine axes, d: 
     r.y = abs(r.y);
     float fres = .10 + .90 * pow(1. - max(0., dot(-d, nn)), 3.2);
     vec3 c = vec3(.002, .006, .016) + sky(normalize(r)) * fres * 1.05;
-    vec4 mir = texture(Sampler2, clamp(suv + vec2(nn.x, nn.z * .6) * .42 * min(1., 9. / (far + 3.)), .001, .999));
+    vec4 mir = texture(Sampler2, clamp(suv + vec2(nn.x, nn.z * .6) * .30 * min(1., 9. / (far + 3.)), .001, .999));
     c = mix(c, mir.rgb * (.35 + .55 * fres), mir.a * .92);
     if (far < 26.) {
         vec3 wn = vec3(nn.x * -Fwd.y - nn.z * Fwd.x, 0., nn.x * Fwd.x - nn.z * Fwd.y) * .5;
@@ -145,12 +145,14 @@ void main() {
     if (Rad > .01) {
         vec3 P = rel + Cam;
         bool isSky = depth > .999995;
-        float dist = isSky ? 150. : min(150., length(P));
+        float dist = isSky ? 150. : length(P);
+        dist = min(dist, 40. + 110. * clamp(dir.y * 1.5 + .05 * h(floor(dir * 26.)), 0., 1.));  // past the horizon the edge climbs the sky
+        float real = length(P);
         float edge = dist - Rad;
         if (edge < 0.) {
             vec3 d = local(dir);
             vec3 lp = local(P);
-            bool vanish = isSky || !alive(uv) || dist > 34. || P.y < -.03;
+            bool vanish = isSky || !alive(uv) || real > 34. || P.y < -.03;
             if (vanish) {
                 if (dir.y < -.0004 && Cam.y > 0.) {
                     float t = -Cam.y / dir.y;
@@ -168,8 +170,8 @@ void main() {
                 float lum = dot(src.rgb, vec3(.3, .59, .11));
                 vec3 c = mix(vec3(.012, .03, .085), vec3(.42, .66, 1.), pow(lum, 1.35));
                 float key = max(0., dot(ln, normalize(vec3(.1, .55, -1.)))), fill = max(0., dot(ln, normalize(vec3(-.4, .5, .8))));
-                c *= .22 + key * 1.15 + fill * .32;
-                c += vec3(.22, .5, 1.) * pow(1. - max(0., dot(N, -dir)), 3.) * .30 * smoothstep(.1, .5, ln.y + .6);
+                c *= .22 + key * 1.15 + fill * .42;
+                c += vec3(.22, .5, 1.) * pow(1. - max(0., dot(N, -dir)), 3.) * .62 * smoothstep(.1, .5, ln.y + .6);
                 c += vec3(1., .5, .16) * lum * max(0., -ln.z) * .22 * smoothstep(34., 6., length(lp - vec3(0., 4., -34.)));
                 if (ln.y > .8 && P.y < .12) c = mix(c, water(lp, d, uv, rel), .9);
                 col = c * (1. - .35 * smoothstep(14., 30., dist));

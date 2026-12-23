@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Power {
     public static final int[] COOLDOWN = {30, 90, 70, 700};
     /** Finisher clock, in ticks. The client plays the same numbers. */
-    public static final int BURST = 46, RISE = 66, TOLL = 112, STORM = 126, HUSH = 200, LAST = 216, FALL = 230, FADE = 250, END = 276;
+    public static final int BURST = 46, RISE = 74, TOLL = 112, STORM = 126, HUSH = 200, LAST = 216, FALL = 230, FADE = 250, END = 276;
     private static final double REACH = 26;
     private static final boolean FILM = Boolean.getBoolean("drownedmoon.film");
 
@@ -137,7 +137,7 @@ public final class Power {
         Net.send(l, Net.BURST, 0, at, power, 0, 0, cubes);
         var state = l.getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
         if (!state.isAir()) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y + 0.2, at.z, cubes * 2, 0.6, 0.2, 0.6, 0.25);
-        l.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.15, at.z, cubes / 2, 0.7, 0.1, 0.7, 0.06);
+        l.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.15, at.z, cubes / 9, 0.7, 0.1, 0.7, 0.06);
     }
 
     private static void shake(ServerLevel l, Vec3 at, double trauma) {
@@ -171,7 +171,7 @@ public final class Power {
                 snd(l, at, "heavy", 1.2, 1.1);
                 shake(l, at, hits.isEmpty() ? 0.3 : 0.62);
                 dirt(l, ground(l, at), hits.isEmpty() ? 10 : 26, 0.8);
-                Net.send(l, Net.RING, 0, at, 3.4, 0, 0, 8);
+                Net.send(l, Net.RING, 0, ground(l, at).add(0, 0.12, 0), 5, 0, 0, 9);
                 if (!hits.isEmpty()) Net.send(l, Net.FRAME, 0, at, 1.4, 0, 0, 0);
             });
             in(9, () -> hits.forEach(t -> {
@@ -192,6 +192,7 @@ public final class Power {
             snd(l, from, "slam", 1.0, 1.2);
             shake(l, from, 0.95);
             Net.send(l, Net.FRAME, 0, from, 2.2, 0, 0, 1);
+            Net.send(l, Net.RING, 0, from.add(f.scale(2)).add(0, 0.12, 0), 8, 0, 0, 11);
             slash(l, from.add(f.scale(3.5)).add(0, 2.4, 0), Math.PI / 2 - 0.06, 13, 1.5, 16);
             Set<LivingEntity> done = new HashSet<>();
             for (int i = 1; i <= 9; i++) {

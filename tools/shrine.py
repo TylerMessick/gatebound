@@ -1,6 +1,6 @@
 """Builds the drowned shrine: every part is a box. Front faces +Z, water level is y=0. Writes assets/.../shrine.bin"""
 import math, random, struct, sys, os, json
-MATS = [('stone', (.40, .47, .62), 0), ('stone_d', (.22, .27, .40), 0), ('lacquer', (.15, .15, .36), 0), ('wood', (.10, .11, .20), 0), ('tile', (.13, .19, .33), 0),
+MATS = [('stone', (.40, .47, .62), 0), ('stone_d', (.22, .27, .40), 0), ('lacquer', (.86, .14, .10), 0), ('wood', (.20, .13, .16), 0), ('tile', (.13, .19, .33), 0),
         ('tile_h', (.27, .38, .60), 0), ('gold', (.74, .58, .32), 0), ('rope', (.70, .68, .62), 0), ('paper', (.62, .80, 1.0), 1), ('lamp', (1.0, .62, .26), 1),
         ('moon', (.45, .74, 1.0), 1), ('bronze', (.20, .36, .42), 0), ('screen', (.95, .60, .30), 1)]
 M = {m[0]: i for i, m in enumerate(MATS)}
