@@ -5,3 +5,4 @@ __pycache__/
 preview/models.json
 run-film/
 *.log
+release/
