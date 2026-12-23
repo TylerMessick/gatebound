@@ -97,6 +97,7 @@ public final class ClientEvents {
 
         @SubscribeEvent
         public static void level(RenderLevelStageEvent e) {
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) Pipeline.ground();
             if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) Pipeline.render(e.getModelViewMatrix(), e.getProjectionMatrix(), e.getCamera());
         }
 

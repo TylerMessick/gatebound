@@ -4,6 +4,7 @@
 uniform sampler2D Sampler0; // colour
 uniform sampler2D Sampler1; // depth
 uniform sampler2D Sampler2; // mirrored shrine
+uniform sampler2D Sampler3; // depth of the bare ground
 uniform mat4 InvMat;
 uniform mat4 Mat;
 uniform vec3 Cam;    // camera minus centre
@@ -52,7 +53,27 @@ vec3 sky(vec3 d) { // d in shrine axes
     return b;
 }
 
-vec3 water(vec3 w, vec3 d, vec2 suv) { // w: point in shrine axes, d: view direction
+bool alive(vec2 q) { float d = texture(Sampler1, q).r; return d < .99999 && d < texture(Sampler3, q).r - 1e-6; }
+vec3 moonlit(vec3 c) { float l = dot(c, vec3(.3, .59, .11)); return mix(vec3(.012, .03, .085), vec3(.42, .66, 1.), pow(l, 1.35)); }
+
+// bodies standing in the water: a short march along the mirrored ray (rel = hit point minus camera)
+vec4 bodies(vec3 rel, vec3 r) {
+    float s = .10, st = .16;
+    for (int i = 0; i < 26; i++) {
+        vec3 q = rel + r * s;
+        vec4 c = Mat * vec4(q, 1.);
+        vec2 u = c.xy / c.w * .5 + .5;
+        if (c.w <= 0. || u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) break;
+        if (alive(u)) {
+            float dz = length(q) - length(rayAt(u, texture(Sampler1, u).r));
+            if (dz > -.05 && dz < .75) return vec4(moonlit(texture(Sampler0, u).rgb) * .8, 1. - smoothstep(2., 6., s));
+        }
+        s += st; st *= 1.09;
+    }
+    return vec4(0.);
+}
+
+vec3 water(vec3 w, vec3 d, vec2 suv, vec3 hit) { // w: point in shrine axes, d: view direction
     float far = length(w.xz - local(Cam).xz);
     float det = 1. / (1. + far * .035);
     vec2 a = w.xz;
@@ -74,6 +95,11 @@ vec3 water(vec3 w, vec3 d, vec2 suv) { // w: point in shrine axes, d: view direc
     vec3 c = vec3(.002, .006, .016) + sky(normalize(r)) * fres * 1.05;
     vec4 mir = texture(Sampler2, clamp(suv + vec2(nn.x, nn.z * .6) * .42 * min(1., 9. / (far + 3.)), .001, .999));
     c = mix(c, mir.rgb * (.35 + .55 * fres), mir.a * .92);
+    if (far < 26.) {
+        vec3 wn = vec3(nn.x * -Fwd.y - nn.z * Fwd.x, 0., nn.x * Fwd.x - nn.z * Fwd.y) * .5;
+        vec4 bd = bodies(hit, normalize(reflect(normalize(hit), normalize(vec3(wn.x, 1., wn.z)))));
+        c = mix(c, bd.rgb, bd.a * .75 * smoothstep(26., 18., far));
+    }
     float streak = smoothstep(.56, .72, fb(vec2(a.x * .13 + t * .05, a.y * 1.15)));
     c += vec3(.06, .16, .36) * streak * .35 * det;
     float vein = smoothstep(.022, .0, abs(fb(a * .30 + vec2(t * .03, 0.)) - .455));
@@ -119,20 +145,19 @@ void main() {
     if (Rad > .01) {
         vec3 P = rel + Cam;
         bool isSky = depth > .999995;
-        float dist = isSky ? 150. : length(P);
+        float dist = isSky ? 150. : min(150., length(P));
         float edge = dist - Rad;
         if (edge < 0.) {
             vec3 d = local(dir);
             vec3 lp = local(P);
-            float gone = 25. + 5. * h(floor(P * 2. + .01));
-            bool vanish = isSky || (dist > gone && Rad > gone) || P.y < -3.;
+            bool vanish = isSky || !alive(uv) || dist > 34. || P.y < -.03;
             if (vanish) {
                 if (dir.y < -.0004 && Cam.y > 0.) {
                     float t = -Cam.y / dir.y;
                     vec3 hit = dir * t;
                     vec4 cl = Mat * vec4(hit, 1.);
                     outD = clamp(cl.z / cl.w * .5 + .5, 0., .999999);
-                    col = water(local(hit + Cam), d, uv);
+                    col = water(local(hit + Cam), d, uv, hit);
                 } else { outD = 1.; col = sky(d); }
             } else {
                 vec3 xa = rayAt(uv + vec2(px.x, 0), texture(Sampler1, uv + vec2(px.x, 0)).r) - rel, xb = rel - rayAt(uv - vec2(px.x, 0), texture(Sampler1, uv - vec2(px.x, 0)).r);
@@ -146,7 +171,7 @@ void main() {
                 c *= .22 + key * 1.15 + fill * .32;
                 c += vec3(.22, .5, 1.) * pow(1. - max(0., dot(N, -dir)), 3.) * .30 * smoothstep(.1, .5, ln.y + .6);
                 c += vec3(1., .5, .16) * lum * max(0., -ln.z) * .22 * smoothstep(34., 6., length(lp - vec3(0., 4., -34.)));
-                if (ln.y > .8 && P.y < 1.2) c = mix(c, water(lp, d, uv), .86);
+                if (ln.y > .8 && P.y < .12) c = mix(c, water(lp, d, uv, rel), .9);
                 col = c * (1. - .35 * smoothstep(14., 30., dist));
             }
         }

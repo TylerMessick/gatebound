@@ -12,7 +12,8 @@ void main() {
     vec3 N = normalize(nn), P = lp + Origin;
     if (Mode > 1.5) {
         float l = .55 + .45 * max(0., dot(N, normalize(vec3(.3, .9, .4))));
-        fragColor = vec4(col.rgb * l * (Mode > 2.5 ? vec3(.35, .55, 1.) : vec3(1.)), 1.);
+        vec3 a = Mode > 2.5 ? vec3(.10, .19, .40) * (.5 + 1.6 * dot(col.rgb, vec3(.33))) : col.rgb;
+        fragColor = vec4(a * l, 1.);
         return;
     }
     if (P.y < -.02) discard;

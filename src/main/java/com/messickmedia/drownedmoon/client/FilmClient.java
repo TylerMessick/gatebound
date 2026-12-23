@@ -56,8 +56,9 @@ public final class FilmClient {
     private static boolean opened;
     private static int tick, next, frame, segment = -1;
     private static float lastShot = -9;
-    private static BlockPos stage;
+    private static volatile BlockPos stage;
     private static float yaw;
+    private static boolean searching;
     private static volatile List<LivingEntity> wave = List.of();
     private static volatile float before;
 
@@ -95,6 +96,7 @@ public final class FilmClient {
         var found = l.findClosestBiome3d(b -> b.is(Biomes.PLAINS), p.blockPosition(), 6000, 32, 64);
         BlockPos c = found == null ? p.blockPosition() : found.getFirst();
         double best = 1e9;
+        BlockPos pick = null;
         for (int ox = -64; ox <= 64; ox += 16) for (int oz = -64; oz <= 64; oz += 16) for (int d = 0; d < 4; d++) {
             int x = c.getX() + ox, z = c.getZ() + oz, y = top(l, x, z);
             Vec3 f = Vec3.directionFromRotation(0, d * 90);
@@ -105,10 +107,13 @@ public final class FilmClient {
             }
             if (cost < best) {
                 best = cost;
-                stage = new BlockPos(x, y, z);
+                pick = new BlockPos(x, y, z);
                 yaw = d * 90;
             }
         }
+        for (BlockPos q : BlockPos.betweenClosed(pick.offset(-26, -4, -26), pick.offset(26, 8, 26)))
+            if (l.getBlockState(q).canBeReplaced() && l.getFluidState(q).isEmpty() && !l.getBlockState(q).isAir()) l.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2); // mow
+        stage = pick;
         log("stage " + stage + " yaw " + yaw + " cost " + best);
     }
 
@@ -176,7 +181,10 @@ public final class FilmClient {
     }
 
     private static void script() {
-        step(40, () -> server(FilmClient::findStage));
+        step(40, () -> {
+            searching = true;
+            server(FilmClient::findStage);
+        });
         step(20, () -> server(p -> {
             p.server.overworld().setDayTime(9800);
             p.server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.server);
@@ -224,6 +232,7 @@ public final class FilmClient {
         }
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
         if (mc.screen != null) mc.setScreen(null);
+        if (searching && stage == null) return;
         tick++;
         while (!STEPS.isEmpty() && STEPS.get(0).at() <= tick) STEPS.remove(0).run().run();
     }

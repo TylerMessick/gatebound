@@ -20,7 +20,7 @@ void main() {
     float x = u.x * 2. - 1.;
     if (u.x > k.r) discard;
     float w = pow(max(0., 1. - abs(x)), .5);
-    float jag = (h(vec2(floor(u.x * 70.), 1.)) - .5) * .10;
+    float jag = (sin(u.x * 61.) * .5 + sin(u.x * 143. + 2.) * .3 + sin(u.x * 311.) * .2) * .045;
     float y = abs(u.y * 2. - 1.) / max(w, .001) + jag;
     float head = smoothstep(.10, .0, k.r - u.x) * step(k.r, .995);
     float core = smoothstep(.30, .22, y), edge = smoothstep(.52, .34, y) * (1. - core), glow = exp(-y * 3.) * (1. - core) * .55;

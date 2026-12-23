@@ -27,14 +27,15 @@ final class Pipeline {
     private Pipeline() {}
 
     static ShaderInstance domain, thing, blade, bright, blur, grade;
-    private static TextureTarget copy, mirror, a1, a2, b1, b2;
+    private static TextureTarget ground, copy, mirror, a1, a2, b1, b2;
     private static int w, h;
 
     private static void size(RenderTarget main) {
         if (copy != null && w == main.width && h == main.height) return;
-        if (copy != null) for (TextureTarget t : new TextureTarget[]{copy, mirror, a1, a2, b1, b2}) t.destroyBuffers();
+        if (copy != null) for (TextureTarget t : new TextureTarget[]{ground, copy, mirror, a1, a2, b1, b2}) t.destroyBuffers();
         w = main.width;
         h = main.height;
+        ground = target(w, h, true);
         copy = target(w, h, true);
         mirror = target(w / 2, h / 2, true);
         a1 = target(w / 4, h / 4, false);
@@ -77,6 +78,15 @@ final class Pipeline {
         if (t > Power.FADE) return 200 * (1 - ss(Power.FADE + 4, Power.END - 1, t));
         float k = Mth.clamp((t - Power.BURST) / 26F, 0, 1);
         return 0.6F + (float) Math.pow(k, 2.5) * 200;
+    }
+
+    /** Remembers where the ground was before anything living is drawn, so the flood can take the one and spare the other. */
+    static void ground() {
+        if (Fx.domainTime() < 0) return;
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        size(main);
+        ground.copyDepthFrom(main);
+        main.bindWrite(true);
     }
 
     static void render(Matrix4f view, Matrix4f proj, Camera camera) {
@@ -129,6 +139,7 @@ final class Pipeline {
             RenderSystem.setShaderTexture(0, copy.getColorTextureId());
             RenderSystem.setShaderTexture(1, copy.getDepthTextureId());
             RenderSystem.setShaderTexture(2, mirror.getColorTextureId());
+            RenderSystem.setShaderTexture(3, ground.getDepthTextureId());
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(519);
             RenderSystem.depthMask(true);
@@ -137,8 +148,10 @@ final class Pipeline {
             if (shrine) Shrine.draw(view, proj, thing, origin, Fx.yaw, t, false, 1);
         }
         main.bindWrite(true);
-        cubes(view, proj, cam, now, r);
-        blades(view, proj, camera, cam, now);
+        if (!cut) {
+            cubes(view, proj, cam, now, r);
+            blades(view, proj, camera, cam, now);
+        }
         post(main, now, t, cut, time);
 
         stack.popMatrix();
@@ -264,7 +277,7 @@ final class Pipeline {
         boolean inside = t >= Power.BURST + 6 && t < Power.FADE + 10;
         a2.bindWrite(true);
         RenderSystem.setShaderTexture(0, copy.getColorTextureId());
-        bright.safeGetUniform("Cut").set(cut ? 0.35F : inside ? 0.62F : 0.93F);
+        bright.safeGetUniform("Cut").set(cut ? 0.35F : inside && r > 150 ? 0.62F : 0.96F);
         full(bright);
         blurInto(a2, a1, a2, 2);
         blurInto(a1, b1, b2, 2);
@@ -275,7 +288,7 @@ final class Pipeline {
         float flash = 0;
         if (t >= Power.BURST && t < Power.BURST + 5) flash = 0.75F * (1 - (t - Power.BURST) / 5);
         if (t >= Power.LAST + 3 && t < Power.LAST + 9) flash = 0.8F * (1 - (t - Power.LAST - 3) / 6);
-        grade.safeGetUniform("Glow").set(cut ? 0.75F : inside ? 0.62F : 0.35F);
+        grade.safeGetUniform("Glow").set(cut ? 0.75F : inside && r > 150 ? 0.62F : 0.30F);
         grade.safeGetUniform("Flash").set(flash);
         grade.safeGetUniform("Impact").set(Mth.clamp(Fx.kick, 0, 1));
         grade.safeGetUniform("Frame").set(now < Fx.frameUntil ? Fx.frameDark ? 1F : 2F : 0F);
