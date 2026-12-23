@@ -277,7 +277,7 @@ final class Pipeline {
         boolean inside = t >= Power.BURST + 6 && t < Power.FADE + 10;
         a2.bindWrite(true);
         RenderSystem.setShaderTexture(0, copy.getColorTextureId());
-        bright.safeGetUniform("Cut").set(cut ? 0.35F : inside && r > 150 ? 0.62F : 0.96F);
+        bright.safeGetUniform("Cut").set(cut ? 0.35F : inside && radius(t) > 150 ? 0.62F : 0.96F);
         full(bright);
         blurInto(a2, a1, a2, 2);
         blurInto(a1, b1, b2, 2);
@@ -288,7 +288,7 @@ final class Pipeline {
         float flash = 0;
         if (t >= Power.BURST && t < Power.BURST + 5) flash = 0.75F * (1 - (t - Power.BURST) / 5);
         if (t >= Power.LAST + 3 && t < Power.LAST + 9) flash = 0.8F * (1 - (t - Power.LAST - 3) / 6);
-        grade.safeGetUniform("Glow").set(cut ? 0.75F : inside && r > 150 ? 0.62F : 0.30F);
+        grade.safeGetUniform("Glow").set(cut ? 0.75F : inside && radius(t) > 150 ? 0.62F : 0.30F);
         grade.safeGetUniform("Flash").set(flash);
         grade.safeGetUniform("Impact").set(Mth.clamp(Fx.kick, 0, 1));
         grade.safeGetUniform("Frame").set(now < Fx.frameUntil ? Fx.frameDark ? 1F : 2F : 0F);
