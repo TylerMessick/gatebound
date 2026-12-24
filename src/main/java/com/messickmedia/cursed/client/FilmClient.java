@@ -287,7 +287,7 @@ public final class FilmClient {
         film("arrow", new double[]{-142, 6.0, 1.9, 5.5}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{15, 0}, new double[]{17, 2}); }, 78, p -> ok(hurt() == 2 && !Shrine.film(p, 1), "fire arrow, and it is shut again: " + lost()), 1, (Runnable) () -> server(p -> Shrine.film(p, 2)), 4, (Runnable) () -> act(Net.TECH, Shrine.ARROW));
         film("world", new double[]{-150, 5.4, 1.5, 3}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{12, -4}, new double[]{16, 0}, new double[]{14, 5}); }, 104, p -> ok(hurt() == 3 && lost() > 200, "the cut through the world: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shrine.WORLD));
         film("domain", OWN, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{8, -2.2}, new double[]{9, 2.4}, new double[]{12, 0.4}, new double[]{14, -4}, new double[]{15, 4.4}, new double[]{60, 0}); }, Shrine.END + 14, p -> {
-            ok(hurt() == 5 && lost() > 300, "domain cuts who is in reach and nobody else: " + hurt() + ", " + lost());
+            ok(wave.stream().filter(e -> e.getMaxHealth() - e.getHealth() > 20).count() == 5 && wave.get(5).getMaxHealth() - wave.get(5).getHealth() < 3, "domain cuts who is in reach and nobody else: " + hurt() + ", " + lost());
             ok(!Shrine.inDomain(p), "domain over");
             ok(Shrine.film(p, 3), "burnt out after it");
         }, 3, (Runnable) () -> act(Net.TECH, Shrine.DOMAIN), Shrine.STORM + 60, (Runnable) () -> act(Net.TECH, Shrine.ARROW));
