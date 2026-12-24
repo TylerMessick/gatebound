@@ -71,7 +71,7 @@ public final class Rig {
         d.normalize();
         Vector3f x = new Vector3f(pole).cross(d);
         if (x.lengthSquared() < 1e-8F) x.set(1, 0, 0);
-        x.normalize();
+        x.normalize().mul(sign);                                                 // an elbow folds forward, a knee folds back
         float up = (float) Math.acos(Mth.clamp((a * a + l * l - b * b) / (2 * a * l), -1, 1)), bend = Mth.PI - (float) Math.acos(Mth.clamp((a * a + b * b - l * l) / (2 * a * b), -1, 1));
         Vector3f out = new Vector3f(d).mul(-pole.dot(d)).add(pole);
         if (out.lengthSquared() < 1e-8F) out.set(0, 0, 1);
