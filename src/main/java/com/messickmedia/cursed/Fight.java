@@ -56,7 +56,7 @@ public final class Fight {
         Task(int left, Runnable run) { this.left = left; this.run = run; }
     }
 
-    private static final class Hold { int left; Vec3 release; }
+    private static final class Hold { int left; Vec3 release; boolean still; }
 
     private static final boolean FILM = Boolean.getBoolean("cursedflow.film");
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -322,6 +322,13 @@ public final class Fight {
         Hold h = HELD.computeIfAbsent(t, k -> new Hold());
         h.left = ticks;
         h.release = release;
+        h.still = false;
+    }
+
+    /** Held where it stands, feet on the ground. */
+    static void freeze(LivingEntity t, int ticks) {
+        hold(t, ticks, Vec3.ZERO);
+        HELD.get(t).still = true;
     }
 
     public static boolean held(net.minecraft.world.entity.Entity t) { return HELD.containsKey(t); }
@@ -349,7 +356,7 @@ public final class Fight {
             Hold h = q.getValue();
             if (!t.isAlive() || t.isRemoved()) return true;
             boolean done = --h.left <= 0;
-            t.setDeltaMovement(done ? h.release : new Vec3(0, t.onGround() ? 0 : 0.03, 0));
+            t.setDeltaMovement(done ? h.release : new Vec3(0, t.onGround() ? 0 : h.still ? -0.25 : 0.03, 0));
             t.fallDistance = 0;
             t.hurtMarked = true;
             if (t instanceof Mob m) m.getNavigation().stop();

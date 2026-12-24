@@ -441,7 +441,8 @@ final class Pipeline {
             if (q < 0 || k > 1) continue;
             Vector3f c = s.at().subtract(cam).toVector3f(), x = right, y = up;
             if (s.face() != null) {
-                Vector3f f = s.face().toVector3f().normalize();
+                Vector3f f = s.face().toVector3f().normalize(), eye = new Vector3f(c).normalize();   // half toward the one who looks, or it is a line
+                f.mul(f.dot(eye) > 0 ? 1 : -1).add(eye.mul(1.1F)).normalize();
                 x = new Vector3f(f).cross(0, 1, 0);
                 if (x.lengthSquared() < 0.01F) x.set(1, 0, 0);
                 x.normalize();
@@ -474,7 +475,12 @@ final class Pipeline {
 
     /** r is the radius of the sphere itself; the card is four times as wide, for what it does to the air. */
     private static void ball(BufferBuilder b, Vector3f c, Vector3f right, Vector3f up, float r, int kind, float life, int seed, float along) {
-        float z = r * 4;
+        float z = r * 4, d = c.length();
+        if (kind < 3 && d > 0.5F) {                                                      // drawn nearer and smaller, so the floor does not cut it off
+            float k = (d - Math.min(r * 2.6F, d * 0.55F)) / d;
+            c = new Vector3f(c).mul(k);
+            z *= k;
+        }
         for (int i = 0; i < 4; i++) {
             float u = i == 1 || i == 2 ? 1 : -1, v = i >= 2 ? 1 : -1;
             b.addVertex(c.x + (right.x * u + up.x * v) * z, c.y + (right.y * u + up.y * v) * z, c.z + (right.z * u + up.z * v) * z)

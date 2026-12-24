@@ -132,6 +132,7 @@ public final class FilmClient {
         ServerLevel l = p.serverLevel();
         l.getEntitiesOfClass(Mob.class, new AABB(stage).inflate(60)).forEach(Mob::discard);
         l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(stage).inflate(60)).forEach(net.minecraft.world.entity.Entity::discard);
+        l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, new AABB(stage).inflate(60)).forEach(net.minecraft.world.entity.Entity::discard);
         l.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(stage).inflate(60)).forEach(net.minecraft.world.entity.Entity::discard);
         Vec3 f = Vec3.directionFromRotation(0, yaw);
         List<LivingEntity> out = new ArrayList<>();
@@ -249,7 +250,7 @@ public final class FilmClient {
 
     /** An arrow from the front, straight at his chest. */
     private static void shoot(ServerPlayer p) {
-        Vec3 f = Vec3.directionFromRotation(0, yaw), at = p.position().add(f.scale(9)).add(0, 1.6, 0);
+        Vec3 f = Vec3.directionFromRotation(0, yaw), at = p.position().add(f.scale(9)).add(0, 1.0, 0);
         var a = new net.minecraft.world.entity.projectile.Arrow(p.level(), at.x, at.y, at.z, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
         a.shoot(-f.x, 0.02, -f.z, 1.6F, 0);
         p.level().addFreshEntity(a);
@@ -327,12 +328,12 @@ public final class FilmClient {
         part = "limitless";
         Set plainOne = (p, s) -> { s.technique = Limitless.ID; s.eyes = false; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x3FA2FF; s.dirty = true; Tech.film(p); };
         Set eyes = (p, s) -> { plainOne.up(p, s); s.eyes = true; };
-        film("blue", new double[]{-74, 5.6, 1.1, 4.2}, 1, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{12, -2.6}, new double[]{13, 2.4}, new double[]{6, 3}); }, 58, p -> ok(hurt() == 3 && wave.get(0).distanceTo(wave.get(1)) < 4.5, "blue pulls them together: " + lost()), 3, (Runnable) () -> act(Net.TECH, Limitless.BLUE));
+        film("blue", new double[]{-74, 8.4, 1.5, 6.6}, 1, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{12, -2.6}, new double[]{13, 2.4}, new double[]{6, 3}); }, 58, p -> ok(hurt() == 3 && wave.get(0).distanceTo(wave.get(1)) < 4.5, "blue pulls them together: " + lost()), 3, (Runnable) () -> act(Net.TECH, Limitless.BLUE));
         film("blue_fist", new double[]{-84, 4.6, 0.7, 2.6}, 1, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{9, 0}); }, 32, p -> ok(lost() > 12, "pulled into the fist: " + lost()), 3, (Runnable) () -> act(Net.TECH, Limitless.FIST));
-        film("infinity", new double[]{-58, 3.2, 0.4, 0.9}, 0, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.WRETCH.get(), true, 60, new double[]{5, 0}, new double[]{6, 1.6}); }, 76, p -> ok(p.getHealth() == p.getMaxHealth() && Tech.film(p, 4), "nothing arrives: " + p.getHealth() + ", energy " + Fight.data(p).energy),
+        film("infinity", new double[]{-58, 4.4, 0.8, 1.2}, 0, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.WRETCH.get(), true, 60, new double[]{5, 0}, new double[]{6, 1.6}); }, 76, p -> ok(p.getHealth() == p.getMaxHealth() && Tech.film(p, 4), "nothing arrives: " + p.getHealth() + ", energy " + Fight.data(p).energy),
                 3, (Runnable) () -> act(Net.TECH, Limitless.INFINITY), 24, (Runnable) () -> server(FilmClient::shoot), 32, (Runnable) () -> server(FilmClient::shoot), 40, (Runnable) () -> server(p -> p.hurt(p.damageSources().mobAttack(wave.get(0)), 6)), 52, (Runnable) () -> server(FilmClient::shoot));
         film("red", new double[]{-128, 4.6, 1.2, 2.6}, 1, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0}, new double[]{9, 1.8}, new double[]{9, -1.8}); }, 40, p -> ok(hurt() == 3 && wave.get(0).distanceTo(p) > 10, "red throws them: " + lost() + ", " + wave.get(0).distanceTo(p)), 3, (Runnable) () -> act(Net.TECH, Limitless.RED));
-        film("teleport", new double[]{-78, 6.4, 1.2, 1}, 1, (p, s) -> { eyes.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{7, 0}); }, 34, p -> ok(p.distanceTo(wave.get(0)) < 4 && p.position().subtract(Vec3.atBottomCenterOf(stage)).horizontalDistance() > 7, "behind him in one step"), 5, (Runnable) () -> act(Net.TECH, Limitless.E_TELEPORT), 13, (Runnable) () -> act(Net.TECH, Limitless.E_RED));
+        film("teleport", new double[]{-78, 6.4, 1.2, 1}, 1, (p, s) -> { eyes.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{7, 0}); }, 34, p -> ok(lost() > 10, "red from behind: " + lost()), 5, (Runnable) () -> act(Net.TECH, Limitless.E_TELEPORT), 11, (Runnable) () -> server(p -> ok(p.distanceTo(wave.get(0)) < 4 && p.position().subtract(Vec3.atBottomCenterOf(stage)).horizontalDistance() > 7, "behind him in one step")), 13, (Runnable) () -> act(Net.TECH, Limitless.E_RED));
         film("max_blue", new double[]{-146, 5.6, 2.0, 4}, 1, (p, s) -> { eyes.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{12, -4}, new double[]{14, 3}, new double[]{9, 5}, new double[]{16, 0}); }, 96, p -> ok(hurt() == 4, "maximum blue takes all of them: " + lost()), 3, (Runnable) () -> act(Net.TECH, Limitless.E_MAX),
                 26, (Runnable) () -> server(p -> turn(p, -14)), 44, (Runnable) () -> server(p -> turn(p, 16)), 58, (Runnable) () -> server(p -> turn(p, 0)));
         film("void", OWN, 1, (p, s) -> { eyes.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{6, -2.2}, new double[]{7, 2.4}, new double[]{10, 0.4}, new double[]{12, -4}, new double[]{60, 0}); }, Limitless.V_END + 12, p -> {
@@ -359,8 +360,8 @@ public final class FilmClient {
         }));
         step(95, () -> server(p -> { ok(!Tech.film(p, 4), "without the eyes it does not hold"); eyes.up(p, Fight.data(p)); }));
         step(5, () -> act(Net.TECH, Limitless.INFINITY));
-        step(130, () -> server(p -> { ok(Tech.film(p, 4) && p.getAbilities().mayfly, "with them it does, and he can stand on air"); Tech.film(p, 6); }));
-        step(5, () -> server(p -> ok(!Tech.film(p, 4) && !p.getAbilities().mayfly, "cut off, it falls")));
+        step(130, () -> server(p -> { ok(Tech.film(p, 4) && p.mayFly(), "with them it does, and he can stand on air"); Tech.film(p, 6); }));
+        step(5, () -> server(p -> ok(!Tech.film(p, 4) && !p.mayFly(), "cut off, it falls")));
         step(3, () -> act(Net.TECH, Limitless.E_RED));
         step(20, () -> server(p -> {
             ok(lost() == 0, "nothing works while it is cut off");

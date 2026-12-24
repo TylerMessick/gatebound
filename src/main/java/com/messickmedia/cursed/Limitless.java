@@ -116,7 +116,7 @@ public final class Limitless {
         st.dirty = true;
         if (on) {
             Net.pose(p, "infinity");
-            Net.cue(p.serverLevel(), Net.RING, 0, p.position().add(0, 0.1, 0), 3.4, 0, 0, 12, C_ICE);
+            Net.cue(p.serverLevel(), Net.BLINK, p.getId(), p.position().add(0, 1, 0), 0, 0, 0, 14, C_ICE);
         } else if (!eyes) {
             st.full[Kit.LIMITLESS.ordinal()][INFINITY] = 240;
             st.ready[Kit.LIMITLESS.ordinal()][INFINITY] = p.level().getGameTime() + 240;
@@ -159,12 +159,17 @@ public final class Limitless {
         }
         if (!p.isCreative()) s.energy = Math.max(0, s.energy - (s.eyes ? 0.075F : 0.45F));
         Vec3 c = p.position().add(0, 1, 0);
-        for (Entity e : p.serverLevel().getEntities(p, p.getBoundingBox().inflate(3.2), t -> t instanceof Projectile || t instanceof LivingEntity q && Fight.foe(p, q))) {
+        for (Entity e : p.serverLevel().getEntities(p, p.getBoundingBox().inflate(3.6), t -> t instanceof Projectile || t instanceof LivingEntity q && Fight.foe(p, q))) {
             if (e instanceof Projectile q && q.getOwner() == p || Fight.held(e)) continue;
             Vec3 d = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
             double far = d.multiply(1, e instanceof Projectile ? 1 : 0, 1).length() - e.getBbWidth() / 2, in = e.getDeltaMovement().dot(d.normalize());
+            if (!(e instanceof Projectile) && far < 1.35) {                                 // and nobody stands closer than this
+                e.setDeltaMovement(d.multiply(1, 0, 1).normalize().scale(-0.22 * (1.6 - far)).add(0, Math.min(0, e.getDeltaMovement().y), 0));
+                e.hurtMarked = true;
+                continue;
+            }
             if (in <= 0) continue;
-            double left = Math.max(0, Math.min(1, (far - 0.75) / 2.4));                              // half the way, half of the rest, half of that
+            double left = Math.max(0, Math.min(1, (far - (e instanceof Projectile ? 0.75 : 1.35)) / 2));                              // half the way, half of the rest, half of that
             e.setDeltaMovement(e.getDeltaMovement().subtract(d.normalize().scale(in * (1 - left * left))));
             e.hurtMarked = true;
             if (e instanceof Projectile && in > 0.4) Net.cue(p.serverLevel(), Net.RIPPLE, p.getId(), e.position(), -d.normalize().x, -d.normalize().y, -d.normalize().z, 14, C_ICE);
@@ -330,7 +335,6 @@ public final class Limitless {
             Fight.deal(p, t, (float) (damage * k * power(p)), p.damageSources().playerAttack(p));
         }
         Net.cue(l, Net.SPARK, 0, at, 3.4, 0, 0, 1, C_RED);
-        Net.cue(l, Net.RING, 0, g.add(0, 0.12, 0), r * 1.7, 0, 0, 12, C_RED);
         Net.cue(l, Net.SHAKE, 0, at, 0.85, 0, 0, 0, 0);
         Net.cue(l, Net.FRAME, 0, at, 1.4, 0, 0, 2, 0);
         Fight.snd(l, at, "red_blast", 2, 1);
@@ -417,7 +421,7 @@ public final class Limitless {
         Fight.snd(l, from, "purple", 2.6, size > 3 ? 0.8 : 1);
         Net.cue(l, Net.FRAME, 0, from, 2.4, 0, 0, 4, 0);
         Net.cue(l, Net.SHAKE, 0, from, 1, 0, 0, 0, 0);
-        Net.cue(l, Net.RING, 0, p.position().add(0, 0.12, 0), 7 + size * 2, 0, 0, 14, C_PURPLE);
+        Fight.ground(l, Tech.ground(l, from), 26, 1.4);
         Set<LivingEntity> done = new HashSet<>();
         ORBS.add(new Orb(p, 2, from, size) {
             @Override
@@ -431,8 +435,8 @@ public final class Limitless {
                     Fight.deal(p, t, damage * power(p), by(p, ERASED));
                     Net.cue(l, Net.SPARK, t.getId(), t.getBoundingBox().getCenter(), 2.2, d.x, d.z, 1, C_PURPLE);
                 }
-                int n = (int) Math.ceil(size);
-                for (BlockPos b : BlockPos.betweenClosed(BlockPos.containing(at).offset(-n, -n, -n), BlockPos.containing(at).offset(n, n, n))) if (b.distToCenterSqr(at) < size * size) Tech.carve(p, b.immutable(), 60);
+                int n = (int) Math.ceil(size + 1);
+                for (BlockPos b : BlockPos.betweenClosed(BlockPos.containing(at).offset(-n, -n, -n), BlockPos.containing(at).offset(n, n, n))) if (b.distToCenterSqr(at) < (size + 1) * (size + 1)) Tech.carve(p, b.immutable(), 60);
                 if (age % 3 == 0) {
                     Net.cue(l, Net.SHAKE, 0, at, 0.5, 0, 0, 0, 0);
                     Vec3 g = Tech.ground(l, at);
@@ -456,7 +460,7 @@ public final class Limitless {
         Net.cue(v.level, Net.DOMAIN, p.getId(), v.centre, p.getYRot(), V_RADIUS, 0, 1, C_BLUE);
         Net.pose(p, "void");
         Fight.snd(v.level, v.centre, "still", 1.4, 1.25);
-        for (LivingEntity t : Tech.foes(p, v.centre, V_RADIUS, V_RADIUS)) Fight.hold(t, V_BURST + 4, Vec3.ZERO);
+        for (LivingEntity t : Tech.foes(p, v.centre, V_RADIUS, V_RADIUS)) if (!Heaven.unseen(t)) Fight.freeze(t, V_BURST + 4);
     }
 
     private static boolean tick(Void v) {
@@ -480,7 +484,7 @@ public final class Limitless {
         if (t > V_BURST && t < V_HUSH) {
             for (LivingEntity e : v.in) {
                 if (!e.isAlive() || Heaven.unseen(e)) continue;                                // a body without energy is not there for it
-                Fight.hold(e, 3, Vec3.ZERO);
+                Fight.freeze(e, 3);
                 if ((t - V_BURST) % 12 == 0) {
                     float k = (t - V_BURST) / (float) (V_HUSH - V_BURST);
                     Fight.dealSure(p, e, (0.6F + 1.5F * k) * power(p) + Math.min(e.getMaxHealth() * 0.012F, 2 * power(p)), by(p, FLOODED));
