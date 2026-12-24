@@ -123,7 +123,7 @@ public final class Fx {
             case Net.FRAME -> {
                 if (at.distanceTo(mc.player.position()) < 40) {
                     frameUntil = ticks + q.a();
-                    frame = q.n() == 1 ? 3 : q.n() == 2 ? 1 : q.n() == 3 ? 4 : 2;
+                    frame = q.n() == 1 ? 3 : q.n() == 2 ? 5 : q.n() == 3 ? 4 : 2;
                 }
             }
             case Net.WEB -> WEBS.add(new Web(ticks, at, q.a(), q.b(), q.n(), q.color()));

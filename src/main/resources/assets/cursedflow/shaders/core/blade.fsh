@@ -20,9 +20,9 @@ void main() {
         float bend = sin(r * 13. + cell * 2.) * .10 * r, spoke = min(abs(f - bend), abs(1. - f + bend)) / 13. * 6.28318 * r;   // cracks outward
         float x = f * (1. - f) * 1.3, ringd = 1.;
         for (int i = 1; i < 6; i++) { float R = (float(i) + (j0 - .5) * .5) * .19; ringd = min(ringd, abs(r - R + x * .16 * float(i) * .5)); }          // and the threads between
-        float thin = .012 + .014 * (1. - r), dist = min(spoke / 1.5, ringd * 1.25 + .004 * j1);
-        float on = smoothstep(k.r + .02, k.r - .06, r) * smoothstep(1., .82, r), core = smoothstep(thin, thin * .4, dist), glow = exp(-dist * 26.), front = exp(-abs(r - k.r) * 22.) * step(k.r, .99);
-        fragColor = vec4((tint * glow * .55 + mix(tint, vec3(1.), .30) * smoothstep(thin * 2.1, thin, dist) * (1. - core * .8) + tint * front * .5) * on * k.g, (core * .85 + glow * .22) * on * k.g);
+        float thin = .0045 + .0075 * (1. - r) * (.6 + .4 * j1), dist = min(spoke / 1.5, ringd * 1.25 + .004 * j1);
+        float on = smoothstep(k.r + .02, k.r - .06, r) * smoothstep(1., .82, r), core = smoothstep(thin, thin * .4, dist), glow = exp(-dist * 34.), front = exp(-abs(r - k.r) * 22.) * step(k.r, .99);
+        fragColor = vec4((tint * glow * .70 + mix(tint, vec3(1.), .16) * exp(-abs(dist - thin) * 150.) * .9 + tint * front * .5) * on * k.g, (core * .90 + glow * .30) * on * k.g);
     } else if (k.b > .4 && k.b < .55) { // four-point glint
         vec2 q = abs(u * 2. - 1.);
         float s = max(0., 1. - (q.x + q.y * 9.)) + max(0., 1. - (q.y + q.x * 9.)) + .25 * max(0., 1. - length(q) * 2.6);
@@ -32,7 +32,7 @@ void main() {
         float x = u.x * 2. - 1., w = pow(max(0., 1. - abs(x)), .42) * k.a, y = abs(u.y * 2. - 1.) / max(w, .001);
         y += (sin(u.x * 47.) + sin(u.x * 121. + 2.)) * .010;
         float core = smoothstep(.26, .12, y), edge = exp(-abs(y - .24) * 15.), glow = exp(-y * 3.2) * smoothstep(1., .5, y);
-        fragColor = vec4((mix(tint, vec3(1.), .50) * edge * 1.15 + tint * glow * .75) * k.g, (core * .92 + edge * .35 + glow * .12) * k.g);
+        fragColor = vec4((mix(tint, vec3(1.), .30) * edge * 1.2 + tint * glow * .75) * k.g, (core * .92 + edge * .35 + glow * .12) * k.g);
     } else if (k.b > .12) { // streak of force
         float x = u.x * 2. - 1., y = abs(u.y * 2. - 1.), w = pow(max(0., 1. - abs(x)), .7);
         float a = smoothstep(w, w * .35, y) * k.g;

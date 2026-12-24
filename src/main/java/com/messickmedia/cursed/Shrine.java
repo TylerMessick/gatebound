@@ -38,7 +38,7 @@ public final class Shrine {
     public static final String ID = "shrine";
     public static final int DISMANTLE = 0, NET = 1, CLEAVE = 2, WEB = 3, ARROW = 4, WORLD = 5, DOMAIN = 6, COUNT = 7;
     public static final int[] LEVEL = {1, 3, 5, 12, 25, 60, 40}, COOLDOWN = {14, 70, 80, 140, 360, 700, 1800}, COST = {7, 20, 22, 26, 45, 90, 130};
-    public static final int RED = 0xFF1E34, FIRE = 0xFF7A22;
+    public static final int RED = 0xFF141E, FIRE = 0xFF7A22;
     /** The domain's clock, in ticks. The client plays the same numbers. */
     public static final int BURST = 46, RISE = 74, TOLL = 112, STORM = 126, HUSH = 250, LAST = 266, FALL = 280, FADE = 300, END = 326;
     private static final ResourceKey<DamageType> CLEAVING = ResourceKey.create(Registries.DAMAGE_TYPE, CursedFlow.id("cleave")), WORLDLY = ResourceKey.create(Registries.DAMAGE_TYPE, CursedFlow.id("world"));

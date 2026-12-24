@@ -29,7 +29,9 @@ void main() {
         float ang = atan(c.y, c.x) * 34.;
         float line = step(.80, fract(sin(floor(ang) * 91.7 + floor(Time * 30.)) * 4375.5)) * smoothstep(.25, .6, length(c));
         float b = max(smoothstep(.40, .46, l), line);
-        if (Frame > 3.5) { // fire: the whole picture caught in its light
+        if (Frame > 4.5) { // the cut: black shapes on blood red
+            col = mix(vec3(.90, .035, .05), vec3(.012, .0, .003), 1. - b);
+        } else if (Frame > 3.5) { // fire: the whole picture caught in its light
             col = mix(vec3(.05, .006, .0), vec3(1., .50, .12), smoothstep(.10, .62, l + line * .3)) + vec3(1., .9, .6) * smoothstep(.70, .98, l) * .7;
         } else if (Frame > 2.5) { // Black Flash: everything goes black, the shapes stay in red
             float r = max(smoothstep(.30, .62, l), line * .9);
