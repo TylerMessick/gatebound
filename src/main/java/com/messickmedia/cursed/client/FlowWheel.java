@@ -20,8 +20,8 @@ final class FlowWheel extends Screen {
 
     private int pick(double mx, double my) {
         double dx = mx - width / 2.0, dy = my - height / 2.0;
-        if (dx * dx + dy * dy < 14 * 14) return -1;
-        return Math.abs(dy) > Math.abs(dx) ? dy < 0 ? 0 : 2 : dx > 0 ? 1 : 3;
+        if (dx * dx + dy * dy < 16 * 16) return -1;
+        return Math.abs(dy) * 1.6 > Math.abs(dx) ? dy < 0 ? 0 : 2 : dx > 0 ? 1 : 3;
     }
 
     @Override
@@ -34,27 +34,20 @@ final class FlowWheel extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float p) {
-        float open = 1 - (float) Math.pow(1 - Mth.clamp((age + p) / 4, 0, 1), 3);
-        int on = pick(mx, my), cx = width / 2, cy = height / 2;
+        float open = 0.85F + 0.15F * (1 - (float) Math.pow(1 - Mth.clamp((age + p) / 4, 0, 1), 3)), small = Ui.small();
+        int on = pick(mx, my), cx = width / 2, cy = height / 2, w = Math.min(112, (width - 52) / 2), h = 46, color = 0xFF000000 | Fx.self.color();
         for (int i = 0; i < 4; i++) {
-            int x = cx + (int) ((i == 1 ? 62 : i == 3 ? -62 : 0) * open), y = cy + (int) ((i == 0 ? -52 : i == 2 ? 52 : 0) * open);
-            boolean lit = i == on;
-            g.fill(x - 27, y - 32, x + 27, y + 34, lit ? 0xD0141824 : 0xA00A0C12);
-            if (lit) g.renderOutline(x - 27, y - 32, 54, 66, 0xFF000000 | Fx.self.color());
-            Hud.man(g, x - 7, y - 26, AT[i], lit ? Fx.self.color() : Hud.mix(Fx.self.color(), 0x505560, 0.5F), 1);
-            g.pose().pushPose();
-            g.pose().translate(x, y + 5, 0);
-            g.pose().scale(0.8F, 0.8F, 1);
-            g.drawCenteredString(font, Component.translatable("cursedflow.flow." + AT[i]), 0, 0, lit ? 0xFFFFFFFF : 0xFFA6ACBA);
-            g.pose().popPose();
-            g.pose().pushPose();
-            g.pose().translate(x, y + 16, 0);
-            g.pose().scale(0.55F, 0.55F, 1);
-            var rows = font.split(Component.translatable("cursedflow.flow." + AT[i] + ".tip"), 88);
-            for (int r = 0; r < rows.size() && r < 3; r++) g.drawCenteredString(font, rows.get(r), 0, r * 9, 0xFFA6ACBA);
-            g.pose().popPose();
+            int x = cx - w / 2 + (int) ((i == 1 ? 1 : i == 3 ? -1 : 0) * (w / 2 + 22) * open), y = cy - h / 2 + (int) ((i == 0 ? -1 : i == 2 ? 1 : 0) * (h + 5) * open);
+            boolean lit = i == on, now = AT[i] == Fx.self.flow();
+            Ui.panel(g, x, y, w, h, lit ? color : now ? 0xFF6A7080 : 0xFF2C303C);
+            if (lit) g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0x30000000 | Fx.self.color());
+            Hud.man(g, x + 8, y + (h - 23) / 2, AT[i], lit || now ? Fx.self.color() : Hud.mix(Fx.self.color(), 0x505560, 0.55F), 1);
+            int tx = x + 30, room = w - 36;
+            Ui.text(g, Component.translatable("cursedflow.flow." + AT[i]), tx, y + 7, room, 1, 0, lit ? Ui.WHITE : 0xFFD4D8E2);
+            Ui.block(g, Component.translatable("cursedflow.flow." + AT[i] + ".tip"), tx, y + 18, room, small, 0, lit ? 0xFFD4D8E2 : Ui.SOFT);
         }
-        g.drawCenteredString(font, Component.translatable("cursedflow.flow.0"), cx, cy - 4, on < 0 ? 0xFFFFFFFF : 0xFF7C8292);
+        Ui.panel(g, cx - 18, cy - 9, 36, 18, on < 0 ? Ui.WHITE : 0xFF2C303C);
+        Ui.text(g, Component.translatable("cursedflow.flow.0"), cx, cy - 4, 32, 1, 1, on < 0 ? Ui.WHITE : Ui.DIM);
     }
 
     private void choose() {

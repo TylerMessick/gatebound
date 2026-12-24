@@ -319,7 +319,9 @@ public final class FilmClient {
             Minecraft.getInstance().setScreen(new FlowWheel());
         });
         step(12, () -> { still("wheel"); Minecraft.getInstance().setScreen(new SheetScreen()); });
-        step(8, () -> { still("sheet"); Minecraft.getInstance().setScreen(null); });
+        step(8, () -> { still("sheet"); Minecraft.getInstance().setScreen(null); Minecraft.getInstance().getWindow().setGuiScale(4); Minecraft.getInstance().setScreen(new FlowWheel()); });
+        step(12, () -> { still("wheel4"); Minecraft.getInstance().setScreen(new SheetScreen()); });
+        step(8, () -> { still("sheet4"); Minecraft.getInstance().setScreen(null); });
         step(8, () -> {
             DISK.shutdown();
             try {

@@ -58,64 +58,66 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
         RIGHT.set(look).cross(UP).normalize();
         PlayerModel<AbstractClientPlayer> m = getParentModel();
         VertexConsumer c = b.getBuffer(Kind.FLAME);
-        float heat = Poses.heat(e.getId()), zone = l.zone() ? 0.35F : 0;
+        float heat = Poses.heat(e.getId()), more = l.zone() ? 1.25F : 1;
         String g = Poses.glow(e.getId());
-        int f = l.flow(), seed = e.getId() * 13 % 97, n = far > 24 ? 2 : far > 10 ? 3 : 4;
-        float thin = (f == Sorcerer.FULL ? 0.92F : 1) * (Poses.inside ? 0.55F : 1);
-        if (f == Sorcerer.FISTS || f == Sorcerer.FULL) {
-            limb(ps, c, m.rightArm, 6.4F, 10.6F, n, 0.215F * thin * (1 + (g.contains("R") ? heat : 0) * 0.65F + zone), l.color(), seed);
-            limb(ps, c, m.leftArm, 6.4F, 10.6F, n, 0.215F * thin * (1 + (g.contains("L") ? heat : 0) * 0.65F + zone), l.color(), seed + 10);
+        int f = l.flow(), seed = e.getId() * 13 % 53;
+        boolean blade = com.messickmedia.cursed.Fight.blade(e);
+        if (f == Sorcerer.FULL && !Poses.inside) spot(ps, c, m.body, 6, 0.98F * more, 2.75F * more * (1 + heat * 0.12F), 0.36F, l.color(), seed);
+        else if (f == Sorcerer.GUARD && !Poses.inside) spot(ps, c, m.body, 5, 0.74F * more, 1.75F * more, 0.36F, l.color(), seed);
+        else if (f == Sorcerer.LEGS) {
+            leg(ps, c, m.rightLeg, more * (1 + (g.contains("r") ? heat * 0.45F : 0)), l.color(), seed + 9);
+            leg(ps, c, m.leftLeg, more, l.color(), seed + 18);
+        } else {
+            fist(ps, c, m.rightArm, more * (1 + (g.contains("R") ? heat * 0.45F : 0)), l.color(), seed + 27);
+            fist(ps, c, m.leftArm, more * (1 + (g.contains("L") ? heat * 0.45F : 0)), l.color(), seed + 36);
         }
-        if ((f == Sorcerer.FISTS || f == Sorcerer.FULL) && com.messickmedia.cursed.Fight.blade(e)) blade(ps, c, m.rightArm, n * 2, 0.15F * thin * (1 + heat * 0.8F + zone), l.color(), seed + 70);
-        if (f == Sorcerer.LEGS || f == Sorcerer.FULL) {
-            limb(ps, c, m.rightLeg, 5F, 12, n, 0.24F * thin * (1 + (g.contains("r") ? heat : 0) * 0.75F + zone), l.color(), seed + 20);
-            limb(ps, c, m.leftLeg, 5F, 12, n, 0.24F * thin * (1 + zone), l.color(), seed + 30);
-        }
-        if (f == Sorcerer.GUARD || f == Sorcerer.FULL) {
-            boolean in = Poses.inside;
-            if (!in) for (int i = 0; i < n + 2; i++) spot(ps, c, m.body, (i % 2 * 2 - 1) * 3.4F, 1.5F + i * 9F / (n + 1), 0, 0.34F * thin * (1 + zone + heat * 0.2F), l.color(), seed + 40 + i);
-            if (f == Sorcerer.GUARD) {
-                limb(ps, c, m.rightArm, 1, 9, n - 1, 0.20F, l.color(), seed + 50);
-                limb(ps, c, m.leftArm, 1, 9, n - 1, 0.20F, l.color(), seed + 60);
-            }
-        }
+        if (blade && (f == Sorcerer.FISTS || f == Sorcerer.FULL)) blade(ps, c, m.rightArm, (0.46F + heat * 0.25F) * more, l.color(), seed + 45);
     }
 
-    private static void limb(PoseStack ps, VertexConsumer c, ModelPart p, float from, float to, int n, float size, int color, int seed) {
-        for (int i = 0; i < n; i++) {
-            float k = n == 1 ? 1 : i / (float) (n - 1);
-            spot(ps, c, p, (i % 2 * 2 - 1) * 0.7F, Mth.lerp(k, from, to), 0, size * (0.72F + 0.5F * k), color, seed + i);
-        }
+    private static void fist(PoseStack ps, VertexConsumer c, ModelPart p, float k, int color, int seed) { spot(ps, c, p, 8.6F, 0.36F * k, 0.98F * k, 0.27F, color, seed); }
+    private static void leg(PoseStack ps, VertexConsumer c, ModelPart p, float k, int color, int seed) { spot(ps, c, p, 9.2F, 0.35F * k, 1.02F * k, 0.27F, color, seed); }
+
+    private static final Vector3f A = new Vector3f(), B = new Vector3f();
+
+    /** What he holds takes the energy too: one sheet of fire from the guard to the tip. */
+    private static void blade(PoseStack ps, VertexConsumer c, ModelPart p, float h, int color, int seed) {
+        ps.pushPose();
+        p.translateAndRotate(ps);
+        Bend.follow(ps, p);
+        ps.last().pose().transformPosition(-1 / 16F, 11.5F / 16, -3 / 16F, A);
+        ps.last().pose().transformPosition(-1 / 16F, 25 / 16F, -26 / 16F, B);
+        ps.popPose();
+        if (Poses.inside && A.length() < 0.6F) return;
+        Vector3f d = new Vector3f(B).sub(A), u = new Vector3f(UP).sub(new Vector3f(d).mul(UP.dot(d) / d.lengthSquared()));
+        if (u.lengthSquared() < 0.05F) u.set(RIGHT);                         // held straight up: the fire stands off to the side
+        u.normalize();
+        P.set(A).lerp(B, 0.5F);
+        float half = d.length() * 0.56F;
+        tongue(c, P, u, d.normalize(), half, h, 0.12F, color, seed, 200, 1);
     }
 
-    /** What he holds takes the energy too, from the guard to the tip. */
-    private static void blade(PoseStack ps, VertexConsumer c, ModelPart p, int n, float size, int color, int seed) {
-        for (int i = 0; i < n; i++) {
-            float k = 5 + i * 23F / (n - 1);
-            spot(ps, c, p, -1, 10 + k * 0.5F, -k * 0.87F, size * (1.1F - 0.5F * i / n), color, seed + i);
-        }
-    }
-
-    private static void spot(PoseStack ps, VertexConsumer c, ModelPart p, float x, float y, float z, float size, int color, int seed) {
+    private static void spot(PoseStack ps, VertexConsumer c, ModelPart p, float y, float w, float h, float root, int color, int seed) {
         ps.pushPose();
         p.translateAndRotate(ps);
         if (y > Rig.bendy(p).cursed$joint()) Bend.follow(ps, p);
-        ps.last().pose().transformPosition(x / 16, y / 16, z / 16, P);
+        ps.last().pose().transformPosition(0, y / 16, 0, P);
         ps.popPose();
         if (Poses.inside) {                                                      // never across his own eyes
-            size *= Mth.clamp((P.length() - 0.38F) / 0.6F, 0, 1);
-            if (size < 0.01F) return;
+            float k = 0.72F * Mth.clamp((P.length() - 0.38F) / 0.6F, 0, 1);
+            if (k < 0.05F) return;
+            w *= k;
+            h *= k;
         }
-        tongue(c, P, UP, RIGHT, size, size * 2.5F, color, seed, 1);
+        tongue(c, P, UP, RIGHT, w, h, root, color, seed, 0, 1);
     }
 
-    /** One flame: its root a little below the place, its tip well above. */
-    static void tongue(VertexConsumer c, Vector3f p, Vector3f up, Vector3f right, float w, float h, int color, int seed, float life) {
+    /** One flame, w to each side and h high, with that share of it below the place it burns at. Kind: 0 a flame, 100 a burst, 200 along an edge. */
+    static void tongue(VertexConsumer c, Vector3f p, Vector3f up, Vector3f right, float w, float h, float root, int color, int seed, int kind, float life) {
         int r = color >> 16 & 255, g = color >> 8 & 255, b = color & 255, a = (int) (255 * Mth.clamp(life, 0, 1));
-        float lo = -0.27F * h, hi = 0.73F * h, s = Math.floorMod(seed, 97);
-        c.addVertex(p.x - right.x * w + up.x * lo, p.y - right.y * w + up.y * lo, p.z - right.z * w + up.z * lo).setUv(s + 0.001F, 0).setColor(r, g, b, a);
-        c.addVertex(p.x + right.x * w + up.x * lo, p.y + right.y * w + up.y * lo, p.z + right.z * w + up.z * lo).setUv(s + 0.999F, 0).setColor(r, g, b, a);
-        c.addVertex(p.x + right.x * w + up.x * hi, p.y + right.y * w + up.y * hi, p.z + right.z * w + up.z * hi).setUv(s + 0.999F, 1).setColor(r, g, b, a);
-        c.addVertex(p.x - right.x * w + up.x * hi, p.y - right.y * w + up.y * hi, p.z - right.z * w + up.z * hi).setUv(s + 0.001F, 1).setColor(r, g, b, a);
+        float lo = -root * h, hi = (1 - root) * h, s = Math.floorMod(seed, 97) + kind;
+        c.addVertex(p.x - right.x * w + up.x * lo, p.y - right.y * w + up.y * lo, p.z - right.z * w + up.z * lo).setUv(s + 0.002F, 0).setColor(r, g, b, a);
+        c.addVertex(p.x + right.x * w + up.x * lo, p.y + right.y * w + up.y * lo, p.z + right.z * w + up.z * lo).setUv(s + 0.998F, 0).setColor(r, g, b, a);
+        c.addVertex(p.x + right.x * w + up.x * hi, p.y + right.y * w + up.y * hi, p.z + right.z * w + up.z * hi).setUv(s + 0.998F, 1).setColor(r, g, b, a);
+        c.addVertex(p.x - right.x * w + up.x * hi, p.y - right.y * w + up.y * hi, p.z - right.z * w + up.z * hi).setUv(s + 0.002F, 1).setColor(r, g, b, a);
     }
 }

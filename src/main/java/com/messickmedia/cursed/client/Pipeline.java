@@ -191,11 +191,11 @@ final class Pipeline {
             Vector3f c = s.at().subtract(cam).toVector3f().add(new Vector3f(to).mul(0.25F));
             r.setSeed(s.seed());
             float z = s.size(), out = 1 - (1 - k) * (1 - k);
-            int n = s.style() == 1 ? 15 : 10;
+            int n = s.style() == 1 ? 7 : 5;
             for (int i = 0; i < n; i++) {
                 float a = (i + r.nextFloat() * 0.8F) / n * Mth.TWO_PI, l = z * (0.35F + 0.75F * r.nextFloat()) * (1 - k * 0.7F), at = z * (0.18F + (0.5F + 0.6F * r.nextFloat()) * out);
                 Vector3f d = turn(right, up, a);
-                quad(b, new Vector3f(c).add(new Vector3f(d).mul(at + l / 2)), d, turn(right, up, a + Mth.HALF_PI), l / 2, z * 0.050F * (1 - k), 1, 1 - k * k, 0.25F, i % 3 == 0 ? 0xFFFFFF : s.color());
+                quad(b, new Vector3f(c).add(new Vector3f(d).mul(at + l / 2)), d, turn(right, up, a + Mth.HALF_PI), l / 2, z * 0.060F * (1 - k), 1, 1 - k * k, 0.25F, i % 3 == 0 ? 0xFFFFFF : s.color());
             }
             float g = Mth.clamp(1 - q / 4, 0, 1);
             if (g > 0) quad(b, c, right, up, z * 1.3F * Mth.sin(g * 3.1F) + 0.01F, z * 1.3F * Mth.sin(g * 3.1F) + 0.01F, 1, g, 0.5F, s.color());
@@ -243,15 +243,9 @@ final class Pipeline {
         for (Fx.Spark s : Fx.SPARKS) {
             float q = now - s.start(), k = q / 9;
             if (q < 0 || k > 1 || s.color() == 0xFFFFFF) continue;
-            r.setSeed(s.seed());
-            int n = s.style() == 0 ? 3 : 8;
-            float z = s.size() * (s.style() == 0 ? 0.20F : 0.27F);
-            for (int i = 0; i < n; i++) {
-                float a = (i + r.nextFloat()) / n * Mth.TWO_PI, out = z * (0.6F + 3.2F * (1 - (1 - k) * (1 - k))) * (0.6F + 0.6F * r.nextFloat());
-                Vector3f d = turn(right, up, a), p = s.at().subtract(cam).toVector3f().add(new Vector3f(to).mul(0.2F)).add(new Vector3f(d).mul(out));
-                Vector3f u = new Vector3f(d).mul(s.style() == 0 ? 0.5F : 1.2F).add(new Vector3f(up).mul(0.6F)).normalize();
-                Flames.tongue(b, p, u, new Vector3f(to).cross(u).normalize(), z * (1 - k * 0.8F), z * 2.6F * (1 - k * 0.6F), s.color(), s.seed() + i, 1 - k * k);
-            }
+            float z = s.size() * (s.style() == 0 ? 0.85F : 1.15F);
+            Vector3f p = s.at().subtract(cam).toVector3f().add(new Vector3f(to).mul(0.3F));
+            Flames.tongue(b, p, up, right, z, z * 2, 0.5F, s.color(), s.seed(), 100, 1 - k);
         }
         draw(b.build(), view, proj, Flames.shader);
     }

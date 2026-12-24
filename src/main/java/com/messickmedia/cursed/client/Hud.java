@@ -40,31 +40,20 @@ final class Hud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || mc.player.isSpectator()) return;
         Net.Self s = Fx.self;
-        int x = 8, y = g.guiHeight() - 40, w = 92, c = 0xFF000000 | s.color();
-        g.fill(x - 3, y - 4, x + 18, y + 27, 0x80080A10);
-        man(g, x, y, s.flow(), s.color(), 1);
-        float k = Mth.clamp(Mth.lerp(mc.getTimer().getGameTimeDeltaPartialTick(false), Fx.energyO, Fx.energy) / max(s), 0, 1);
-        int bx = x + 21, by = y + 9;
-        g.fill(bx - 1, by - 1, bx + w + 1, by + 6, 0xC0080A10);
-        g.fillGradient(bx, by, bx + (int) (w * k), by + 5, 0xFF000000 | mix(s.color(), 0xFFFFFF, 0.25F), 0xFF000000 | mix(s.color(), 0, 0.45F));
-        if (s.zone() > 0) {
-            g.fill(bx, by + 6, bx + (int) (w * Math.min(1, s.zone() / 600F)), by + 8, 0xFFFF2A3A);
-            right(g, Component.translatable("cursedflow.zone"), bx + w, y - 2, 0xFFFF5A64);
-        }
-        g.drawString(mc.font, Component.translatable("cursedflow.flow." + s.flow()), bx, y - 2, s.flow() == 0 ? 0xFF9AA0AE : c);
-        g.pose().pushPose();
-        g.pose().translate(bx, by + 11, 0);
-        g.pose().scale(0.75F, 0.75F, 1);
-        g.drawString(mc.font, Component.translatable("cursedflow.standing", Component.translatable("cursedflow.grade." + grade(s.level())), s.level()), 0, 0, 0xFFD8DCE6);
-        g.pose().popPose();
-        g.fill(bx, by + 19, bx + w, by + 20, 0x80FFFFFF);
-        g.fill(bx, by + 19, bx + (int) (w * Mth.clamp(s.xp() / (30F + s.level() * 9), 0, 1)), by + 20, 0xFFFFFFFF);
-        if (s.points() > 0 && s.zone() == 0) right(g, Component.literal("+" + s.points()), bx + w, y - 2, 0xFFFFE08A);
-    }
-
-    private static void right(GuiGraphics g, Component c, int x, int y, int color) {
-        var font = Minecraft.getInstance().font;
-        g.drawString(font, c, x - font.width(c), y, color);
+        int color = 0xFF000000 | s.color(), w = 100, h = 34, x = 4, y = g.guiHeight() - h - 4;
+        if (x + w > g.guiWidth() / 2 - 95) y -= 22;                              // narrow window: stay above the hotbar
+        g.fill(x, y, x + w, y + h, 0xA00A0C12);
+        g.fill(x, y, x + 1, y + h, color);
+        man(g, x + 5, y + 6, s.flow(), s.color(), 1);
+        int bx = x + 24, bw = w - 29;
+        float small = Ui.small(), k = Mth.clamp(Mth.lerp(mc.getTimer().getGameTimeDeltaPartialTick(false), Fx.energyO, Fx.energy) / max(s), 0, 1);
+        boolean tag = s.zone() > 0 || s.points() > 0;
+        Ui.text(g, Component.translatable("cursedflow.flow." + s.flow()), bx, y + 4, tag ? bw - 24 : bw, 1, 0, s.flow() == 0 ? Ui.DIM : 0xFF000000 | mix(s.color(), 0xFFFFFF, 0.25F));
+        if (tag) Ui.text(g, s.zone() > 0 ? Component.translatable("cursedflow.zone") : Component.literal("+" + s.points()), bx + bw, y + 4, 22, 1, 2, s.zone() > 0 ? 0xFFFF5A64 : 0xFFFFE08A);
+        Ui.bar(g, bx, y + 14, bw, 5, k, color);
+        if (s.zone() > 0) Ui.bar(g, bx, y + 19, bw, 1, s.zone() / 600F, 0xFFFF2A3A);
+        Ui.text(g, Component.translatable("cursedflow.standing", Component.translatable("cursedflow.grade." + grade(s.level())), s.level()), bx, y + 22, bw, small, 0, Ui.SOFT);
+        Ui.bar(g, bx, y + 31, bw, 1, s.xp() / (30F + s.level() * 9), Ui.WHITE);
     }
 
     static int grade(int l) { return l >= 85 ? 0 : l >= 60 ? 1 : l >= 40 ? 2 : l >= 20 ? 3 : 4; }
