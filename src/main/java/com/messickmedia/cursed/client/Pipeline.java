@@ -424,7 +424,7 @@ final class Pipeline {
         boolean glow = Settings.high() || realm, inside = realm && t >= Shrine.BURST + 6 && t < Shrine.FADE + 10, full = inside && radius(t) > 150;
         float flash = 0;
         if (realm && t >= Shrine.BURST && t < Shrine.BURST + 5) flash = 0.35F * (1 - (t - Shrine.BURST) / 5);
-        if (realm && t >= Shrine.LAST + 3 && t < Shrine.LAST + 9) flash = 0.5F * (1 - (t - Shrine.LAST - 3) / 6);
+        if (realm && t >= Shrine.LAST + 3 && t < Shrine.LAST + 9) flash = 0.22F * (1 - (t - Shrine.LAST - 3) / 6);
         if (glow) {
             a2.bindWrite(true);
             RenderSystem.setShaderTexture(0, copy.getColorTextureId());

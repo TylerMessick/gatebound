@@ -62,9 +62,9 @@ final class Hud {
     /** What the technique can do, with the key for it; what is missing, if it cannot. */
     static void moves(GuiGraphics g) {
         Net.Tech t = Fx.tech;
-        int w = 150, h = 15, x = g.guiWidth() / 2 + 30, y = g.guiHeight() / 2 - Shrine.COUNT * (h + 2) / 2;
+        int w = 164, h = 15, x = g.guiWidth() / 2 + 26, y = g.guiHeight() / 2 - Shrine.COUNT * (h + 2) / 2;
         w = Math.min(w, g.guiWidth() - x - 6);
-        float small = Ui.small();
+        float small = Ui.small(), low_ = (1 - small) * 4;
         var o = Minecraft.getInstance().options;
         net.minecraft.client.KeyMapping[] keys = {ClientEvents.TECH, o.keyAttack, o.keyUse, ClientEvents.HEAVY, ClientEvents.LAUNCH, ClientEvents.DASH, ClientEvents.STEP};
         Ui.text(g, Component.translatable("cursedflow.technique." + t.technique()), x, y - 13, w, 1, 0, 0xFFFF5264);
@@ -77,10 +77,10 @@ final class Hud {
             if (left > 0) g.fill(x, q, x + (int) (w * left / Math.max(1, t.full()[i])), q + h, 0x50FF1E34);
             g.fill(x, q, x + 1, q + h, no ? 0xFF3A3D48 : 0xFFFF1E34);
             Component key = i == 0 ? Component.translatable("cursedflow.tap", keys[i].getTranslatedKeyMessage()) : i == 1 ? Component.translatable("cursedflow.left") : i == 2 ? Component.translatable("cursedflow.right") : keys[i].getTranslatedKeyMessage();
-            Ui.text(g, key, x + 5, q + 4, 30, small, 0, no ? Ui.DIM : 0xFFFF8A94);
-            Ui.text(g, Component.translatable("cursedflow.move." + i), x + 38, q + 4, w - 80, 1, 0, no ? Ui.DIM : Ui.WHITE);
+            Ui.text(g, key, x + 5, q + 4 + low_, 30, small, 0, no ? Ui.DIM : 0xFFFF8A94);
+            Ui.text(g, Component.translatable("cursedflow.move." + i), x + 38, q + 4, w - 82, 1, 0, no ? Ui.DIM : Ui.WHITE);
             Component why = low ? Component.translatable("cursedflow.need.level", Shrine.LEVEL[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? Component.translatable("cursedflow.need.both") : null;
-            if (why != null) Ui.text(g, why, x + w - 4, q + 4, 38, small, 2, Ui.SOFT);
+            if (why != null) Ui.text(g, why, x + w - 4, q + 4 + low_, 38, small, 2, Ui.SOFT);
         }
     }
 

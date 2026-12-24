@@ -30,13 +30,13 @@ vec3 rayAt(vec2 q, float d) { vec4 p = InvMat * vec4(q * 2. - 1., d * 2. - 1., 1
 vec3 local(vec3 v) { return vec3(v.x * -Fwd.y + v.z * Fwd.x, v.y, -(v.x * Fwd.x + v.z * Fwd.y)); } // shrine axes: -z is away
 
 vec3 sky(vec3 d) { // d in shrine axes
-    vec3 b = mix(vec3(0.190, 0.026, 0.030), vec3(0.028, 0.003, 0.004), smoothstep(-.02, .75, d.y));
+    vec3 b = mix(vec3(0.190, 0.023, 0.013), vec3(0.028, 0.003, 0.002), smoothstep(-.02, .75, d.y));
     vec2 q = d.xz / (abs(d.y) + .16);
     float c = fb(q * vec2(.55, 1.7) + vec2(Time * .03, 0.));
-    b += vec3(0.320, 0.044, 0.051) * pow(c, 2.) * 1.5;
+    b += vec3(0.320, 0.040, 0.023) * pow(c, 2.) * 1.5;
     vec2 sq = floor(vec2(atan(d.x, -d.z), d.y) * 95.);
     float s = h2(sq);
-    b += step(.9955, s) * smoothstep(.02, .25, d.y) * vec3(1.000, 0.289, 0.610) * (.45 + .55 * sin(Time * 2. + s * 900.));
+    b += step(.9955, s) * smoothstep(.02, .25, d.y) * vec3(1.000, 0.299, 0.261) * (.45 + .55 * sin(Time * 2. + s * 900.));
     vec3 mc = normalize(vec3(0., .40, -1.)), rt = normalize(cross(mc, vec3(0, 1, 0))), up = cross(rt, mc);
     if (dot(d, mc) > 0.) {
         vec2 m = vec2(dot(d, rt), dot(d, up)) / .43;
@@ -50,7 +50,7 @@ vec3 sky(vec3 d) { // d in shrine axes
 }
 
 bool alive(vec2 q) { float d = texture(Sampler1, q).r; return d < .99999 && d < texture(Sampler3, q).r - 1e-6; }
-vec3 moonlit(vec3 c) { float l = dot(c, vec3(.3, .59, .11)); return mix(vec3(0.085, 0.010, 0.012), vec3(1.000, 0.224, 0.381), pow(l, 1.35)); }
+vec3 moonlit(vec3 c) { float l = dot(c, vec3(.3, .59, .11)); return mix(vec3(0.085, 0.009, 0.005), vec3(1.000, 0.220, 0.166), pow(l, 1.35)); }
 
 // bodies standing in the water: a short march along the mirrored ray (rel = hit point minus camera)
 vec4 bodies(vec3 rel, vec3 r) {
@@ -97,10 +97,10 @@ vec3 water(vec3 w, vec3 d, vec2 suv, vec3 hit) { // w: point in shrine axes, d: 
         c = mix(c, bd.rgb, bd.a * .75 * smoothstep(26., 18., far));
     }
     float streak = smoothstep(.56, .72, fb(vec2(a.x * .13 + t * .05, a.y * 1.15)));
-    c += vec3(0.360, 0.054, 0.061) * streak * .35 * det;
+    c += vec3(0.360, 0.049, 0.028) * streak * .35 * det;
     float vein = smoothstep(.022, .0, abs(fb(a * .30 + vec2(t * .03, 0.)) - .455));
-    c += vec3(1.000, 0.187, 0.220) * vein * .16 * det;
-    c += vec3(1.000, 0.272, 0.455) * max(0., pulse) * .35;
+    c += vec3(1.000, 0.171, 0.099) * vein * .16 * det;
+    c += vec3(1.000, 0.266, 0.198) * max(0., pulse) * .35;
     return mix(c, sky(normalize(vec3(d.x, .015, d.z))), smoothstep(60., 260., far));
 }
 
@@ -122,20 +122,20 @@ void main() {
         vec3 L = orb - rel; float ld = length(L);
         float lum = dot(src.rgb, vec3(.3, .59, .11));
         vec3 side = normalize(cross(Look, vec3(0, 1, 0)));
-        vec3 c = mix(src.rgb, vec3(lum), .55) * (vec3(1.000, 0.272, 0.493) * max(0., dot(N, L / ld)) / (.10 + ld * ld * 1.6) * Orb * .55
-               + vec3(1.000, 0.211, 0.324) * (pow(max(0., dot(N, normalize(side - Look * .5))), 1.5) + pow(max(0., dot(N, normalize(-side - Look * .7))), 1.5)) * 1.1 + .015);
+        vec3 c = mix(src.rgb, vec3(lum), .55) * (vec3(1.000, 0.271, 0.213) * max(0., dot(N, L / ld)) / (.10 + ld * ld * 1.6) * Orb * .55
+               + vec3(1.000, 0.202, 0.142) * (pow(max(0., dot(N, normalize(side - Look * .5))), 1.5) + pow(max(0., dot(N, normalize(-side - Look * .7))), 1.5)) * 1.1 + .015);
         c *= self * smoothstep(0., .4, Eyes + Orb);
         vec3 eye = Caster + vec3(0., 1.53, 0.) + Look * .27; // two lit eyes
         for (int i = -1; i <= 1; i += 2) {
             vec3 p = eye + side * .125 * float(i);
             vec2 e = abs(vec2(dot(dir * length(p) - p, side), (dir * length(p) - p).y));
             float vis = step(length(p) - .12, length(rel));
-            c += vec3(1.000, 0.313, 0.654) * Eyes * vis * (step(max(e.x - .035, e.y), .028) * 2.6 + .010 / (.004 + dot(e, e)) * .10);
+            c += vec3(1.000, 0.323, 0.280) * Eyes * vis * (step(max(e.x - .035, e.y), .028) * 2.6 + .010 / (.004 + dot(e, e)) * .10);
         }
         float od = length(cross(dir, orb)), core = .085 * Orb;
         float halo = exp(-max(0., od - core) * 13.) * Orb;
         c = mix(c, vec3(0.), smoothstep(core, core * .86, od) * step(.01, Orb));
-        c += vec3(1.000, 0.211, 0.287) * halo * step(core, od) * 1.15 + vec3(1.000, 0.323, 0.732) * smoothstep(.02, .0, abs(od - core)) * Orb * 1.2;
+        c += vec3(1.000, 0.197, 0.127) * halo * step(core, od) * 1.15 + vec3(1.000, 0.342, 0.312) * smoothstep(.02, .0, abs(od - core)) * Orb * 1.2;
         col = mix(col, c, CutIn);
     }
     if (Rad > .01) {
@@ -164,17 +164,17 @@ void main() {
                 if (dot(N, rel) > 0.) N = -N;
                 vec3 ln = local(N);
                 float lum = dot(src.rgb, vec3(.3, .59, .11));
-                vec3 c = mix(vec3(0.085, 0.010, 0.012), vec3(1.000, 0.224, 0.381), pow(lum, 1.35));
+                vec3 c = mix(vec3(0.085, 0.009, 0.005), vec3(1.000, 0.220, 0.166), pow(lum, 1.35));
                 float key = max(0., dot(ln, normalize(vec3(.1, .55, -1.)))), fill = max(0., dot(ln, normalize(vec3(-.4, .5, .8))));
-                c *= .22 + key * 1.15 + fill * .42;
-                c += vec3(1.000, 0.170, 0.215) * pow(1. - max(0., dot(N, -dir)), 3.) * .62 * smoothstep(.1, .5, ln.y + .6);
+                c *= .40 + key * 1.35 + fill * .70;
+                c += vec3(1.000, 0.157, 0.096) * pow(1. - max(0., dot(N, -dir)), 3.) * .62 * smoothstep(.1, .5, ln.y + .6);
                 c += vec3(1., .5, .16) * lum * max(0., -ln.z) * .22 * smoothstep(34., 6., length(lp - vec3(0., 4., -34.)));
                 if (ln.y > .8 && P.y < .12) c = mix(c, water(lp, d, uv, rel), .9);
                 col = c * (1. - .35 * smoothstep(14., 30., dist));
             }
         }
         float w = exp(-abs(edge) * (edge > 0. ? 2.6 : .8)) * step(Rad, 135.);
-        col += vec3(1.000, 0.258, 0.414) * w * 1.5 + vec3(1.) * exp(-abs(edge) * 9.) * step(Rad, 135.);
+        col += vec3(1.000, 0.250, 0.181) * w * 1.5 + vec3(1.) * exp(-abs(edge) * 9.) * step(Rad, 135.);
     }
     fragColor = vec4(col, 1.);
     gl_FragDepth = outD;

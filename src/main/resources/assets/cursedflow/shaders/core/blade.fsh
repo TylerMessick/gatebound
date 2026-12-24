@@ -22,7 +22,7 @@ void main() {
         for (int i = 1; i < 6; i++) { float R = (float(i) + (j0 - .5) * .5) * .19; ringd = min(ringd, abs(r - R + x * .16 * float(i) * .5)); }          // and the threads between
         float thin = .012 + .014 * (1. - r), dist = min(spoke / 1.5, ringd * 1.25 + .004 * j1);
         float on = smoothstep(k.r + .02, k.r - .06, r) * smoothstep(1., .82, r), core = smoothstep(thin, thin * .4, dist), glow = exp(-dist * 26.), front = exp(-abs(r - k.r) * 22.) * step(k.r, .99);
-        fragColor = vec4((tint * glow * .85 + mix(tint, vec3(1.), .55) * smoothstep(thin * 2.1, thin, dist) * (1. - core * .8) + tint * front * .5) * on * k.g, (core * .85 + glow * .22) * on * k.g);
+        fragColor = vec4((tint * glow * .55 + mix(tint, vec3(1.), .30) * smoothstep(thin * 2.1, thin, dist) * (1. - core * .8) + tint * front * .5) * on * k.g, (core * .85 + glow * .22) * on * k.g);
     } else if (k.b > .4 && k.b < .55) { // four-point glint
         vec2 q = abs(u * 2. - 1.);
         float s = max(0., 1. - (q.x + q.y * 9.)) + max(0., 1. - (q.y + q.x * 9.)) + .25 * max(0., 1. - length(q) * 2.6);
@@ -30,7 +30,7 @@ void main() {
     } else if (k.b > .3 && k.b < .4) { // one straight cut: nothing in the middle, burning along both lips
         if (u.x > k.r) discard;
         float x = u.x * 2. - 1., w = pow(max(0., 1. - abs(x)), .42) * k.a, y = abs(u.y * 2. - 1.) / max(w, .001);
-        y += (sin(u.x * 47.) + sin(u.x * 121. + 2.)) * .025;
+        y += (sin(u.x * 47.) + sin(u.x * 121. + 2.)) * .010;
         float core = smoothstep(.26, .12, y), edge = exp(-abs(y - .24) * 15.), glow = exp(-y * 3.2) * smoothstep(1., .5, y);
         fragColor = vec4((mix(tint, vec3(1.), .50) * edge * 1.15 + tint * glow * .75) * k.g, (core * .92 + edge * .35 + glow * .12) * k.g);
     } else if (k.b > .12) { // streak of force

@@ -12,7 +12,7 @@ void main() {
     vec3 N = normalize(nn), P = lp + Origin;
     if (Mode > 1.5) {
         float l = .55 + .45 * max(0., dot(N, normalize(vec3(.3, .9, .4))));
-        vec3 a = Mode > 2.5 ? vec3(0.400, 0.065, 0.094) * (.4 + 2.4 * dot(col.rgb, vec3(.33))) : col.rgb;
+        vec3 a = Mode > 2.5 ? vec3(0.400, 0.061, 0.041) * (.4 + 2.4 * dot(col.rgb, vec3(.33))) : col.rgb;
         fragColor = vec4(a * l, 1.);
         return;
     }
@@ -28,7 +28,7 @@ void main() {
         float grain = step(.5, fract((abs(N.y) > .5 ? lp.x : lp.y) * 1.9 + px * .3));
         al *= .94 + .08 * grain;
         float back = max(0., dot(N, normalize(vec3(.12, .62, -.8)))), front = max(0., dot(N, normalize(vec3(-.45, .55, .75)))), top = max(0., N.y);
-        vec3 l = vec3(0.270, 0.044, 0.069) + vec3(1.150, 0.272, 0.493) * back * 1.15 + vec3(0.840, 0.163, 0.303) * front * 1.15 + vec3(0.620, 0.116, 0.184) * top * .55;
+        vec3 l = vec3(0.270, 0.043, 0.030) + vec3(1.150, 0.271, 0.213) * back * 1.15 + vec3(0.840, 0.164, 0.131) * front * 1.15 + vec3(0.620, 0.112, 0.080) * top * .55;
         float hall = length((P - vec3(0., 5.5, -4.)) * vec3(.62, 1., .8));
         l += vec3(1., .52, .18) * 1.25 * exp(-hall * .17) * (.35 + .65 * max(0., dot(N, normalize(vec3(0., 5., -6.) - P))));
         float path = min(abs(abs(P.x) - 7.), 6.);
@@ -38,9 +38,9 @@ void main() {
         c = al * l;
         float wet = smoothstep(1.1, .0, P.y);
         c = mix(c, c * .45, wet);
-        c += vec3(1.000, 0.238, 0.332) * smoothstep(.16, .0, abs(P.y - .10 - .05 * sin(Time * 3. + P.x * 2. + P.z))) * .55;
+        c += vec3(1.000, 0.224, 0.147) * smoothstep(.16, .0, abs(P.y - .10 - .05 * sin(Time * 3. + P.x * 2. + P.z))) * .55;
     }
     float dist = length(P - vec3(0., 2., 42.));
-    c = mix(c, vec3(0.150, 0.019, 0.021), smoothstep(48., 130., dist) * .82);
+    c = mix(c, vec3(0.150, 0.017, 0.009), smoothstep(48., 130., dist) * .82);
     fragColor = vec4(c * Dim, 1.);
 }

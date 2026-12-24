@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -149,7 +150,8 @@ public final class Shrine {
     private static boolean soft(ServerLevel l, BlockPos b, float most) {
         BlockState s = l.getBlockState(b);
         float h = s.getDestroySpeed(l, b);
-        return !s.isAir() && h >= 0 && h <= most && l.getBlockEntity(b) == null && s.getFluidState().isEmpty();
+        // the ground itself holds, unless it is the cut that spares nothing
+        return !s.isAir() && h >= 0 && h <= most && (most > 50 || !s.is(BlockTags.MINEABLE_WITH_SHOVEL) && !s.is(BlockTags.MINEABLE_WITH_PICKAXE)) && l.getBlockEntity(b) == null && s.getFluidState().isEmpty();
     }
 
     /** Cuts blocks if the world and whoever owns the place allow it. */
@@ -194,8 +196,8 @@ public final class Shrine {
                     Fight.snd(l, c, "slice", 1, 0.95 + l.random.nextFloat() * 0.15);
                     Net.cue(l, Net.SHAKE, 0, c, 0.28, 0, 0, 0, 0);
                 }
-                for (double w = -width / 2; w <= width / 2; w += 0.8) for (double s = 0; s < speed; s += 0.8) carve(p, BlockPos.containing(a.add(dir.scale(s)).add(side.scale(w))), 0.9F);
-                if (wall.getType() == HitResult.Type.BLOCK && !soft(l, BlockPos.containing(wall.getLocation().add(dir.scale(0.1))), 0.9F)) {
+                for (double w = -width / 2; w <= width / 2; w += 0.8) for (double s = 0; s < speed; s += 0.8) carve(p, BlockPos.containing(a.add(dir.scale(s)).add(side.scale(w))), 2);
+                if (wall.getType() == HitResult.Type.BLOCK && !soft(l, BlockPos.containing(wall.getLocation().add(dir.scale(0.1))), 2)) {
                     stopped[0] = true;
                     line(l, wall.getLocation().subtract(dir.scale(0.12)), yaw, roll, width * 0.9, 0.12, 0, 26);              // the mark it leaves
                     Fight.ground(l, wall.getLocation(), 6, 0.5);
@@ -212,7 +214,7 @@ public final class Shrine {
             if (!p.isAlive()) return;
             Vec3 d = p.getLookAngle();
             Fight.snd(p.serverLevel(), p.position(), "whoosh", 0.9, 1.5);
-            fly(p, st, p.getEyePosition().add(0, -0.25, 0).add(d.scale(1.2)), d, roll, 3.6, 5.5F);
+            fly(p, st, p.getEyePosition().add(0, -0.25, 0).add(d.scale(1.2)), d, roll, 5, 5.5F);
         });
     }
 
@@ -247,12 +249,13 @@ public final class Shrine {
             if (first != null) f = first.position().subtract(from).multiply(1, 0, 1).normalize();
             for (double d = 0.5; d <= go; d += 0.5) {
                 Vec3 g = ground(l, from.add(f.scale(d)));
-                if (Math.abs(g.y - end.y) > 1.3 || !l.noCollision(p, p.getBoundingBox().move(g.subtract(p.position()).add(0, 0.05, 0)))) break;
+                if (g.y - end.y > 1.3 || g.y - end.y < -3 || !l.noCollision(p, p.getBoundingBox().move(g.subtract(p.position()).add(0, 0.05, 0)))) break;
                 end = g.add(0, 0.02, 0);
             }
             Vec3 to = end;
             float yaw = (float) Math.toDegrees(Math.atan2(-f.x, f.z));
             List<LivingEntity> hits = l.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.7, 1.6, 1.7), t -> Fight.foe(p, t));
+            if (first != null && !hits.contains(first)) hits.add(first);                  // no way past it: the hand is enough
             p.teleportTo(l, to.x, to.y, to.z, yaw, 4);
             Fight.snd(l, to, "dash", 1.1, 1);
             Net.cue(l, Net.SHAKE, 0, to, 0.35, 0, 0, 0, 0);
@@ -547,6 +550,7 @@ public final class Shrine {
     static void ready(ServerPlayer p) {
         State st = state(p);
         java.util.Arrays.fill(st.ready, 0);
+        st.cut = st.cleft = -9999;
         st.burnt = 0;
         st.dirty = true;
     }
