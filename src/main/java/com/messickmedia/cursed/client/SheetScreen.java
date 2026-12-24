@@ -64,7 +64,7 @@ final class SheetScreen extends Screen {
             small(g, Component.translatable("cursedflow.stat." + STAT[i] + ".tip"), x + 10, q + 12);
         }
         g.fill(x + W - 26, y + H - 26, x + W - 10, y + H - 10, c);
-        small(g, Component.translatable("cursedflow.color"), x + W - 98, y + H - 21);
+        small(g, Component.translatable("cursedflow.color"), x + W - 108, y + H - 21);
         small(g, Component.translatable("cursedflow.technique.none"), x + 10, y + 132);
     }
 

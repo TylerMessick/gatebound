@@ -163,7 +163,7 @@ public final class ClientEvents {
             var d = mc.getEntityRenderDispatcher();
             d.setRenderShadow(false);
             var buf = mc.renderBuffers().bufferSource();
-            d.render(p, -f.x * 0.10, -eye - 0.12, -f.z * 0.10, yaw, pt, ps, buf, d.getPackedLightCoords(p, pt));
+            d.render(p, f.x * 0.04, -eye + 0.24, f.z * 0.04, yaw, pt, ps, buf, d.getPackedLightCoords(p, pt));
             buf.endBatch();
             d.setRenderShadow(true);
             Poses.inside = false;

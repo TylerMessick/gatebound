@@ -243,7 +243,7 @@ public final class FilmClient {
                 ok(c != null && Math.abs(c.length() - m.length) < 1.01, "clip " + m.id());
             }
             server(p -> {
-                p.server.overworld().setDayTime(12500);
+                p.server.overworld().setDayTime(12650);
                 for (var r : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_WEATHER_CYCLE)) p.server.getGameRules().getRule(r).set(false, p.server);
                 p.setGameMode(GameType.SURVIVAL);
                 ok(Fight.data(p).color != 0, "got a color of his own: " + Integer.toHexString(Fight.data(p).color));
@@ -262,7 +262,7 @@ public final class FilmClient {
         film("legs", SIDE, 2, (p, s) -> wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.4, 0}), 68, p -> ok(lost() > 30, "four kicks: " + lost()), clicks(3, 44));
         film("dash", BACK, 2, (p, s) -> wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{6, 0}), 34, p -> ok(lost() > 8, "dash: " + lost()), 3, (Runnable) () -> act(Net.DASH, 0));
         film("full_body", FRONT, 4, (p, s) -> {}, 26, p -> ok(Fight.data(p).flow == 4, "full body"));
-        film("guard", FRONT, 3, (p, s) -> wave(p, CursedFlow.GAUNT.get(), true, 400, new double[]{3, 0}), 60, p -> ok(p.getHealth() < p.getMaxHealth() + 1, "guard: " + p.getHealth()), 6, (Runnable) () -> act(Net.BLOCK, 1), 50, (Runnable) () -> act(Net.BLOCK, 0));
+        film("guard", SIDE, 3, (p, s) -> wave(p, CursedFlow.GAUNT.get(), true, 400, new double[]{3, 0}), 60, p -> ok(p.getHealth() < p.getMaxHealth() + 1, "guard: " + p.getHealth()), 6, (Runnable) () -> act(Net.BLOCK, 1), 50, (Runnable) () -> act(Net.BLOCK, 0));
         film("katana", SIDE, 1, (p, s) -> { p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(CursedFlow.KATANA.get())); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.4, 0}); s.color = 0xFF3355; s.dirty = true; }, 58, p -> ok(lost() > 25, "katana: " + lost()), clicks(3, 32));
         film("first_person", null, 1, (p, s) -> { wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.6, 0}); s.color = 0xB04CFF; s.dirty = true; }, 64, p -> ok(lost() > 30, "first person: " + lost()), clicks(3, 46));
         film("wretch", BACK, 1, (p, s) -> { s.color = 0x35E08A; s.dirty = true; wave(p, CursedFlow.WRETCH.get(), true, 16, new double[]{7, 0}, new double[]{8, 2}); }, 64, p -> ok(p.isAlive() && p.getHealth() < p.getMaxHealth(), "wretches bite and he lives: " + p.getHealth()));

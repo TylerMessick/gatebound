@@ -199,7 +199,6 @@ final class Pipeline {
             }
             float g = Mth.clamp(1 - q / 4, 0, 1);
             if (g > 0) quad(b, c, right, up, z * 1.3F * Mth.sin(g * 3.1F) + 0.01F, z * 1.3F * Mth.sin(g * 3.1F) + 0.01F, 1, g, 0.5F, s.color());
-            quad(b, c, right, up, z * (0.3F + 1.0F * out), z * (0.3F + 1.0F * out), 1, (1 - k) * 0.28F, 1, s.color());
         }
         for (Fx.Flash s : Fx.FLASHES) flash(b, s, cam, now, right, up, to, r);
         draw(b.build(), view, proj, blade);
@@ -235,7 +234,6 @@ final class Pipeline {
         }
         float g = Mth.clamp(1 - q / 7, 0, 1);
         if (g > 0) quad(b, c, right, up, 2.6F * g, 2.6F * g, 1, g, 0.5F, red);
-        quad(b, c, right, up, 0.4F + 2.6F * grow, 0.4F + 2.6F * grow, 1, life * 0.45F, 1, red);
     }
 
     /** The flame a charged blow leaves at the place it landed. */

@@ -88,7 +88,7 @@ public final class Curse extends Monster {
             hurtMarked = true;
         }
         if (kind() == 2 && act() == 1 && actAge == lands() - 6) {
-            setDeltaMovement(f.scale(1.25));
+            setDeltaMovement(f.scale(0.85));
             hurtMarked = true;
         }
         if (actAge == lands()) strike(f);

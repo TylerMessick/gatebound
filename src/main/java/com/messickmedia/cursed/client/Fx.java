@@ -84,7 +84,7 @@ public final class Fx {
         BlockPos b = BlockPos.containing(at.x, at.y - 0.2, at.z);
         var state = level.getBlockState(b);
         if (state.isAir()) return;
-        int top = state.getMapColor(level, b).col, under = 0x6B4A2E;
+        int top = Hud.mix(state.getMapColor(level, b).col, 0, state.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) ? 0.42F : 0.15F), under = 0x6B4A2E;
         if (Settings.low()) n /= 2;
         for (int i = 0; i < n && CUBES.size() < 400; i++) {
             double a = RND.nextDouble() * Math.PI * 2, r = 0.4 + RND.nextDouble() * 1.6;

@@ -12,7 +12,7 @@ void main() {
     } else if (k.b > .65) { // black lightning with a colored rim
         float y = abs(u.y * 2. - 1.);
         float core = smoothstep(.40, .30, y), rim = smoothstep(.66, .44, y) * (1. - core), glow = exp(-y * 2.6) * (1. - core) * .55 * (1. - smoothstep(.8, 1., y));
-        fragColor = vec4((mix(tint, vec3(1.), .35) * rim * 1.5 + tint * glow) * k.g, (core * .98 + rim * .8) * k.g);
+        fragColor = vec4((mix(tint, vec3(1.), .10) * rim * 1.35 + tint * glow) * k.g, (core * .98 + rim * .8) * k.g);
     } else if (k.b > .4) { // four-point glint
         vec2 q = abs(u * 2. - 1.);
         float s = max(0., 1. - (q.x + q.y * 9.)) + max(0., 1. - (q.y + q.x * 9.)) + .25 * max(0., 1. - length(q) * 2.6);
