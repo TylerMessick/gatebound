@@ -4,7 +4,7 @@ d, out = sys.argv[1], sys.argv[2]; SR = 44100; c = json.load(open(d + '/cues.jso
 rng = np.random.default_rng(1)
 for t, name, vol, pitch in c['cues']:
     if name not in lib: lib[name] = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f'src/main/resources/assets/cursedflow/sounds/{name}.ogg', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32)
-    s = lib[name]; s = np.interp(np.arange(0, len(s) - 1, pitch), np.arange(len(s)), s) * min(vol, 1.6) * {'drone': .35, 'storm': .55, 'windup': .5, 'orb': .5}.get(name, .8)
+    s = lib[name]; s = np.interp(np.arange(0, len(s) - 1, pitch), np.arange(len(s)), s) * min(vol, 1.6) *{}.get(name, .8)
     i = int(t * SR); s = s[:max(0, n - i)]; pan = rng.uniform(-.35, .35) if name == 'storm' else 0
     mixd[i:i + len(s), 0] += s * (1 - pan); mixd[i:i + len(s), 1] += s * (1 + pan)
 marks = [m[1] for m in c['marks'][1:]]

@@ -61,7 +61,7 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
         float heat = Poses.heat(e.getId()), zone = l.zone() ? 0.35F : 0;
         String g = Poses.glow(e.getId());
         int f = l.flow(), seed = e.getId() * 13 % 97, n = far > 24 ? 2 : far > 10 ? 3 : 4;
-        float thin = (f == Sorcerer.FULL ? 0.8F : 1) * (Poses.inside ? 0.55F : 1);
+        float thin = (f == Sorcerer.FULL ? 0.92F : 1) * (Poses.inside ? 0.55F : 1);
         if (f == Sorcerer.FISTS || f == Sorcerer.FULL) {
             limb(ps, c, m.rightArm, 6.4F, 10.6F, n, 0.215F * thin * (1 + (g.contains("R") ? heat : 0) * 0.65F + zone), l.color(), seed);
             limb(ps, c, m.leftArm, 6.4F, 10.6F, n, 0.215F * thin * (1 + (g.contains("L") ? heat : 0) * 0.65F + zone), l.color(), seed + 10);
@@ -102,6 +102,10 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
         if (y > Rig.bendy(p).cursed$joint()) Bend.follow(ps, p);
         ps.last().pose().transformPosition(x / 16, y / 16, z / 16, P);
         ps.popPose();
+        if (Poses.inside) {                                                      // never across his own eyes
+            size *= Mth.clamp((P.length() - 0.38F) / 0.6F, 0, 1);
+            if (size < 0.01F) return;
+        }
         tongue(c, P, UP, RIGHT, size, size * 2.5F, color, seed, 1);
     }
 

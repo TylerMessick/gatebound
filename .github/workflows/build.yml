@@ -12,6 +12,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
         run: chmod +x gradlew && set -o pipefail && ./gradlew build --no-daemon 2>&1 | tee build.log
+      - name: Start a dedicated server
+        run: |
+          mkdir -p run && echo eula=true > run/eula.txt && printf 'online-mode=false\nlevel-type=minecraft\\:flat\n' > run/server.properties
+          (sleep 100; echo stop) | timeout 300 ./gradlew runServer --no-daemon > server.log 2>&1 || true
+          grep -q 'Done (' server.log && ! grep -qE 'Crash|NoClassDef|Failed to load|Couldn.t parse' server.log && echo 'SERVER PASS' | tee server.txt || { echo 'SERVER FAIL' > server.txt; grep -E 'ERROR|Exception|parse' server.log | head -20 | tee -a server.txt; }
       - name: Install software OpenGL
         run: (sudo apt-get update -q || true) && sudo apt-get install -yq xvfb libgl1-mesa-dri ffmpeg >/dev/null
       - name: Use every move in a real client and film it
@@ -28,7 +33,7 @@ jobs:
       - name: Publish film and logs
         if: always()
         run: |
-          mkdir -p /tmp/out && cp build.log client.log film.log /tmp/film.mp4 /tmp/cues.json /tmp/sheet.jpg run-film/screenshots/*.png /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out && cp server.txt build.log client.log film.log /tmp/film.mp4 /tmp/cues.json /tmp/sheet.jpg run-film/screenshots/*.png /tmp/out/ 2>/dev/null || true
           cp -r run-film/crash-reports /tmp/out/ 2>/dev/null || true
           bash tools/ci/publish.sh flow-film /tmp/out
       - name: Publish jar
