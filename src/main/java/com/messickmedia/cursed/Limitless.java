@@ -494,6 +494,7 @@ public final class Limitless {
             // the wall holds from both sides
             for (Entity e : l.getEntities((Entity) null, new AABB(v.centre, v.centre).inflate(V_RADIUS + 2), q -> q instanceof LivingEntity && !q.isSpectator())) {
                 Vec3 d = e.position().add(0, 1, 0).subtract(v.centre);
+                if (Heaven.unseen((LivingEntity) e)) continue;                                  // for him there is no wall either
                 boolean inside = e == p || v.in.contains(e);
                 if (inside ? d.length() > V_RADIUS - 1 : d.length() < V_RADIUS + 1 && d.length() > V_RADIUS - 2) {
                     e.setDeltaMovement(d.normalize().scale(inside ? -0.5 : 0.5));

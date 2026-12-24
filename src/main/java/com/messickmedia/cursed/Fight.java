@@ -132,6 +132,10 @@ public final class Fight {
     static void flow(ServerPlayer p, int to) {
         Sorcerer s = data(p);
         to = Math.max(0, Math.min(4, to));
+        if (to != 0 && Heaven.has(p)) {
+            to = 0;
+            Tech.no(p, "none");
+        }
         if (to != 0 && s.energy < 3) to = 0;
         if (to == s.flow) return;
         boolean lit = s.flow == 0;
@@ -146,7 +150,7 @@ public final class Fight {
         }
     }
 
-    public static boolean blade(Player p) { return p.getMainHandItem().is(CursedFlow.KATANA.get()); }
+    public static boolean blade(Player p) { return Heaven.tool(p.getMainHandItem()); }
 
     private static Move next(ServerPlayer p, Sorcerer s, State st) {
         Move[] chain = blade(p) ? Move.BLADE : s.flow == Sorcerer.LEGS ? Move.FEET : Move.HANDS;
@@ -210,6 +214,7 @@ public final class Fight {
         Move m = st.move;
         Sorcerer s = data(p);
         ServerLevel l = p.serverLevel();
+        boolean heaven = Heaven.has(p);
         boolean legs = m.limb == 'L', lit = m.limb == 'B' ? s.flow == Sorcerer.FISTS || s.flow == Sorcerer.FULL : s.covers(legs);
         float cost = (2 + m.damage * 0.45F) * s.waste();
         if (lit && s.energy < cost) {
@@ -238,7 +243,7 @@ public final class Fight {
         st.landed = true;
 
         float spread = s.flow == Sorcerer.FULL ? 0.72F : 1;                       // all over the body is thinner everywhere
-        float base = m.damage * (1 + 0.004F * s.level), hard = lit ? base * (1 + (s.power() - 1) * spread) : base;
+        float base = m.damage * (1 + 0.004F * s.level), hard = lit ? base * (1 + (s.power() - 1) * spread) : heaven ? base * (1 + (s.power() - 1) * 0.9F) : base;
         boolean timed = lit && Math.abs(st.pressed - m.hit) <= 1;
         boolean flash = false;
         if (lit && m.limb != 'B') {
@@ -253,7 +258,7 @@ public final class Fight {
         for (LivingEntity t : hits) {
             Vec3 c = t.getBoundingBox().getCenter(), at = c.subtract(f.scale(t.getBbWidth() * 0.4));
             if (m == Move.AXE || m == Move.SLAM) at = c.add(0, t.getBbHeight() * 0.3, 0);
-            double heavy = 1 - t.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) * 0.8, k = (lit ? 1.25 : 0.8) * (flash ? 1.7 : 1) * heavy;
+            double heavy = 1 - t.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) * 0.8, k = (lit || heaven ? 1.25 : 0.8) * (flash ? 1.7 : 1) * heavy;
             Vec3 fly = f.scale(m.back * k).add(0, m.up * (m.up > 0 ? k : 1) + (flash ? 0.25 : 0), 0);
             hold(t, stop, late ? Vec3.ZERO : fly);
             if (flash) {
@@ -269,8 +274,9 @@ public final class Fight {
                     Net.cue(l, Net.SHAKE, 0, to, big ? 0.55 : 0.36, 0, 0, 0, 0);
                     snd(l, to, "divergent", 1, 0.95 + l.random.nextFloat() * 0.1);
                 });
-            } else blow(p, t, hard, lit);
-            Net.cue(l, Net.SPARK, t.getId(), at, (lit ? 1.25 : 0.7) * (big ? 1.5 : 1), f.x, f.z, 0, lit ? s.color : 0xFFFFFF);
+            } else if (m.limb == 'B' || heaven) Heaven.hit(p, t, hard, fly, stop);
+            else blow(p, t, hard, lit);
+            Net.cue(l, Net.SPARK, t.getId(), at, (lit || heaven ? 1.25 : 0.7) * (big ? 1.5 : 1), f.x, f.z, 0, lit ? s.color : 0xFFFFFF);
         }
         Vec3 first = hits.get(0).getBoundingBox().getCenter();
         Net.cue(l, Net.STOP, p.getId(), first, 0, 0, 0, stop, 0);
@@ -307,6 +313,13 @@ public final class Fight {
         sure = true;
         deal(p, t, damage, by);
         sure = false;
+    }
+
+    /** Force and nothing else. From a body like that it still counts half against a curse. */
+    static void blunt(ServerPlayer p, LivingEntity t, float damage) {
+        t.invulnerableTime = 0;
+        t.hurt(p.damageSources().playerAttack(p), t instanceof Curse && Heaven.has(p) ? damage * 2 : damage);
+        t.invulnerableTime = 0;
     }
 
     private static void blow(ServerPlayer p, LivingEntity t, float damage, boolean lit) {
@@ -399,7 +412,7 @@ public final class Fight {
         Tech.tick(p);
         // the pool
         float drain = switch (s.flow) { case Sorcerer.OFF -> 0; case Sorcerer.FULL -> 0.16F; default -> 0.06F; } * s.waste();
-        s.energy = Math.min(s.max(), s.energy + (Tech.state(p).infinity ? 0 : s.regen() * (s.flow == 0 ? 1.6F : 1)) - (p.isCreative() ? 0 : drain));
+        s.energy = Math.min(s.max(), s.energy + (Tech.state(p).infinity ? 0 : s.regen() * (Heaven.has(p) ? 5.5F : s.flow == 0 ? 1.6F : 1)) - (p.isCreative() ? 0 : drain));
         if (s.energy <= 0) {
             s.energy = 0;
             flow(p, 0);
@@ -419,13 +432,21 @@ public final class Fight {
         if (amount != 0) i.addTransientModifier(new AttributeModifier(id, amount, op));
     }
 
+    /** For the test film: his body as his data says it is now. */
+    public static void film(ServerPlayer p) {
+        body(p, data(p));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, Net.look(p, data(p)));
+        p.setHealth(p.getMaxHealth());
+    }
+
     /** What the energy does to the body it runs through. */
     static void body(ServerPlayer p, Sorcerer s) {
-        double legs = s.flow == Sorcerer.LEGS ? 1 : s.flow == Sorcerer.FULL ? 0.6 : 0;
+        boolean heaven = Heaven.has(p);
+        double legs = heaven ? 1.15 : s.flow == Sorcerer.LEGS ? 1 : s.flow == Sorcerer.FULL ? 0.6 : 0;
         set(p, Attributes.MOVEMENT_SPEED, "legs", legs * (0.30 + 0.004 * s.output), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(p, Attributes.JUMP_STRENGTH, "jump", legs * 0.22, AttributeModifier.Operation.ADD_VALUE);
-        set(p, Attributes.SAFE_FALL_DISTANCE, "fall", legs * 12, AttributeModifier.Operation.ADD_VALUE);
-        set(p, Attributes.MAX_HEALTH, "level", Math.floor(s.level * 0.3), AttributeModifier.Operation.ADD_VALUE);
+        set(p, Attributes.SAFE_FALL_DISTANCE, "fall", heaven ? 60 : legs * 12, AttributeModifier.Operation.ADD_VALUE);
+        set(p, Attributes.MAX_HEALTH, "level", Math.floor(s.level * 0.3) + (heaven ? 10 : 0), AttributeModifier.Operation.ADD_VALUE);
     }
 
     // ---------------------------------------------------------------- being hit
@@ -449,7 +470,7 @@ public final class Fight {
             return;
         }
         float open = Tech.hurt(p, e.getAmount());
-        float k = open * switch (s.flow) { case Sorcerer.GUARD -> 0.55F - 0.004F * s.output; case Sorcerer.FULL -> 0.78F - 0.002F * s.output; case Sorcerer.FISTS, Sorcerer.LEGS -> 1.12F; default -> 1; };
+        float k = open * switch (s.flow) { case Sorcerer.GUARD -> 0.55F - 0.004F * s.output; case Sorcerer.FULL -> 0.78F - 0.002F * s.output; case Sorcerer.FISTS, Sorcerer.LEGS -> 1.12F; default -> Heaven.has(p) ? 0.68F - 0.002F * s.output : 1; };
         if (e.getSource().is(DamageTypeTags.IS_FALL)) k = s.flow == Sorcerer.FISTS ? open : k;
         if (st.blocking && e.getSource().getSourcePosition() instanceof Vec3 from && from.subtract(p.position()).multiply(1, 0, 1).normalize().dot(p.getLookAngle()) > 0.1) {
             boolean parry = st.blockAge <= 5;
@@ -464,6 +485,9 @@ public final class Fight {
         if (k <= 0) e.setCanceled(true);
         else e.setAmount(e.getAmount() * k);
     }
+
+    @SubscribeEvent
+    public void onHeal(net.neoforged.neoforge.event.entity.living.LivingHealEvent e) { if (Heaven.wounded(e.getEntity())) e.setCanceled(true); }
 
     @SubscribeEvent
     public void onDeath(LivingDeathEvent e) {

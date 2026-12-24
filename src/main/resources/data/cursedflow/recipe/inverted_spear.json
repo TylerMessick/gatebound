@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  " PR",
+  " NP",
+  "S  "
+ ],
+ "key": {
+  "R": {
+   "item": "cursedflow:residue"
+  },
+  "P": {
+   "item": "minecraft:prismarine_shard"
+  },
+  "N": {
+   "item": "minecraft:netherite_ingot"
+  },
+  "S": {
+   "item": "minecraft:blaze_rod"
+  }
+ },
+ "result": {
+  "id": "cursedflow:inverted_spear",
+  "count": 1
+ }
+}

@@ -48,6 +48,18 @@ public final class Fx {
         Vec3 at, atO, v = Vec3.ZERO;
     }
 
+    /** Too fast to be seen, until that tick. */
+    private static final Map<Integer, Integer> GONE = new HashMap<>();
+
+    static boolean gone(int id) { return GONE.getOrDefault(id, -1) > ticks; }
+
+    /** What he has thrown, whether a chain hangs on it, and until when. */
+    record Chain(int entity, boolean links, int until) {}
+
+    static final Map<Integer, Chain> CHAINS = new HashMap<>();
+
+    public static boolean thrown(int id) { return CHAINS.containsKey(id); }
+
     static final Map<Integer, Orb> ORBS = new HashMap<>();
     static final List<Lens> LENSES = new ArrayList<>();
     private static final Net.Tech NONE = new Net.Tech(-1, new int[Kit.COUNT], new int[Kit.COUNT], 0, 0, 0, false);
@@ -79,7 +91,7 @@ public final class Fx {
     /** A little over the shoulder while fighting, so he never hides what he hits. */
     public static float shoulder() { return Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), sideO, side); }
 
-    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || !ORBS.isEmpty() || !LENSES.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
+    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || !ORBS.isEmpty() || !LENSES.isEmpty() || !CHAINS.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
 
     static float domainTime() {
         float t = now() - domainStart;
@@ -201,6 +213,8 @@ public final class Fx {
                 if (LENSES.size() < 24) LENSES.add(new Lens(4, ticks, at, new Vec3(q.a(), q.b(), q.c()), 0.55F, q.n(), RND.nextInt(50)));
             }
             case Net.BLINK -> LENSES.add(new Lens(5, ticks, at, null, 0.62F, q.n(), RND.nextInt(50)));
+            case Net.VANISH -> GONE.put(q.id(), ticks + q.n());
+            case Net.CHAIN -> CHAINS.put(q.id(), new Chain((int) q.a(), q.b() > 0, ticks + q.n()));
             case Net.STOP -> Poses.stop(q.id(), q.n());
             default -> {}
         }
@@ -259,6 +273,8 @@ public final class Fx {
             if ((int) t == Shrine.RISE + 3) splash(50);
             if (t > Shrine.RISE && t < Shrine.RISE + 40) trauma = Math.max(trauma, 0.26F * (float) Settings.shake());
         }
+        GONE.values().removeIf(u -> u <= ticks);
+        CHAINS.values().removeIf(c -> c.until() <= ticks || c.until() - ticks < 30 && ticks > c.until() - 4 && Minecraft.getInstance().level.getEntity(c.entity()) == null);
         ORBS.entrySet().removeIf(e -> {
             Orb o = e.getValue();
             if (!fresh.contains(e.getKey())) {
@@ -285,6 +301,8 @@ public final class Fx {
         BLASTS.clear();
         domainStart = -9999;
         before = null;
+        GONE.clear();
+        CHAINS.clear();
         ORBS.clear();
         LENSES.clear();
         tech = NONE;

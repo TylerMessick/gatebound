@@ -46,6 +46,7 @@ import com.messickmedia.cursed.Net;
 import com.messickmedia.cursed.Fight;
 import com.messickmedia.cursed.Move;
 import com.messickmedia.cursed.Shrine;
+import com.messickmedia.cursed.Heaven;
 import com.messickmedia.cursed.Limitless;
 import com.messickmedia.cursed.Sorcerer;
 import com.messickmedia.cursed.Tech;
@@ -372,6 +373,50 @@ public final class FilmClient {
         step(6, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
         step(6, () -> { still("six_eyes"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
         step(2, () -> server(p -> { Sorcerer s = Fight.data(p); s.eyes = false; s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.dirty = true; Tech.film(p); }));
+        // ---- Heavenly Restriction
+        part = "heaven";
+        Set bare = (p, s) -> { s.technique = Heaven.ID; s.eyes = false; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.dirty = true; Fight.film(p); Tech.film(p); };
+        java.util.function.Function<net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item>, Set> with = i -> (p, s) -> { bare.up(p, s); p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i.get())); };
+        double[] low = {-78, 4.6, 0.7, 2.2};
+        film("rush", new double[]{-82, 6.4, 0.9, 3.2}, 0, (p, s) -> { bare.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0}); }, 34, p -> ok(lost() > 8, "rush: " + lost()), 3, (Runnable) () -> act(Net.TECH, Heaven.RUSH));
+        film("barrage", low, 0, (p, s) -> { bare.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{3.2, 0}); }, 44, p -> ok(lost() > 18, "barrage: " + lost()), 3, (Runnable) () -> act(Net.TECH, Heaven.BARRAGE));
+        film("throw", new double[]{-112, 5.8, 1.2, 2.6}, 0, (p, s) -> { bare.up(p, s); wave(p, CursedFlow.WRETCH.get(), false, 400, new double[]{2.6, 0}, new double[]{9, 0.2}, new double[]{9.5, 1.4}); }, 46, p -> ok(hurt() >= 2, "thrown into the others: " + lost()), 3, (Runnable) () -> act(Net.TECH, Heaven.THROW));
+        film("quake", new double[]{-140, 6.0, 2.2, 1.8}, 0, (p, s) -> { bare.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{3, 0}, new double[]{5, 2.6}, new double[]{5.6, -2.4}); }, 42, p -> ok(hurt() == 3, "quake: " + lost()), 3, (Runnable) () -> act(Net.TECH, Heaven.QUAKE));
+        film("boulder", new double[]{-126, 5.4, 1.2, 2.8}, 0, (p, s) -> { bare.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{14, 0}, new double[]{15, 1.6}); }, 44, p -> ok(hurt() == 2, "boulder: " + lost()), 3, (Runnable) () -> act(Net.TECH, Heaven.BOULDER));
+        film("overwhelm", new double[]{-84, 7.6, 2.2, 3}, 0, (p, s) -> { bare.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{6, 0}); }, 84, p -> ok(lost() > 40 && p.getHealth() == p.getMaxHealth(), "overwhelm: " + lost()), 3, (Runnable) () -> act(Net.TECH, Heaven.OVERWHELM));
+        film("staff", low, 0, (p, s) -> { with.apply(CursedFlow.CLOUD).up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{3, 0}); }, 50, p -> ok(lost() > 40, "playful cloud: " + lost()), clicks(3, 30));
+        film("draw", new double[]{-84, 7.4, 0.8, 4.4}, 0, (p, s) -> { with.apply(CursedFlow.SOUL).up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{4, 0.3}, new double[]{6.5, -0.4}); }, 38, p -> { ok(hurt() == 2, "draw: " + lost()); float h = wave.get(0).getHealth(); wave.get(0).heal(50); ok(wave.get(0).getHealth() == h, "what the soul katana cuts does not heal"); }, 3, (Runnable) () -> act(Net.TECH, Heaven.DRAW));
+        film("flurry", new double[]{-70, 4.4, 0.6, 1.8}, 0, (p, s) -> { with.apply(CursedFlow.SOUL).up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{3.4, 0}); }, 46, p -> ok(lost() > 25, "flurry: " + lost()), 3, (Runnable) () -> act(Net.TECH, Heaven.FLURRY));
+        film("chain", new double[]{-112, 7.4, 1.6, 5}, 0, (p, s) -> { with.apply(CursedFlow.SPEAR).up(p, s); p.getInventory().setItem(9, new ItemStack(CursedFlow.CHAIN.get())); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{10, 0.3}, new double[]{17, -0.4}); }, 50, p -> { ok(hurt() == 2 && wave.get(1).distanceTo(p) < 12, "the chain reaches them and pulls: " + lost() + ", " + wave.get(1).distanceTo(p)); p.getInventory().setItem(9, ItemStack.EMPTY); }, 3, (Runnable) () -> act(Net.TECH, Heaven.CHAIN));
+        film("plunge", new double[]{-88, 7.2, 1.6, 3.4}, 0, (p, s) -> { with.apply(CursedFlow.CLOUD).up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{6, 0}, new double[]{7.4, 1.8}); }, 48, p -> ok(hurt() == 2, "plunge: " + lost()), 3, (Runnable) () -> act(Net.TECH, Heaven.PLUNGE));
+        film("blind_spot", new double[]{-80, 7.6, 1.1, 5}, 0, (p, s) -> { with.apply(CursedFlow.SPEAR).up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{9, 0}); }, 36, p -> ok(lost() > 25 && p.distanceTo(wave.get(0)) < 7, "from behind: " + lost()), 5, (Runnable) () -> act(Net.TECH, Heaven.BLIND));
+        film("carnage", new double[]{-150, 7.6, 2.4, 4}, 0, (p, s) -> { with.apply(CursedFlow.SOUL).up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{6, -3}, new double[]{8, 0}, new double[]{7, 3.2}, new double[]{11, 2}); }, 88, p -> ok(hurt() == 4 && lost() > 150, "carnage: " + lost()), 3, (Runnable) () -> act(Net.TECH, Heaven.CARNAGE));
+        film("unseen", new double[]{-60, 6, 1.6, 1}, 0, (p, s) -> { bare.up(p, s); wave(p, CursedFlow.WRETCH.get(), true, 60, new double[]{4, 1}, new double[]{5, -2}); }, 40, p -> ok(p.getHealth() == p.getMaxHealth() && wave.stream().noneMatch(e -> ((Mob) e).getTarget() == p), "curses do not notice him"));
+        step(4, () -> {
+            rate(20);
+            view = null;
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            server(p -> { place(p); bare.up(p, Fight.data(p)); wave(p, CursedFlow.GAUNT.get(), false, 200, new double[]{2.2, 0}); });
+        });
+        step(5, () -> act(Net.FLOW, 1));
+        step(5, () -> server(p -> {
+            ok(Fight.data(p).flow == 0, "no energy to turn on");
+            Fight.data(p).energy = 0;
+        }));
+        step(60, () -> server(p -> {
+            ok(Fight.data(p).energy > 60, "he gets his breath back: " + Fight.data(p).energy);
+            p.getInventory().setItem(0, new ItemStack(CursedFlow.CLOUD.get()));
+            p.getInventory().setItem(20, new ItemStack(CursedFlow.SPEAR.get()));
+            p.getInventory().selected = 0;
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+        }));
+        step(6, () -> act(Net.TECH, Heaven.NEXT));
+        step(6, () -> server(p -> { ok(p.getMainHandItem().is(CursedFlow.SPEAR.get()) && p.getInventory().getItem(20).is(CursedFlow.CLOUD.get()), "the next tool is in his hand"); }));
+        step(6, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
+        step(6, () -> { still("heavenly_armed"); server(p -> p.getInventory().clearContent()); });
+        step(12, () -> still("heavenly"));
+        step(4, () -> { ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
+        step(2, () -> server(p -> { Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
         // ---- what cannot be seen
         step(4, () -> {
             rate(20);

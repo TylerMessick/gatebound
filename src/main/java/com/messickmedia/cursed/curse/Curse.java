@@ -63,7 +63,7 @@ public final class Curse extends Monster {
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, t -> !com.messickmedia.cursed.Heaven.unseen(t)));
     }
 
     /** When each attack lands and ends, by kind. */

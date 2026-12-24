@@ -59,16 +59,16 @@ final class SheetScreen extends Screen {
         int row = in - 24;                                                       // the button's column stays free
         for (int i = 0; i < 3; i++) {
             int v = new int[]{s.reserves(), s.output(), s.control()}[i], q = y + 36 + i * step;
-            Ui.text(g, Component.translatable("cursedflow.stat." + STAT[i]), x + 10, q, row - 40, 1, 0, Ui.WHITE);
+            Ui.text(g, Component.translatable("cursedflow.stat." + STAT[i] + (Hud.empty() ? ".body" : "")), x + 10, q, row - 40, 1, 0, Ui.WHITE);
             Ui.text(g, Component.literal(v + " / " + Sorcerer.CAP), x + 10 + row, q, 40, small, 2, Ui.SOFT);
             Ui.bar(g, x + 10, q + 11, row, 4, v / (float) Sorcerer.CAP, c);
-            Ui.text(g, Component.translatable("cursedflow.stat." + STAT[i] + ".tip"), x + 10, q + 18, row, small, 0, Ui.SOFT);
+            Ui.text(g, Component.translatable("cursedflow.stat." + STAT[i] + (Hud.empty() ? ".body.tip" : ".tip")), x + 10, q + 18, row, small, 0, Ui.SOFT);
         }
         g.fill(x + 10, y + 38 + 3 * step, x + W - 10, y + 39 + 3 * step, 0xFF262A36);
         var kit = Fx.tech.moves();
         String t = kit == null ? "technique.none" : "kit." + kit.id();
         Ui.text(g, Component.translatable("cursedflow." + t), x + 10, y + 45 + 3 * step, 110, 1, 0, kit == null ? Ui.DIM : 0xFF000000 | Hud.mix(kit.color, 0xFFFFFF, 0.3F));
-        if (!t.equals("none")) Ui.text(g, Component.translatable("cursedflow.hold", ClientEvents.TECH.getTranslatedKeyMessage()), x + W - 10, y + 45 + 3 * step, 110, small, 2, Ui.SOFT);
+        if (kit != null) Ui.text(g, Component.translatable("cursedflow.hold", ClientEvents.TECH.getTranslatedKeyMessage()), x + W - 10, y + 45 + 3 * step, 110, small, 2, Ui.SOFT);
         g.fill(x + W - 28, y + H - 28, x + W - 10, y + H - 10, c);
         Ui.text(g, Component.translatable("cursedflow.color"), x + W - 33, y + H - 22, 88, small, 2, Ui.SOFT);
     }

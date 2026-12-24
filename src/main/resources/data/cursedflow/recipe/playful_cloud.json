@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "RL ",
+  "CDC",
+  " LR"
+ ],
+ "key": {
+  "R": {
+   "item": "cursedflow:residue"
+  },
+  "L": {
+   "item": "minecraft:crimson_stem"
+  },
+  "C": {
+   "item": "minecraft:chain"
+  },
+  "D": {
+   "item": "minecraft:diamond_block"
+  }
+ },
+ "result": {
+  "id": "cursedflow:playful_cloud",
+  "count": 1
+ }
+}

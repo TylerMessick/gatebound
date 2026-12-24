@@ -19,6 +19,7 @@ final class Commands {
         ServerPlayer p = c.getPlayerOrException();
         Sorcerer s = Fight.data(p);
         d.run(p, s);
+        if (Heaven.has(p)) s.flow = 0;
         s.dirty = true;
         Fight.body(p, s);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, Net.look(p, s));

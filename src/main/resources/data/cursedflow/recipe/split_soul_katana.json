@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  " RN",
+  "RKR",
+  "ER "
+ ],
+ "key": {
+  "R": {
+   "item": "cursedflow:residue"
+  },
+  "N": {
+   "item": "minecraft:netherite_ingot"
+  },
+  "K": {
+   "item": "cursedflow:cursed_katana"
+  },
+  "E": {
+   "item": "minecraft:echo_shard"
+  }
+ },
+ "result": {
+  "id": "cursedflow:split_soul_katana",
+  "count": 1
+ }
+}

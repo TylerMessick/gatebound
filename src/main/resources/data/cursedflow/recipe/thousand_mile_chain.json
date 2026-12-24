@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "CRC",
+  "RER",
+  "CRC"
+ ],
+ "key": {
+  "R": {
+   "item": "cursedflow:residue"
+  },
+  "C": {
+   "item": "minecraft:chain"
+  },
+  "E": {
+   "item": "minecraft:ender_eye"
+  }
+ },
+ "result": {
+  "id": "cursedflow:thousand_mile_chain",
+  "count": 1
+ }
+}

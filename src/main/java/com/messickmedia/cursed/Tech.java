@@ -27,7 +27,7 @@ public final class Tech {
     static final class State {
         final long[][] ready = new long[Kit.values().length][Kit.COUNT];
         final int[][] full = new int[Kit.values().length][Kit.COUNT];
-        long busy, burnt, sealed;
+        long busy, burnt, sealed, guarded;                  // guarded: nothing touches him until then
         int chant;                                          // ticks of the chant so far, 0 = none
         IntPredicate chanting;                              // each tick of it; true when it is spoken to the end
         boolean dirty = true;
@@ -83,7 +83,7 @@ public final class Tech {
         if ((shut(p, k) >> slot & 1) != 0) { no(p, "arrow"); return; }
         if (slot == 6 && (Shrine.inDomain(p) || Limitless.inDomain(p))) return;
         float cost = k.cost[slot] * s.waste();
-        if (!all && s.energy < cost) { no(p, "energy"); return; }
+        if (!all && s.energy < cost) { no(p, Heaven.has(p) ? "breath" : "energy"); return; }
         if (!all) s.energy -= cost;
         s.dirty = true;
         st.full[k.ordinal()][slot] = all ? Math.min(20, k.cooldown[slot]) : k.cooldown[slot];
@@ -91,6 +91,7 @@ public final class Tech {
         st.dirty = true;
         Fight.stopMove(p);
         if (k == Kit.SHRINE) Shrine.cast(p, st, slot);
+        else if (k == Kit.HEAVENLY || k == Kit.HEAVENLY_ARMED) Heaven.cast(p, st, k, slot);
         else Limitless.cast(p, st, k, slot);
     }
 
@@ -142,6 +143,7 @@ public final class Tech {
     static void tick() {
         Shrine.tick();
         Limitless.tick();
+        Heaven.tick();
         for (int i = 0; i < 90 && !CARVE.isEmpty(); i++) CARVE.poll().run();
         if (CARVE.size() > 9000) CARVE.clear();
     }
@@ -177,6 +179,7 @@ public final class Tech {
             Net.pose(p, "");
             no(p, "broken");
         }
+        if (st.guarded > p.level().getGameTime()) return 0;
         return Shrine.hurt(p) * Limitless.hurt(p);
     }
 
@@ -186,12 +189,15 @@ public final class Tech {
         State st = state(p);
         for (long[] r : st.ready) java.util.Arrays.fill(r, 0);
         st.cut = st.cleft = -9999;
-        st.burnt = st.sealed = st.busy = 0;
+        st.burnt = st.sealed = st.busy = st.guarded = 0;
         st.dirty = true;
     }
 
     /** His technique goes quiet for a while. */
     static void seal(ServerPlayer p, int ticks) {
+        if (Heaven.has(p)) return;                                                         // there is nothing to cut off
+        Shrine.leave(p);
+        Limitless.leave(p);
         State st = state(p);
         st.sealed = p.level().getGameTime() + ticks;
         st.chant = 0;
@@ -208,6 +214,7 @@ public final class Tech {
     static void clear() {
         Shrine.clear();
         Limitless.clear();
+        Heaven.clear();
         STATES.clear();
         CARVE.clear();
     }

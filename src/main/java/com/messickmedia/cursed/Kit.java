@@ -5,7 +5,9 @@ public enum Kit {
     //            color     levels                         cooldowns                              costs
     SHRINE      (0xFF141E, "1 3 5 12 25 60 40",          "14 70 80 140 360 700 1800",           "7 20 22 26 45 90 130"),
     LIMITLESS   (0x4A8CFF, "1 3 10 25 8 40 60",          "90 70 240 170 60 320 900",            "18 16 12 40 14 60 110"),
-    SIX_EYES    (0x7FD4FF, "1 15 5 8 35 70 50",          "50 220 10 24 340 900 1800",           "40 60 4 14 110 180 130");
+    SIX_EYES    (0x7FD4FF, "1 15 5 8 35 70 50",          "50 220 10 24 340 900 1800",           "40 60 4 14 110 180 130"),
+    HEAVENLY    (0xC9D2DE, "1 3 8 12 20 5 50",           "50 90 120 160 180 14 1100",           "12 20 18 20 24 10 80"),
+    HEAVENLY_ARMED(0xE8EDF4, "1 3 10 14 1 25 60",        "60 90 130 160 5 220 1400",            "14 22 20 22 0 32 90");
 
     public static final int COUNT = 7;
     public final int color;
@@ -26,6 +28,7 @@ public enum Kit {
         return switch (s.technique) {
             case Shrine.ID -> SHRINE;
             case Limitless.ID -> s.eyes ? SIX_EYES : LIMITLESS;
+            case Heaven.ID -> Heaven.tool(p.getMainHandItem()) ? HEAVENLY_ARMED : HEAVENLY;
             default -> null;
         };
     }

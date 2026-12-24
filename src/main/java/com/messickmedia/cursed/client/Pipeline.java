@@ -224,7 +224,7 @@ final class Pipeline {
 
     /** Chunks of ground: thrown, tumbling, bouncing once. */
     private static void cubes(Matrix4f view, Matrix4f proj, Vec3 cam, float now, float r) {
-        if (Fx.CUBES.isEmpty()) return;
+        if (Fx.CUBES.isEmpty() && Fx.CHAINS.isEmpty()) return;
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.disableCull();
@@ -248,8 +248,33 @@ final class Pipeline {
             box(b, m, (float) (c.at().x + c.v().x * drag - cam.x), (float) (y - cam.y), (float) (c.at().z + c.v().z * drag - cam.z), k, k, k,
                     (col >> 16 & 255) / 255F, (col >> 8 & 255) / 255F, (col & 255) / 255F, 0);
         }
+        links(b, cam);
         draw(b.build(), view, proj, thing);
         RenderSystem.enableCull();
+    }
+
+    /** The chain between his hand and what flies at the end of it: link by link, sagging a little. */
+    private static void links(BufferBuilder b, Vec3 cam) {
+        var level = Minecraft.getInstance().level;
+        float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        for (var e : Fx.CHAINS.entrySet()) {
+            if (!e.getValue().links() || !(level.getEntity(e.getKey()) instanceof net.minecraft.world.entity.player.Player p) || level.getEntity(e.getValue().entity()) == null) continue;
+            Vec3 end = level.getEntity(e.getValue().entity()).getPosition(pt), f = Vec3.directionFromRotation(0, p.getViewYRot(pt)), hand = p.getPosition(pt).add(f.scale(0.55)).add(-f.z * 0.3, 1.28, f.x * 0.3), d = end.subtract(hand);
+            double len = d.length();
+            if (len < 0.4) continue;
+            Vector3f x = d.normalize().toVector3f(), y = new Vector3f(x).cross(0, 1, 0);
+            if (y.lengthSquared() < 0.01F) y.set(1, 0, 0);
+            y.normalize();
+            Vector3f z = new Vector3f(x).cross(y);
+            Matrix3f flat = new Matrix3f(x, y, z), up = new Matrix3f(x, z, new Vector3f(y).negate());
+            int n = Math.min(160, (int) (len / 0.17));
+            for (int i = 0; i < n; i++) {
+                double k = (i + 0.5) / n, sag = Math.sin(k * Math.PI) * Math.min(0.5, len * 0.03) + Math.sin(k * 22 + Fx.now() * 1.3) * 0.05 * Math.sin(k * Math.PI);
+                Vec3 q = hand.add(d.scale(k)).subtract(cam);
+                float c = i % 2 == 0 ? 0.74F : 0.44F;
+                box(b, i % 2 == 0 ? flat : up, (float) q.x, (float) (q.y - sag), (float) q.z, 0.105F, 0.05F, 0.018F, c, c * 1.03F, c * 1.1F, 0);
+            }
+        }
     }
 
     private static final float[][] FACE = {{1, 0, 0, 0, 1, 0, 0, 0, 1}, {-1, 0, 0, 0, 0, 1, 0, 1, 0}, {0, 1, 0, 0, 0, 1, 1, 0, 0}, {0, -1, 0, 1, 0, 0, 0, 0, 1}, {0, 0, 1, 1, 0, 0, 0, 1, 0}, {0, 0, -1, 0, 1, 0, 1, 0, 0}};

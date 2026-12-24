@@ -35,6 +35,9 @@ final class Hud {
         return o;
     }
 
+    /** He has no energy at all; the same bar is his breath. */
+    static boolean empty() { return Fx.empty(Minecraft.getInstance().player.getId()); }
+
     static float max(Net.Self s) { return 100 + 2 * s.level() + 9 * s.reserves(); }
 
     static void draw(GuiGraphics g) {
@@ -43,7 +46,7 @@ final class Hud {
         if (Fx.cutIn()) return;
         if (ClientEvents.Game.techHeld > 3) moves(g);
         Net.Self s = Fx.self;
-        int color = 0xFF000000 | s.color(), w = 100, h = 34, x = 4, y = g.guiHeight() - h - 4;
+        int color = empty() ? 0xFFD4DCE8 : 0xFF000000 | s.color(), w = 100, h = 34, x = 4, y = g.guiHeight() - h - 4;
         if (x + w > g.guiWidth() / 2 - 95) y -= 22;                              // narrow window: stay above the hotbar
         g.fill(x, y, x + w, y + h, 0xA00A0C12);
         g.fill(x, y, x + 1, y + h, color);
@@ -51,7 +54,7 @@ final class Hud {
         int bx = x + 24, bw = w - 29;
         float small = Ui.small(), k = Mth.clamp(Mth.lerp(mc.getTimer().getGameTimeDeltaPartialTick(false), Fx.energyO, Fx.energy) / max(s), 0, 1);
         boolean tag = s.zone() > 0 || s.points() > 0;
-        Ui.text(g, Component.translatable("cursedflow.flow." + s.flow()), bx, y + 4, tag ? bw - 24 : bw, 1, 0, s.flow() == 0 ? Ui.DIM : 0xFF000000 | mix(s.color(), 0xFFFFFF, 0.25F));
+        Ui.text(g, Component.translatable(empty() ? "cursedflow.flow.body" : "cursedflow.flow." + s.flow()), bx, y + 4, tag ? bw - 24 : bw, 1, 0, empty() ? Ui.WHITE : s.flow() == 0 ? Ui.DIM : 0xFF000000 | mix(s.color(), 0xFFFFFF, 0.25F));
         if (tag) Ui.text(g, s.zone() > 0 ? Component.translatable("cursedflow.zone") : Component.literal("+" + s.points()), bx + bw, y + 4, 22, 1, 2, s.zone() > 0 ? 0xFFFF5A64 : 0xFFFFE08A);
         Ui.bar(g, bx, y + 14, bw, 5, k, color);
         if (s.zone() > 0) Ui.bar(g, bx, y + 19, bw, 1, s.zone() / 600F, 0xFFFF2A3A);

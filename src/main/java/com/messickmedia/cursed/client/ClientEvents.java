@@ -99,7 +99,7 @@ public final class ClientEvents {
         private static double n(double t, int s) { return Math.sin(t * 1.9 + s * 2.1) * 0.6 + Math.sin(t * 3.7 + s * 5.3) * 0.4; }
 
         /** Fists up: empty-handed or with a cursed blade. */
-        static boolean ready(LocalPlayer p) { return !p.isSpectator() && p.getVehicle() == null && (Fight.blade(p) || p.getMainHandItem().isEmpty() && Fx.self.flow() != 0); }
+        static boolean ready(LocalPlayer p) { return !p.isSpectator() && p.getVehicle() == null && (Fight.blade(p) || p.getMainHandItem().isEmpty() && (Fx.self.flow() != 0 || Fx.empty(p.getId()))); }
 
         @SubscribeEvent
         public static void tick(ClientTickEvent.Post e) {
@@ -108,7 +108,7 @@ public final class ClientEvents {
             Fx.tick();
             LocalPlayer p = mc.player;
             boolean free = mc.screen == null && !p.isSpectator(), hands = free && p.getVehicle() == null && (p.getMainHandItem().isEmpty() || Fight.blade(p));
-            if (free && FLOW.isDown()) {
+            if (free && FLOW.isDown() && !Hud.empty()) {
                 if (++held == 6) mc.setScreen(new FlowWheel());
             } else {
                 if (held > 0 && held < 6 && free) send(Net.FLOW, Fx.self.flow() == 0 ? last : 0);
@@ -220,6 +220,10 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void face(RenderPlayerEvent.Pre e) {
             Player p = e.getEntity();
+            if (Fx.gone(p.getId())) {
+                e.setCanceled(true);
+                return;
+            }
             Poses.Track k = Poses.TRACKS.get(p.getId());
             if (k == null || k.w <= 0) return;
             p.yBodyRot = Mth.approachDegrees(p.yBodyRot, p.yHeadRot, 60);
