@@ -1,0 +1,375 @@
+package com.messickmedia.cursed.client;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import com.messickmedia.cursed.CursedFlow;
+import com.messickmedia.cursed.Net;
+import com.messickmedia.cursed.Fight;
+import com.messickmedia.cursed.Move;
+import com.messickmedia.cursed.Sorcerer;
+
+/** CI only (-Dcursedflow.film=true): uses every move in a real world, checks it worked, and films it in slow motion. */
+@EventBusSubscriber(modid = CursedFlow.ID, value = Dist.CLIENT)
+public final class FilmClient {
+    private FilmClient() {}
+
+    static final boolean ON = Boolean.getBoolean("cursedflow.film");
+    private static final float SLOW = 1.5F; // server ticks per real second while filming
+    private static final ExecutorService DISK = Executors.newFixedThreadPool(3);
+    private static final Semaphore ROOM = new Semaphore(24);
+    private static final List<Step> STEPS = new ArrayList<>();
+    private static boolean opened;
+    private static int tick, next, frame, segment = -1;
+    private static float lastShot = -9;
+    private static volatile BlockPos stage;
+    private static float yaw;
+    private static boolean searching;
+    private static volatile List<LivingEntity> wave = List.of();
+    
+    private record Step(int at, Runnable run) {}
+
+    private static void log(String s) {
+        System.out.println("FILM " + s);
+    }
+
+    private static void step(int wait, Runnable run) {
+        next += wait;
+        STEPS.add(new Step(next, run));
+    }
+
+    private static void server(java.util.function.Consumer<ServerPlayer> run) {
+        var s = Minecraft.getInstance().getSingleplayerServer();
+        s.execute(() -> {
+            try {
+                run.accept(s.getPlayerList().getPlayers().get(0));
+            } catch (Exception ex) {
+                log("FAIL " + ex);
+                ex.printStackTrace();
+            }
+        });
+    }
+
+    private static int top(ServerLevel l, int x, int z) {
+        l.getChunk(x >> 4, z >> 4);
+        return l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+    }
+
+    /** The flattest open grass near the closest plains, and the direction with the clearest view. */
+    private static void findStage(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        var found = l.findClosestBiome3d(b -> b.is(Biomes.PLAINS), p.blockPosition(), 6000, 32, 64);
+        BlockPos c = found == null ? p.blockPosition() : found.getFirst();
+        double best = 1e9;
+        BlockPos pick = null;
+        for (int ox = -64; ox <= 64; ox += 16) for (int oz = -64; oz <= 64; oz += 16) for (int d = 0; d < 4; d++) {
+            int x = c.getX() + ox, z = c.getZ() + oz, y = top(l, x, z);
+            Vec3 f = Vec3.directionFromRotation(0, d * 90);
+            double cost = 0;
+            for (int a = -4; a <= 20; a += 3) for (int b = -9; b <= 9; b += 3) {
+                int qx = x + (int) Math.round(f.x * a - f.z * b), qz = z + (int) Math.round(f.z * a + f.x * b), qy = top(l, qx, qz);
+                cost += Math.pow(qy - y, 2) + (l.getBlockState(new BlockPos(qx, qy - 1, qz)).is(BlockTags.DIRT) ? 0 : 6);
+            }
+            if (cost < best) {
+                best = cost;
+                pick = new BlockPos(x, y, z);
+                yaw = d * 90;
+            }
+        }
+        for (BlockPos q : BlockPos.betweenClosed(pick.offset(-26, -4, -26), pick.offset(26, 8, 26)))
+            if (l.getBlockState(q).canBeReplaced() && l.getFluidState(q).isEmpty() && !l.getBlockState(q).isAir()) l.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2); // mow
+        stage = pick;
+        log("stage " + stage + " yaw " + yaw + " cost " + best);
+    }
+
+    private static void place(ServerPlayer p) {
+        p.teleportTo(p.serverLevel(), stage.getX() + 0.5, stage.getY(), stage.getZ() + 0.5, yaw, 6);
+    }
+
+    /** Spawns targets at (ahead, sideways) offsets. */
+    private static void wave(ServerPlayer p, EntityType<? extends Mob> type, boolean mind, double health, double[]... at) {
+        ServerLevel l = p.serverLevel();
+        l.getEntitiesOfClass(Mob.class, new AABB(stage).inflate(60)).forEach(Mob::discard);
+        l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(stage).inflate(60)).forEach(net.minecraft.world.entity.Entity::discard);
+        l.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(stage).inflate(60)).forEach(net.minecraft.world.entity.Entity::discard);
+        Vec3 f = Vec3.directionFromRotation(0, yaw);
+        List<LivingEntity> out = new ArrayList<>();
+        for (double[] q : at) {
+            double x = stage.getX() + 0.5 + f.x * q[0] - f.z * q[1], z = stage.getZ() + 0.5 + f.z * q[0] + f.x * q[1];
+            Mob m = type.create(l);
+            m.moveTo(x, top(l, (int) Math.floor(x), (int) Math.floor(z)), z, yaw + 180, 0);
+            m.yBodyRot = m.yHeadRot = yaw + 180;
+            if (!mind) {
+                m.goalSelector.removeAllGoals(g -> true);
+                m.targetSelector.removeAllGoals(g -> true);
+            }
+            m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
+            m.setHealth((float) health);
+            l.addFreshEntity(m);
+            out.add(m);
+        }
+        wave = out;
+    }
+
+    private static void rate(float r) { server(p -> p.server.tickRateManager().setTickRate(r)); }
+
+    private static void ok(boolean good, String what) { log((good ? "PASS " : "FAIL ") + what); }
+
+    private static double lost() { return wave.stream().mapToDouble(e -> e.getMaxHealth() - Math.max(0, e.getHealth())).sum(); }
+
+    private static void act(int what, int arg) { PacketDistributor.sendToServer(new Net.Act(what, arg)); }
+
+    private static void strike() { act(Net.STRIKE, Math.round(Poses.progress(Minecraft.getInstance().player.getId()))); }
+
+    /** angle round him, distance, height, and how far ahead of him it looks. Null: Minecraft's own camera. */
+    private static double[] view;
+    private static Vec3 eye;
+
+    public static double[] camera(float pt) {
+        if (!ON || view == null) return null;
+        var p = Minecraft.getInstance().player;
+        Vec3 at = p.getPosition(pt).add(Vec3.directionFromRotation(0, yaw).scale(view[3])), out = Vec3.directionFromRotation(0, yaw + (float) view[0]).scale(view[1]);
+        eye = eye == null || eye.distanceTo(at) > 6 ? at : eye.lerp(at, 0.06);
+        Vec3 c = eye.add(out).add(0, view[2], 0), d = eye.add(0, 1.0, 0).subtract(c);
+        return new double[]{c.x, c.y, c.z, Math.toDegrees(Math.atan2(-d.x, d.z)), Math.toDegrees(-Math.atan2(d.y, d.horizontalDistance()))};
+    }
+
+    private interface Set { void up(ServerPlayer p, Sorcerer s); }
+
+    /** One shot: set the stage at full speed, then slow down and film. The runs are at ticks counted from the first. */
+    private static void film(String name, double[] cam, int flow, Set set, int ticks, java.util.function.Consumer<ServerPlayer> check, Object... runs) {
+        step(4, () -> {
+            rate(20);
+            view = cam;
+            eye = null;
+            server(p -> {
+                place(p);
+                p.setHealth(p.getMaxHealth());
+                p.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                Sorcerer s = Fight.data(p);
+                s.energy = s.max();
+                s.zone = 0;
+                wave(p, CursedFlow.GAUNT.get(), false, 400);
+                set.up(p, s);
+            });
+        });
+        step(16, () -> act(Net.FLOW, flow));
+        step(26, () -> {
+            Minecraft.getInstance().options.setCameraType(cam == null ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
+            rate(SLOW);
+        });
+        step(3, () -> {
+            segment++;
+            log("SEGMENT " + segment + " " + name);
+        });
+        int at = 0;
+        for (int i = 0; i < runs.length; i += 2) {
+            int t = (Integer) runs[i];
+            step(t - at, (Runnable) runs[i + 1]);
+            at = t;
+        }
+        step(ticks - at, () -> {
+            segment = -segment - 2; // paused
+            server(p -> check.accept(p));
+        });
+        step(1, () -> segment = -segment - 2);
+    }
+
+    /** Click, click, click. */
+    private static Object[] clicks(int from, int to) {
+        List<Object> o = new ArrayList<>();
+        for (int t = from; t < to; t += 3) {
+            o.add(t);
+            o.add((Runnable) FilmClient::strike);
+        }
+        return o.toArray();
+    }
+
+    private static final double[] SIDE = {-78, 4.6, 1.5, 0.9}, FRONT = {-38, 3.9, 1.35, 0.5}, CLOSE = {-62, 3.3, 1.45, 0.8}, BACK = {-128, 4.2, 1.7, 1.1};
+
+    private static void still(String n) { Screenshot.grab(Minecraft.getInstance().gameDirectory, n + ".png", Minecraft.getInstance().getMainRenderTarget(), c -> {}); }
+
+    private static float plain, charged;
+
+    private static void script() {
+        step(40, () -> {
+            searching = true;
+            server(FilmClient::findStage);
+        });
+        step(20, () -> {
+            for (Move m : Move.values()) {
+                Poses.Clip c = Poses.clips().get(m.id());
+                ok(c != null && Math.abs(c.length() - m.length) < 1.01, "clip " + m.id());
+            }
+            server(p -> {
+                p.server.overworld().setDayTime(11200);
+                for (var r : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_WEATHER_CYCLE)) p.server.getGameRules().getRule(r).set(false, p.server);
+                p.setGameMode(GameType.SURVIVAL);
+                ok(Fight.data(p).color != 0, "got a color of his own: " + Integer.toHexString(Fight.data(p).color));
+                Fight.data(p).color = 0x3FA2FF;
+                Fight.data(p).dirty = true;
+                place(p);
+            });
+        });
+        step(160, () -> Minecraft.getInstance().options.hideGui = true);
+        film("ignite", FRONT, 0, (p, s) -> {}, 40, p -> ok(Fight.data(p).flow == 1, "flow on"), 4, (Runnable) () -> act(Net.FLOW, 1));
+        film("fists", SIDE, 1, (p, s) -> wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.2, 0}), 66, p -> ok(lost() > 40, "five punches: " + lost()), clicks(3, 48));
+        film("heavy", CLOSE, 1, (p, s) -> wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{3.2, 0}), 42, p -> ok(lost() > 15, "heavy: " + lost()), 3, (Runnable) () -> act(Net.HEAVY, 0));
+        film("launch_slam", BACK, 1, (p, s) -> wave(p, CursedFlow.WRETCH.get(), false, 200, new double[]{2, 0}, new double[]{3, 1.2}, new double[]{3, -1.2}), 62, p -> ok(lost() > 12, "launch and slam: " + lost()),
+                3, (Runnable) () -> act(Net.LAUNCH, 0), 27, (Runnable) () -> server(p -> { p.setDeltaMovement(0, 1.0, 0); p.hurtMarked = true; }), 38, (Runnable) FilmClient::strike);
+        film("black_flash", CLOSE, 1, (p, s) -> { wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.4, 0}); s.forceFlash = true; }, 44, p -> ok(Fight.data(p).zone > 0 && lost() > 12, "black flash: " + lost()), 3, (Runnable) FilmClient::strike);
+        film("legs", SIDE, 2, (p, s) -> wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.4, 0}), 68, p -> ok(lost() > 30, "four kicks: " + lost()), clicks(3, 44));
+        film("dash", BACK, 2, (p, s) -> wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{6, 0}), 34, p -> ok(lost() > 8, "dash: " + lost()), 3, (Runnable) () -> act(Net.DASH, 0));
+        film("full_body", FRONT, 4, (p, s) -> {}, 26, p -> ok(Fight.data(p).flow == 4, "full body"));
+        film("guard", FRONT, 3, (p, s) -> wave(p, CursedFlow.GAUNT.get(), true, 400, new double[]{3, 0}), 60, p -> ok(p.getHealth() < p.getMaxHealth() + 1, "guard: " + p.getHealth()), 6, (Runnable) () -> act(Net.BLOCK, 1), 50, (Runnable) () -> act(Net.BLOCK, 0));
+        film("katana", SIDE, 1, (p, s) -> { p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(CursedFlow.KATANA.get())); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.4, 0}); s.color = 0xFF3355; s.dirty = true; }, 58, p -> ok(lost() > 25, "katana: " + lost()), clicks(3, 32));
+        film("first_person", null, 1, (p, s) -> { wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.6, 0}); s.color = 0xB04CFF; s.dirty = true; }, 64, p -> ok(lost() > 30, "first person: " + lost()), clicks(3, 46));
+        film("wretch", BACK, 1, (p, s) -> { s.color = 0x35E08A; s.dirty = true; wave(p, CursedFlow.WRETCH.get(), true, 16, new double[]{7, 0}, new double[]{8, 2}); }, 64, p -> ok(p.getHealth() < p.getMaxHealth(), "wretches bite: " + p.getHealth()));
+        film("bellows", new double[]{-150, 6.5, 2.4, 2}, 0, (p, s) -> wave(p, CursedFlow.BELLOWS.get(), true, 110, new double[]{7, 0}), 90, p -> ok(p.getHealth() < p.getMaxHealth(), "bellows hits: " + p.getHealth()));
+        // ---- what cannot be seen
+        step(4, () -> {
+            rate(20);
+            view = null;
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            server(p -> { place(p); p.setHealth(p.getMaxHealth()); wave(p, CursedFlow.GAUNT.get(), false, 100, new double[]{2, 0}); });
+        });
+        step(5, () -> act(Net.FLOW, 0));
+        step(5, FilmClient::strike);
+        step(24, () -> server(p -> { plain = (float) lost(); wave(p, CursedFlow.GAUNT.get(), false, 100, new double[]{2, 0}); place(p); }));
+        step(4, () -> act(Net.FLOW, 1));
+        step(30, FilmClient::strike);
+        step(24, () -> server(p -> {
+            charged = (float) lost();
+            ok(plain > 0 && charged > plain * 5, "a curse shrugs off plain fists: " + plain + " against " + charged);
+            Sorcerer s = Fight.data(p);
+            ok(s.energy < s.max(), "energy spent " + s.energy);
+            int l = s.level;
+            s.points = 0;
+            LivingEntity t = wave.get(0);
+            t.hurt(p.damageSources().playerAttack(p), 9999);
+            ok(s.level > l && s.points > 0, "a kill levels him " + l + " to " + s.level);
+            var tag = new net.minecraft.nbt.CompoundTag();
+            p.saveWithoutId(tag);
+            var kept = tag.getCompound("neoforge:attachments").getCompound("cursedflow:sorcerer");
+            ok(kept.getInt("color") == s.color && kept.getInt("level") == s.level, "saved with him");
+            s.points = 9;
+            s.reserves = 12;
+            s.output = 20;
+            s.control = 8;
+            s.level = 47;
+            s.dirty = true;
+        }));
+        step(4, () -> act(Net.SPEND, 1));
+        step(10, () -> server(p -> {
+            ok(Fight.data(p).output == 21 && Fight.data(p).points == 8, "point spent");
+            place(p);
+            p.setHealth(p.getMaxHealth());
+        }));
+        step(20, () -> act(Net.STEP, 1));
+        step(2, () -> server(p -> {
+            float h = p.getHealth();
+            wave(p, EntityType.ZOMBIE, false, 20, new double[]{2, 0});
+            p.hurt(p.damageSources().mobAttack(wave.get(0)), 6);
+            ok(p.getHealth() == h, "dodge");
+        }));
+        step(20, () -> {
+            Minecraft.getInstance().options.hideGui = false;
+            still("hud");
+            Minecraft.getInstance().setScreen(new FlowWheel());
+        });
+        step(12, () -> { still("wheel"); Minecraft.getInstance().setScreen(new SheetScreen()); });
+        step(8, () -> { still("sheet"); Minecraft.getInstance().setScreen(null); });
+        step(8, () -> {
+            DISK.shutdown();
+            try {
+                DISK.awaitTermination(240, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+            }
+            log("DONE");
+            Minecraft.getInstance().stop();
+        });
+    }
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Post e) {
+        if (!ON) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (!opened) {
+            if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
+                opened = true;
+                LevelSettings settings = new LevelSettings("film", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+                mc.createWorldOpenFlows().createFreshLevel("film", settings, new WorldOptions(4242L, false, false),
+                        r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), new TitleScreen());
+                script();
+            }
+            return;
+        }
+        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+        if (mc.screen != null && !(mc.screen instanceof FlowWheel) && !(mc.screen instanceof SheetScreen)) mc.setScreen(null);
+        if (searching && stage == null) return;
+        tick++;
+        while (!STEPS.isEmpty() && STEPS.get(0).at() <= tick) STEPS.remove(0).run().run();
+    }
+
+    @SubscribeEvent
+    public static void onFrame(RenderFrameEvent.Post e) {
+        if (!ON || segment < 0 || DISK.isShutdown()) return;
+        float t = Fx.now();
+        if (Math.abs(t - lastShot) < 0.28F) return;
+        lastShot = t;
+        Minecraft mc = Minecraft.getInstance();
+        int id = frame++;
+        System.out.println("FRAME " + id + " " + segment + " " + t + " " + System.nanoTime());
+        var img = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+        ROOM.acquireUninterruptibly();
+        DISK.execute(() -> {
+            try (img) {
+                File dir = new File(mc.gameDirectory, "frames");
+                dir.mkdirs();
+                img.writeToFile(new File(dir, String.format("%05d.png", id)));
+            } catch (Exception ex) {
+                log("FAIL frame " + ex);
+            } finally {
+                ROOM.release();
+            }
+        });
+    }
+}

@@ -1,0 +1,72 @@
+"""Synthesises every Cursed Flow sound (no samples used)."""
+import json, os, subprocess, wave
+import numpy as np
+A = os.path.join(os.path.dirname(__file__), '../src/main/resources/assets/cursedflow')
+SR = 44100
+rng = np.random.default_rng(4)
+
+def t(d): return np.arange(int(SR * d)) / SR
+def env(n, a=0.005, p=2.0):
+    x = np.linspace(0, 1, n); return np.minimum(1, x / max(a, 1e-4)) * (1 - x) ** p
+def tone(f, d, p=2.0, a=0.005):
+    x = t(d); return np.sin(2 * np.pi * f * x) * env(len(x), a / d, p)
+def sweep(f0, f1, d, p=1.5, a=0.01):
+    x = t(d); f = f0 * (f1 / f0) ** (x / d); return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(x), a / d, p)
+def noise(d, lo, hi, p=2.0, a=0.005):
+    n = int(SR * d); s = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1 / SR)
+    s[(f < lo) | (f > hi)] = 0; y = np.fft.irfft(s, n); return y / (np.abs(y).max() + 1e-9) * env(n, a / d, p)
+def mix(*parts):
+    n = max(int(o * SR) + len(s) for o, s in parts); out = np.zeros(n)
+    for o, s in parts:
+        i = int(o * SR); out[i:i + len(s)] += s
+    return out
+def verb(s, d=1.4, wet=0.35):
+    n = int(SR * d); ir = rng.standard_normal(n) * np.exp(-np.linspace(0, 6.5, n)); k = len(s) + n
+    ir = np.convolve(ir, np.ones(5) / 5, 'same')
+    w = np.fft.irfft(np.fft.rfft(s, k) * np.fft.rfft(ir, k), k); w /= np.abs(w).max() + 1e-9
+    return np.concatenate([s, np.zeros(n)]) * (1 - wet) + w * wet * np.abs(s).max()
+def sat(s, g=2.5): s = s / (np.abs(s).max() + 1e-9); return np.tanh(s * g) / np.tanh(g)
+def rev(s): return s[::-1].copy()
+def bell(f, d): return mix(*[(0, tone(f * m, d / (1 + i * 0.45), 1.4) * g) for i, (m, g) in enumerate([(0.5, .7), (1, 1), (1.19, .55), (1.5, .4), (2.0, .5), (2.74, .3), (3.76, .2), (5.1, .12)])])
+def ring(f, d): return sum(tone(f * m, d, 3) * g for m, g in ((1, 1), (1.51, .6), (2.32, .45), (3.17, .3)))
+boom = lambda f0, f1, d: sweep(f0, f1, d, 1.5, 0.003)
+def crackle(d, n, lo=1500, hi=12000):
+    o = [(0, np.zeros(int(SR * d)))]
+    for i in range(n): o.append((rng.uniform(0, d * .85), noise(.03 + rng.uniform(0, .04), lo, hi, 3, .001) * rng.uniform(.3, 1)))
+    return mix(*o)
+def growl(f, d, wob=9, rough=.8):
+    x = t(d); ph = 2 * np.pi * np.cumsum(f * (1 + .12 * np.sin(2 * np.pi * wob * x) + .05 * np.sin(2 * np.pi * 23 * x))) / SR
+    y = np.sign(np.sin(ph)) * .5 + np.sin(ph * 1.5) * .4 + np.sin(ph * 2.02) * .3
+    y = y * (1 - rough * .5 + rough * .5 * np.sin(2 * np.pi * 31 * x)); s = np.fft.rfft(y); fr = np.fft.rfftfreq(len(y), 1 / SR); s *= np.exp(-((fr - 620) / 520) ** 2) + .6 * np.exp(-((fr - 1500) / 380) ** 2)
+    return np.fft.irfft(s, len(y)) * env(len(y), .12, 1.1)
+smack = lambda g=1: mix((0, noise(.06, 900, 9000, 3, .001) * g), (0, noise(.13, 180, 1500, 3, .001) * 1.1), (0, boom(210, 55, .22) * 1.5))
+SOUNDS = {
+    'whoosh': noise(.20, 500, 4200, 1.6, .07) * .8,
+    'whoosh_heavy': mix((0, noise(.36, 200, 2600, 1.6, .13)), (.04, sweep(240, 70, .3) * .5)),
+    'hit': verb(sat(smack(), 2.2), .35, .12),
+    'hit_heavy': verb(sat(mix((0, smack(1.3)), (0, boom(150, 30, .7) * 1.6), (.02, noise(.5, 50, 600, 2.4) * .6)), 2.6), .8, .2),
+    'divergent': verb(sat(mix((0, boom(120, 26, .6) * 1.8), (0, noise(.4, 90, 1400, 2.2, .004)), (0, crackle(.45, 14) * .5), (0, sweep(900, 120, .22) * .35)), 2.4), .9, .24),
+    'black_flash': verb(sat(mix((0, noise(.05, 1000, 15000, 2, .0005) * 1.6), (0, boom(300, 20, 1.7) * 2), (.01, crackle(.9, 46, 1200, 14000) * 1.1), (.02, noise(.9, 40, 900, 1.8)), (.05, noise(.35, 2200, 9000, 2.2) * .6), (.0, ring(620, 1.1) * .12)), 2.8), 2.2, .32),
+    'ignite': verb(mix((0, noise(.7, 160, 2200, 1.4, .10)), (0, sweep(60, 210, .55, .9, .2) * .8), (.06, noise(.5, 2000, 8000, 1.8, .1) * .25), (.05, crackle(.5, 9) * .25)), .9, .22),
+    'fade': mix((0, rev(noise(.35, 200, 2400, 1.8)) * .6), (0, sweep(190, 60, .4) * .5)),
+    'block': verb(mix((0, noise(.08, 300, 3500, 3, .001)), (0, boom(170, 80, .2)), (0, ring(520, .25) * .2)), .3, .15),
+    'parry': verb(mix((0, noise(.05, 2500, 14000, 3, .001)), (0, ring(1680, .8) * .5), (0, boom(240, 70, .25))), .9, .28),
+    'step': mix((0, noise(.18, 300, 5200, 1.6, .03)), (0, noise(.10, 80, 700, 2) * .7)),
+    'slam': verb(sat(mix((0, boom(140, 26, .9) * 1.8), (0, noise(.6, 30, 1300, 2.4, .002)), (.04, noise(.5, 1000, 6000, 3.4) * .4))), 1.1, .22),
+    'cut': verb(mix((0, noise(.18, 1900, 12500, 2.8, .012)), (0, ring(1900, .5) * .14), (0, noise(.2, 400, 2000, 2.4) * .5)), .6, .2),
+    'level': verb(mix(*[(i * .09, bell(f, 1.5) * .5) for i, f in enumerate((220, 277, 330, 440))], (0, noise(.8, 300, 3000, 1.2, .3) * .2)), 1.6, .35),
+    'curse_idle': verb(mix((0, growl(64, .9, 5)), (.25, growl(83, .6, 11) * .6), (.1, crackle(.7, 7, 500, 3000) * .15)), .9, .3),
+    'curse_hurt': verb(mix((0, growl(150, .34, 17, 1)), (0, noise(.2, 900, 5000, 2.4) * .35)), .5, .22),
+    'curse_die': verb(mix((0, growl(120, 1.0, 13, 1)), (.2, rev(noise(.7, 400, 6000, 1.4)) * .5), (.3, crackle(.7, 18, 800, 7000) * .3)), 1.4, .35),
+    'curse_roar': verb(sat(mix((0, growl(48, 1.4, 6, 1) * 1.4), (0, growl(71, 1.3, 9, 1)), (0, noise(1.2, 120, 1600, 1.2, .1) * .5))), 1.6, .3),
+}
+os.makedirs(A + '/sounds', exist_ok=True)
+for name, s in SOUNDS.items():
+    s = s / (np.abs(s).max() + 1e-9) * 0.88
+    w = f'/tmp/dm_{name}.wav'
+    with wave.open(w, 'wb') as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((s * 32767).astype(np.int16).tobytes())
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-c:a', 'libvorbis', '-q:a', '5', f'{A}/sounds/{name}.ogg'], check=True)
+SUB = {'whoosh_heavy': 'whoosh', 'hit_heavy': 'hit'}
+json.dump({n: {'subtitle': 'subtitles.cursedflow.' + SUB.get(n, n), 'sounds': [f'cursedflow:{n}']} for n in SOUNDS}, open(A + '/sounds.json', 'w'))
+print(len(SOUNDS), 'sounds')

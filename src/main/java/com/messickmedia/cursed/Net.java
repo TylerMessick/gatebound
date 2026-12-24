@@ -1,0 +1,76 @@
+package com.messickmedia.cursed;
+
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+public final class Net {
+    private Net() {}
+
+    /** SLASH a angle b length c width n life. RING a radius n life. SHAKE a. BURST a power n cubes. FRAME a ticks n dark. STOP id n ticks.
+     *  SPARK a size n style (0 blow, 1 the late one, 2 dying curse). FLASH a size. */
+    public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7;
+    public static final int STRIKE = 0, HEAVY = 1, LAUNCH = 2, DASH = 3, STEP = 4, BLOCK = 5, FLOW = 6, SPEND = 7;
+
+    public record Cue(int kind, int id, double x, double y, double z, float a, float b, float c, int n, int color) implements CustomPacketPayload {
+        public static final Type<Cue> TYPE = new Type<>(CursedFlow.id("cue"));
+        public static final StreamCodec<FriendlyByteBuf, Cue> CODEC = StreamCodec.of((b, q) -> b.writeByte(q.kind).writeInt(q.id).writeDouble(q.x).writeDouble(q.y).writeDouble(q.z).writeFloat(q.a).writeFloat(q.b).writeFloat(q.c).writeInt(q.n).writeInt(q.color),
+                b -> new Cue(b.readByte(), b.readInt(), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readFloat(), b.readInt(), b.readInt()));
+
+        public Type<Cue> type() { return TYPE; }
+    }
+
+    /** Somebody starts a move ("" ends it). */
+    public record Pose(int id, String move) implements CustomPacketPayload {
+        public static final Type<Pose> TYPE = new Type<>(CursedFlow.id("pose"));
+        public static final StreamCodec<FriendlyByteBuf, Pose> CODEC = StreamCodec.of((b, q) -> { b.writeInt(q.id); b.writeUtf(q.move); }, b -> new Pose(b.readInt(), b.readUtf()));
+
+        public Type<Pose> type() { return TYPE; }
+    }
+
+    /** What others can see of a sorcerer. */
+    public record Look(int id, int flow, int color, boolean zone) implements CustomPacketPayload {
+        public static final Type<Look> TYPE = new Type<>(CursedFlow.id("look"));
+        public static final StreamCodec<FriendlyByteBuf, Look> CODEC = StreamCodec.of((b, q) -> b.writeInt(q.id).writeByte(q.flow).writeInt(q.color).writeBoolean(q.zone), b -> new Look(b.readInt(), b.readByte(), b.readInt(), b.readBoolean()));
+
+        public Type<Look> type() { return TYPE; }
+    }
+
+    /** Everything he knows about himself. */
+    public record Self(int level, int xp, int points, int reserves, int output, int control, float energy, int flow, int color, int zone) implements CustomPacketPayload {
+        public static final Type<Self> TYPE = new Type<>(CursedFlow.id("self"));
+        public static final StreamCodec<FriendlyByteBuf, Self> CODEC = StreamCodec.of((b, q) -> { b.writeVarInt(q.level); b.writeVarInt(q.xp); b.writeVarInt(q.points); b.writeVarInt(q.reserves); b.writeVarInt(q.output); b.writeVarInt(q.control); b.writeFloat(q.energy); b.writeByte(q.flow); b.writeInt(q.color); b.writeVarInt(q.zone); },
+                b -> new Self(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readFloat(), b.readByte(), b.readInt(), b.readVarInt()));
+
+        public Type<Self> type() { return TYPE; }
+    }
+
+    public record Act(int what, int arg) implements CustomPacketPayload {
+        public static final Type<Act> TYPE = new Type<>(CursedFlow.id("act"));
+        public static final StreamCodec<FriendlyByteBuf, Act> CODEC = StreamCodec.of((b, q) -> b.writeByte(q.what).writeInt(q.arg), b -> new Act(b.readByte(), b.readInt()));
+
+        public Type<Act> type() { return TYPE; }
+    }
+
+    static void register(RegisterPayloadHandlersEvent e) {
+        var r = e.registrar("1");
+        r.playToClient(Cue.TYPE, Cue.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.cue(q)));
+        r.playToClient(Pose.TYPE, Pose.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.pose(q)));
+        r.playToClient(Look.TYPE, Look.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.look(q)));
+        r.playToClient(Self.TYPE, Self.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.self(q)));
+        r.playToServer(Act.TYPE, Act.CODEC, (q, c) -> c.enqueueWork(() -> { if (c.player() instanceof ServerPlayer p) Fight.act(p, q.what(), q.arg()); }));
+    }
+
+    static void cue(ServerLevel l, int kind, int id, Vec3 at, double a, double b, double c, int n, int color) {
+        PacketDistributor.sendToPlayersNear(l, null, at.x, at.y, at.z, 80, new Cue(kind, id, at.x, at.y, at.z, (float) a, (float) b, (float) c, n, color));
+    }
+
+    static void pose(ServerPlayer p, String move) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Pose(p.getId(), move)); }
+
+    static Look look(ServerPlayer p, Sorcerer s) { return new Look(p.getId(), s.flow, s.color, s.zone > 0); }
+}

@@ -1,0 +1,23 @@
+{
+ "vertex": "cursedflow:full",
+ "fragment": "cursedflow:bright",
+ "attributes": [
+  "Position",
+  "UV0"
+ ],
+ "samplers": [
+  {
+   "name": "Sampler0"
+  }
+ ],
+ "uniforms": [
+  {
+   "name": "Cut",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  }
+ ]
+}

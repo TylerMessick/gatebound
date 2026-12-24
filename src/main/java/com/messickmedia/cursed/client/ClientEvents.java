@@ -1,0 +1,202 @@
+package com.messickmedia.cursed.client;
+
+import java.io.IOException;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Axis;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+import com.messickmedia.cursed.CursedFlow;
+import com.messickmedia.cursed.Fight;
+import com.messickmedia.cursed.Net;
+import com.messickmedia.cursed.curse.Curse;
+
+@EventBusSubscriber(modid = CursedFlow.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+public final class ClientEvents {
+    private ClientEvents() {}
+
+    static final KeyMapping FLOW = key("flow", GLFW.GLFW_KEY_G), HEAVY = key("heavy", GLFW.GLFW_KEY_Z), LAUNCH = key("launch", GLFW.GLFW_KEY_X), DASH = key("dash", GLFW.GLFW_KEY_C), STEP = key("step", GLFW.GLFW_KEY_V), SHEET = key("sheet", GLFW.GLFW_KEY_K);
+
+    private static KeyMapping key(String n, int k) { return new KeyMapping("key.cursedflow." + n, InputConstants.Type.KEYSYM, k, "key.categories.cursedflow"); }
+
+    @SubscribeEvent
+    public static void keys(RegisterKeyMappingsEvent e) { for (KeyMapping k : new KeyMapping[]{FLOW, HEAVY, LAUNCH, DASH, STEP, SHEET}) e.register(k); }
+
+    @SubscribeEvent
+    public static void shaders(RegisterShadersEvent e) throws IOException {
+        reg(e, "thing", DefaultVertexFormat.POSITION_COLOR_NORMAL, s -> Pipeline.thing = s);
+        reg(e, "blade", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, s -> Pipeline.blade = s);
+        reg(e, "flame", DefaultVertexFormat.POSITION_TEX_COLOR, s -> Flames.shader = s);
+        reg(e, "bright", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.bright = s);
+        reg(e, "blur", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.blur = s);
+        reg(e, "grade", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.grade = s);
+    }
+
+    private static void reg(RegisterShadersEvent e, String name, VertexFormat f, java.util.function.Consumer<ShaderInstance> set) throws IOException { e.registerShader(new ShaderInstance(e.getResourceProvider(), CursedFlow.id(name), f), set); }
+
+    @SubscribeEvent
+    public static void hud(RegisterGuiLayersEvent e) { e.registerAboveAll(CursedFlow.id("hud"), (g, d) -> Hud.draw(g)); }
+
+    @SubscribeEvent
+    public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+        e.registerEntityRenderer(CursedFlow.WRETCH.get(), c -> new CurseRenderer(c, "wretch", 0.5F));
+        e.registerEntityRenderer(CursedFlow.GAUNT.get(), c -> new CurseRenderer(c, "gaunt", 0.5F));
+        e.registerEntityRenderer(CursedFlow.BELLOWS.get(), c -> new CurseRenderer(c, "bellows", 1.0F));
+    }
+
+    @SubscribeEvent
+    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { for (String s : new String[]{"wretch", "gaunt", "bellows"}) e.registerLayerDefinition(CurseModel.layer(s), () -> CurseModel.build(s)); }
+
+    @SubscribeEvent
+    public static void players(EntityRenderersEvent.AddLayers e) { for (var s : e.getSkins()) if (e.getSkin(s) instanceof PlayerRenderer r) r.addLayer(new Flames(r)); }
+
+    static void send(int what, int arg) { PacketDistributor.sendToServer(new Net.Act(what, arg)); }
+
+    @EventBusSubscriber(modid = CursedFlow.ID, value = Dist.CLIENT)
+    public static final class Game {
+        private static int held;
+        private static boolean blocking;
+
+        private static double n(double t, int s) { return Math.sin(t * 1.9 + s * 2.1) * 0.6 + Math.sin(t * 3.7 + s * 5.3) * 0.4; }
+
+        /** Fists up: empty-handed or with a cursed blade. */
+        static boolean ready(LocalPlayer p) { return !p.isSpectator() && p.getVehicle() == null && (Fight.blade(p) || p.getMainHandItem().isEmpty() && Fx.self.flow() != 0); }
+
+        @SubscribeEvent
+        public static void tick(ClientTickEvent.Post e) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null || mc.player == null || mc.isPaused() || !mc.level.tickRateManager().runsNormally()) return;
+            Fx.tick();
+            LocalPlayer p = mc.player;
+            boolean free = mc.screen == null && !p.isSpectator(), hands = free && p.getVehicle() == null && (p.getMainHandItem().isEmpty() || Fight.blade(p));
+            if (free && FLOW.isDown()) {
+                if (++held == 6) mc.setScreen(new FlowWheel());
+            } else {
+                if (held > 0 && held < 6 && free) send(Net.FLOW, Fx.self.flow() == 0 ? last : 0);
+                held = 0;
+            }
+            if (Fx.self.flow() != 0) last = Fx.self.flow();
+            while (HEAVY.consumeClick()) if (hands) send(Net.HEAVY, 0);
+            while (LAUNCH.consumeClick()) if (hands) send(Net.LAUNCH, 0);
+            while (DASH.consumeClick()) if (hands) send(Net.DASH, 0);
+            while (STEP.consumeClick()) if (free) send(Net.STEP, p.input.leftImpulse < 0 ? 2 : p.input.leftImpulse > 0 ? 3 : p.input.forwardImpulse > 0 ? 0 : 1);
+            while (SHEET.consumeClick()) if (free) mc.setScreen(new SheetScreen());
+            boolean want = free && ready(p) && mc.options.keyUse.isDown() && !Poses.busy(p.getId()) | blocking;
+            if (want != blocking) {
+                blocking = want;
+                send(Net.BLOCK, want ? 1 : 0);
+            }
+        }
+
+        private static int last = 1;
+
+        /** The left button: a strike when there is somebody to strike or nothing to dig, and digging as always otherwise. */
+        @SubscribeEvent
+        public static void click(InputEvent.InteractionKeyMappingTriggered e) {
+            Minecraft mc = Minecraft.getInstance();
+            LocalPlayer p = mc.player;
+            if (p == null || !ready(p)) return;
+            if (e.isUseItem()) {
+                if (mc.hitResult == null || mc.hitResult.getType() != HitResult.Type.BLOCK || Poses.TRACKS.containsKey(p.getId())) {
+                    e.setSwingHand(false);
+                    e.setCanceled(true);
+                }
+                return;
+            }
+            if (!e.isAttack()) return;
+            Vec3 f = p.getLookAngle();
+            boolean near = !mc.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(6), t -> t != p && t.isAlive() && t.position().subtract(p.position()).normalize().dot(f) > 0.2).isEmpty();
+            if (!near && !Poses.busy(p.getId()) && mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) return;
+            e.setSwingHand(false);
+            e.setCanceled(true);
+            send(Net.STRIKE, Math.round(Poses.progress(p.getId())));
+        }
+
+        @SubscribeEvent
+        public static void level(RenderLevelStageEvent e) {
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) inside(e);
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) Pipeline.render(e.getModelViewMatrix(), e.getProjectionMatrix(), e.getCamera());
+        }
+
+        /** In first person a move is his own body doing it: the arms and legs of the real pose, seen from the eyes. */
+        private static void inside(RenderLevelStageEvent e) {
+            Minecraft mc = Minecraft.getInstance();
+            LocalPlayer p = mc.player;
+            if (p == null || !mc.options.getCameraType().isFirstPerson() || !Poses.busy(p.getId()) || p.isInvisible()) return;
+            float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false), eye = p.getEyeHeight();
+            float yaw = e.getCamera().getYRot(), pitch = e.getCamera().getXRot(), a = p.yBodyRot, b = p.yBodyRotO;
+            PoseStack ps = new PoseStack();
+            ps.mulPose(Axis.YP.rotationDegrees(-yaw));
+            ps.mulPose(Axis.XP.rotationDegrees(pitch));
+            ps.mulPose(Axis.YP.rotationDegrees(yaw));
+            Vec3 f = Vec3.directionFromRotation(0, yaw);
+            p.yBodyRot = p.yBodyRotO = yaw;
+            Poses.inside = true;
+            var d = mc.getEntityRenderDispatcher();
+            d.setRenderShadow(false);
+            var buf = mc.renderBuffers().bufferSource();
+            d.render(p, -f.x * 0.10, -eye - 0.12, -f.z * 0.10, yaw, pt, ps, buf, d.getPackedLightCoords(p, pt));
+            buf.endBatch();
+            d.setRenderShadow(true);
+            Poses.inside = false;
+            p.yBodyRot = a;
+            p.yBodyRotO = b;
+        }
+
+        @SubscribeEvent
+        public static void hand(RenderHandEvent e) { if (Poses.busy(Minecraft.getInstance().player.getId())) e.setCanceled(true); }
+
+        /** While he fights, his body faces where he looks. */
+        @SubscribeEvent
+        public static void face(RenderPlayerEvent.Pre e) {
+            Player p = e.getEntity();
+            Poses.Track k = Poses.TRACKS.get(p.getId());
+            if (k == null || k.w <= 0) return;
+            p.yBodyRot = Mth.approachDegrees(p.yBodyRot, p.yHeadRot, 60);
+            p.yBodyRotO = Mth.approachDegrees(p.yBodyRotO, p.yHeadRotO, 60);
+        }
+
+        @SubscribeEvent
+        public static void camera(ViewportEvent.ComputeCameraAngles e) {
+            float s = Fx.trauma * Fx.trauma;
+            double t = Fx.now();
+            e.setPitch(e.getPitch() + (float) n(t, 1) * s * 3.0F + Fx.kick * 1.5F);
+            e.setYaw(e.getYaw() + (float) n(t, 2) * s * 2.4F);
+            e.setRoll(e.getRoll() + (float) n(t, 3) * s * 3.4F);
+        }
+
+        @SubscribeEvent
+        public static void fov(ViewportEvent.ComputeFov e) { if (e.usedConfiguredFov()) e.setFOV(e.getFOV() * (1 - Fx.kick * 0.07)); }
+
+        @SubscribeEvent
+        public static void leave(ClientPlayerNetworkEvent.LoggingOut e) { Fx.reset(); }
+    }
+}

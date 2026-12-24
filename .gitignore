@@ -1,0 +1,8 @@
+.gradle/
+build/
+run*/
+__pycache__/
+preview/models.json
+run-film/
+*.log
+release/

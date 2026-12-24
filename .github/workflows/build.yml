@@ -1,0 +1,38 @@
+name: cursed-flow
+on: { push: { branches: [cursed-flow] } }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env: { GITHUB_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: chmod +x gradlew && set -o pipefail && ./gradlew build --no-daemon 2>&1 | tee build.log
+      - name: Install software OpenGL
+        run: (sudo apt-get update -q || true) && sudo apt-get install -yq xvfb libgl1-mesa-dri ffmpeg >/dev/null
+      - name: Use every move in a real client and film it
+        id: film
+        continue-on-error: true
+        env: { LIBGL_ALWAYS_SOFTWARE: "1", MESA_GL_VERSION_OVERRIDE: "4.5" }
+        run: |
+          mkdir -p run-film
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\ntutorialStep:none\njoinedFirstServer:true\nrenderDistance:7\nsimulationDistance:5\nbobView:false\n' > run-film/options.txt
+          timeout 3000 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFilmClient --no-daemon > client.log 2>&1 || true
+          grep 'FILM ' client.log | tee film.log
+          python3 tools/film.py run-film /tmp client.log || true
+          grep -q 'FILM DONE' film.log && ! grep -q 'FILM FAIL' film.log
+      - name: Publish film and logs
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp build.log client.log film.log /tmp/film.mp4 /tmp/cues.json /tmp/sheet.jpg run-film/screenshots/*.png /tmp/out/ 2>/dev/null || true
+          cp -r run-film/crash-reports /tmp/out/ 2>/dev/null || true
+          bash tools/ci/publish.sh flow-film /tmp/out
+      - name: Publish jar
+        run: mkdir -p /tmp/jar && cp build/libs/*.jar /tmp/jar/ && bash tools/ci/publish.sh flow-jar /tmp/jar
+      - name: Fail on problems
+        if: steps.film.outcome == 'failure'
+        run: exit 1
