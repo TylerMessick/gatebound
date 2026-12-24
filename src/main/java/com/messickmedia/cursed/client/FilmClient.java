@@ -45,6 +45,7 @@ import com.messickmedia.cursed.CursedFlow;
 import com.messickmedia.cursed.Net;
 import com.messickmedia.cursed.Fight;
 import com.messickmedia.cursed.Move;
+import com.messickmedia.cursed.Shrine;
 import com.messickmedia.cursed.Sorcerer;
 
 /** CI only (-Dcursedflow.film=true): uses every move in a real world, checks it worked, and films it in slow motion. */
@@ -155,6 +156,8 @@ public final class FilmClient {
 
     private static double lost() { return wave.stream().mapToDouble(e -> e.getMaxHealth() - Math.max(0, e.getHealth())).sum(); }
 
+    private static int hurt() { return (int) wave.stream().filter(e -> !e.isAlive() || e.getHealth() < e.getMaxHealth()).count(); }
+
     private static void act(int what, int arg) { PacketDistributor.sendToServer(new Net.Act(what, arg)); }
 
     private static void strike() { act(Net.STRIKE, Math.round(Poses.progress(Minecraft.getInstance().player.getId()))); }
@@ -172,13 +175,20 @@ public final class FilmClient {
         return new double[]{c.x, c.y, c.z, Math.toDegrees(Math.atan2(-d.x, d.z)), Math.toDegrees(-Math.atan2(d.y, d.horizontalDistance()))};
     }
 
+    /** Which part of the film to shoot: "fight", "shrine", or everything. */
+    private static final String PLAY = System.getenv("PLAY") == null ? "" : System.getenv("PLAY");
+    private static String part = "fight";
+    /** Asks for the game's own camera, over his shoulder. */
+    private static final double[] OWN = {};
+
     private interface Set { void up(ServerPlayer p, Sorcerer s); }
 
     /** One shot: set the stage at full speed, then slow down and film. The runs are at ticks counted from the first. */
     private static void film(String name, double[] cam, int flow, Set set, int ticks, java.util.function.Consumer<ServerPlayer> check, Object... runs) {
+        if (!PLAY.isEmpty() && !PLAY.equals(part)) return;
         step(4, () -> {
             rate(20);
-            view = cam;
+            view = cam == OWN ? null : cam;
             eye = null;
             server(p -> {
                 place(p);
@@ -267,6 +277,39 @@ public final class FilmClient {
         film("first_person", null, 1, (p, s) -> { wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.6, 0}); s.color = 0xB04CFF; s.dirty = true; }, 64, p -> ok(lost() > 30, "first person: " + lost()), clicks(3, 46));
         film("wretch", BACK, 1, (p, s) -> { s.color = 0x35E08A; s.dirty = true; wave(p, CursedFlow.WRETCH.get(), true, 16, new double[]{7, 0}, new double[]{8, 2}); }, 64, p -> ok(p.isAlive() && p.getHealth() < p.getMaxHealth(), "wretches bite and he lives: " + p.getHealth()));
         film("bellows", new double[]{-138, 4.6, 1.3, 2}, 0, (p, s) -> wave(p, CursedFlow.BELLOWS.get(), true, 110, new double[]{7, 0}), 90, p -> ok(p.getHealth() < p.getMaxHealth(), "bellows hits: " + p.getHealth()));
+        part = "shrine";
+        Set shrine = (p, s) -> { s.level = 70; s.output = 20; s.energy = s.max(); s.color = 0x3FA2FF; s.dirty = true; Shrine.film(p); };
+        double[] far = {-70, 5.2, 0.9, 3.4}, high = {-140, 5.6, 2.6, 2.6};
+        film("dismantle", far, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{7, 0}, new double[]{10, 0.6}); }, 34, p -> ok(lost() > 15 && hurt() == 2, "dismantle goes through both: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shrine.DISMANTLE), 19, (Runnable) () -> act(Net.TECH, Shrine.DISMANTLE));
+        film("net", new double[]{-150, 4.4, 1.2, 2}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{7, -1.2}, new double[]{8, 1.2}, new double[]{9, 0}); }, 34, p -> ok(hurt() == 3, "net: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shrine.NET));
+        film("cleave", new double[]{-84, 5.0, 0.7, 2.6}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{4, 0}); }, 46, p -> ok(lost() > 40, "cleave fits itself to the big one: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shrine.CLEAVE));
+        film("web", high, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.WRETCH.get(), false, 400, new double[]{3, 0}, new double[]{5, 2.4}, new double[]{5.4, -2.2}, new double[]{7, 0.3}); }, 48, p -> { ok(hurt() == 4, "web: " + lost()); ok(Shrine.film(p, 1), "the fire is open after both"); }, 1, (Runnable) () -> act(Net.TECH, Shrine.DISMANTLE), 12, (Runnable) () -> act(Net.TECH, Shrine.WEB));
+        film("arrow", new double[]{-62, 4.6, 0.8, 1.6}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{15, 0}, new double[]{17, 2}); }, 78, p -> ok(hurt() == 2 && !Shrine.film(p, 1), "fire arrow, and it is shut again: " + lost()), 1, (Runnable) () -> server(p -> Shrine.film(p, 2)), 4, (Runnable) () -> act(Net.TECH, Shrine.ARROW));
+        film("world", new double[]{-150, 5.4, 1.5, 3}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{12, -4}, new double[]{16, 0}, new double[]{14, 5}); }, 104, p -> ok(hurt() == 3 && lost() > 200, "the cut through the world: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shrine.WORLD));
+        film("domain", OWN, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{8, -2.2}, new double[]{9, 2.4}, new double[]{12, 0.4}, new double[]{14, -4}, new double[]{15, 4.4}, new double[]{60, 0}); }, Shrine.END + 14, p -> {
+            ok(hurt() == 5 && lost() > 300, "domain cuts who is in reach and nobody else: " + lost());
+            ok(!Shrine.inDomain(p), "domain over");
+            ok(Shrine.film(p, 3), "burnt out after it");
+        }, 3, (Runnable) () -> act(Net.TECH, Shrine.DOMAIN), Shrine.STORM + 60, (Runnable) () -> act(Net.TECH, Shrine.ARROW));
+        // ---- its rules
+        step(4, () -> {
+            rate(20);
+            view = null;
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            server(p -> { place(p); p.setHealth(p.getMaxHealth()); shrine.up(p, Fight.data(p)); Fight.data(p).level = 4; wave(p, CursedFlow.GAUNT.get(), false, 200, new double[]{3, 0}); });
+        });
+        step(5, () -> act(Net.TECH, Shrine.CLEAVE));
+        step(40, () -> server(p -> { ok(lost() == 0, "cleave waits for its level"); shrine.up(p, Fight.data(p)); }));
+        step(3, () -> act(Net.TECH, Shrine.ARROW));
+        step(40, () -> server(p -> { ok(lost() == 0, "no fire before both have landed"); shrine.up(p, Fight.data(p)); p.setHealth(p.getMaxHealth()); }));
+        step(3, () -> act(Net.TECH, Shrine.WORLD));
+        step(20, () -> server(p -> p.hurt(p.damageSources().mobAttack(wave.get(0)), 6)));
+        step(60, () -> server(p -> {
+            ok(lost() == 0, "a hit breaks the chant");
+            ok(Shrine.ID.equals(Fight.data(p).technique), "the technique is his for good");
+            Fight.data(p).level = 1;
+            Fight.data(p).output = 0;
+        }));
         // ---- what cannot be seen
         step(4, () -> {
             rate(20);
@@ -316,6 +359,11 @@ public final class FilmClient {
         step(20, () -> {
             Minecraft.getInstance().options.hideGui = false;
             still("hud");
+            ClientEvents.Game.techHeld = 20;
+        });
+        step(6, () -> {
+            still("moves");
+            ClientEvents.Game.techHeld = 0;
             Minecraft.getInstance().setScreen(new FlowWheel());
         });
         step(12, () -> { still("wheel"); Minecraft.getInstance().setScreen(new SheetScreen()); });

@@ -24,7 +24,7 @@ jobs:
       - name: Use every move in a real client and film it
         id: film
         continue-on-error: true
-        env: { LIBGL_ALWAYS_SOFTWARE: "1", MESA_GL_VERSION_OVERRIDE: "4.5" }
+        env: { LIBGL_ALWAYS_SOFTWARE: "1", MESA_GL_VERSION_OVERRIDE: "4.5", PLAY: "${{ contains(github.event.head_commit.message, '[shrine]') && 'shrine' || contains(github.event.head_commit.message, '[fight]') && 'fight' || '' }}" }
         run: |
           mkdir -p run-film
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\ntutorialStep:none\njoinedFirstServer:true\nrenderDistance:7\nsimulationDistance:5\nbobView:false\n' > run-film/options.txt

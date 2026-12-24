@@ -5,12 +5,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import com.messickmedia.cursed.Net;
+import com.messickmedia.cursed.Shrine;
 
 /** Everything the client is showing. Times are game ticks, so it slows and pauses with the game. */
 public final class Fx {
@@ -20,6 +22,10 @@ public final class Fx {
     record Ring(float start, Vec3 at, float size, int life, int color) {}
     record Cube(float start, Vec3 at, Vec3 v, float size, int color, float floor, float spin, float life) {}
     record Spark(float start, Vec3 at, float size, Vec3 dir, int style, int color, int seed) {}
+    record Cut(float start, Vec3 at, Vec3 axis, Vec3 v, float len, float width, int life, int color) {}
+    record Web(float start, Vec3 at, float size, float yaw, int life, int color) {}
+    record Bolt(int id, float start, Vec3 at, Vec3 v, int life) {}
+    record Blast(float start, Vec3 at, float size, int life, int color, int seed) {}
     record Flash(float start, Vec3 at, Vec3 dir, int seed) {}
 
     static final List<Slash> SLASHES = new ArrayList<>();
@@ -27,12 +33,24 @@ public final class Fx {
     static final List<Cube> CUBES = new ArrayList<>();
     static final List<Spark> SPARKS = new ArrayList<>();
     static final List<Flash> FLASHES = new ArrayList<>();
+    static final List<Cut> CUTS = new ArrayList<>();
+    static final List<Web> WEBS = new ArrayList<>();
+    static final List<Bolt> BOLTS = new ArrayList<>();
+    static final List<Blast> BLASTS = new ArrayList<>();
+    static Net.Tech tech = new Net.Tech("", new int[Shrine.COUNT], new int[Shrine.COUNT], false, 0, 0);
+    static float techAt;
+    // the domain
+    static float domainStart = -9999;
+    static Vec3 centre = Vec3.ZERO;
+    static float yaw;
+    static int caster;
+    private static CameraType before;
     static final Map<Integer, Net.Look> LOOKS = new HashMap<>();
     static Net.Self self = new Net.Self(1, 0, 0, 0, 0, 0, 100, 0, 0x66AAFF, 0);
     static float energyO = 100, energy = 100;
     static int ticks;
     static float trauma, frameUntil = -99, kick, side, sideO;
-    static boolean frameRed;
+    static int frame;
     private static final java.util.Random RND = new java.util.Random();
 
     static float now() { return ticks + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false); }
@@ -40,7 +58,41 @@ public final class Fx {
     /** A little over the shoulder while fighting, so he never hides what he hits. */
     public static float shoulder() { return Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), sideO, side); }
 
-    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || now() < frameUntil || kick > 0.01F; }
+    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
+
+    static float domainTime() {
+        float t = now() - domainStart;
+        return t >= 0 && t < Shrine.END ? t : -1;
+    }
+
+    static boolean mine() { return Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == caster; }
+
+    /** The opening, seen from in front of him: only he exists. */
+    static boolean cutIn() {
+        float t = domainTime();
+        return t >= 0 && t < Shrine.BURST && mine();
+    }
+
+    /** Ticks until a move is ready again. */
+    static float left(int slot) { return Math.max(0, tech.left()[slot] - (now() - techAt)); }
+
+    public static void tech(Net.Tech q) {
+        tech = q;
+        techAt = ticks;
+    }
+
+    public static void cut(Net.Cut q) {
+        double y = Math.toRadians(q.yaw());
+        Vec3 axis = new Vec3(-Math.cos(y), 0, -Math.sin(y)).scale(Math.cos(q.roll())).add(0, Math.sin(q.roll()), 0);
+        CUTS.add(new Cut(ticks, new Vec3(q.x(), q.y(), q.z()), axis, Vec3.directionFromRotation(q.pitch(), q.yaw()).scale(q.speed()), q.len(), q.width(), q.life(), q.color()));
+    }
+
+    public static void bolt(Net.Bolt q) { BOLTS.add(new Bolt(q.id(), ticks, new Vec3(q.x(), q.y(), q.z()), new Vec3(q.vx(), q.vy(), q.vz()), q.life())); }
+
+    private static void restoreCamera() {
+        if (before != null) Minecraft.getInstance().options.setCameraType(before);
+        before = null;
+    }
 
     public static void pose(Net.Pose q) { Poses.start(q.id(), q.move()); }
 
@@ -69,9 +121,32 @@ public final class Fx {
             }
             case Net.BURST -> burst(at, q.n(), q.a());
             case Net.FRAME -> {
-                if (at.distanceTo(mc.player.position()) < 24) {
+                if (at.distanceTo(mc.player.position()) < 40) {
                     frameUntil = ticks + q.a();
-                    frameRed = q.n() == 1;
+                    frame = q.n() == 1 ? 3 : q.n() == 2 ? 1 : q.n() == 3 ? 4 : 2;
+                }
+            }
+            case Net.WEB -> WEBS.add(new Web(ticks, at, q.a(), q.b(), q.n(), q.color()));
+            case Net.BLAST -> {
+                BOLTS.removeIf(b -> b.id() == q.id());
+                BLASTS.add(new Blast(ticks, at, q.a(), q.n(), q.color(), RND.nextInt(50)));
+            }
+            case Net.DOMAIN -> {
+                if (q.n() < 0) {
+                    domainStart = -9999;
+                    restoreCamera();
+                    return;
+                }
+                domainStart = ticks;
+                centre = at;
+                yaw = q.a();
+                caster = q.id();
+                if (mine()) {
+                    before = mc.options.getCameraType();
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                    mc.player.setXRot(-3);
+                    mc.player.setYRot(yaw);
+                    mc.player.yHeadRot = mc.player.yBodyRot = yaw;
                 }
             }
             case Net.STOP -> Poses.stop(q.id(), q.n());
@@ -93,6 +168,14 @@ public final class Fx {
         }
     }
 
+    /** Blood thrown up along the front of the shrine. */
+    private static void splash(int n) {
+        Vec3 f = Vec3.directionFromRotation(0, yaw), side = new Vec3(-f.z, 0, f.x);
+        if (Settings.low()) n /= 3;
+        for (int i = 0; i < n && CUBES.size() < 500; i++) CUBES.add(new Cube(ticks + RND.nextFloat() * 3, centre.add(f.scale(21 + RND.nextDouble() * 12)).add(side.scale((RND.nextDouble() - 0.5) * 40)), side.scale((RND.nextDouble() - 0.5) * 0.4).add(f.scale(-RND.nextDouble() * 0.35)).add(0, 0.5 + RND.nextDouble() * 0.75, 0),
+                0.15F + RND.nextFloat() * RND.nextFloat() * 0.6F, 0xB01020, (float) centre.y - 1.5F, RND.nextFloat() * 30 - 15, 30 + RND.nextInt(14)));
+    }
+
     static void tick() {
         ticks++;
         sideO = side;
@@ -107,6 +190,23 @@ public final class Fx {
         CUBES.removeIf(s -> ticks - s.start() > s.life());
         SPARKS.removeIf(s -> ticks - s.start() > 9);
         FLASHES.removeIf(s -> ticks - s.start() > 17);
+        CUTS.removeIf(s -> ticks - s.start() > s.life() + 6);
+        WEBS.removeIf(s -> ticks - s.start() > s.life());
+        BOLTS.removeIf(s -> ticks - s.start() > s.life() + 2);
+        BLASTS.removeIf(s -> ticks - s.start() > s.life());
+        float t = domainTime();
+        if (t >= Shrine.BURST && before != null) {
+            restoreCamera();
+            me.setXRot(-9);
+        }
+        if (t >= 0 && centre.distanceTo(me.position()) < 90) {
+            for (float land : Temple.landings()) if ((int) land == (int) t) {                    // each part lands with its own thud
+                trauma = Math.max(trauma, 0.5F * (float) Settings.shake());
+                splash(16);
+            }
+            if ((int) t == Shrine.RISE + 3) splash(50);
+            if (t > Shrine.RISE && t < Shrine.RISE + 40) trauma = Math.max(trauma, 0.26F * (float) Settings.shake());
+        }
         Poses.tick();
         if (ticks % 200 == 0) LOOKS.keySet().removeIf(i -> Minecraft.getInstance().level.getEntity(i) == null);
     }
@@ -117,6 +217,13 @@ public final class Fx {
         CUBES.clear();
         SPARKS.clear();
         FLASHES.clear();
+        CUTS.clear();
+        WEBS.clear();
+        BOLTS.clear();
+        BLASTS.clear();
+        domainStart = -9999;
+        before = null;
+        tech = new Net.Tech("", new int[Shrine.COUNT], new int[Shrine.COUNT], false, 0, 0);
         LOOKS.clear();
         Poses.TRACKS.clear();
         trauma = kick = 0;

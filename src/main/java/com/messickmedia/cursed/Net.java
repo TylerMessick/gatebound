@@ -14,8 +14,8 @@ public final class Net {
 
     /** SLASH a roll b size c yaw n life. RING a radius n life. SHAKE a. BURST a power n cubes. FRAME a ticks n dark. STOP id n ticks.
      *  SPARK a size n style (0 blow, 1 the late one, 2 dying curse). FLASH a size. */
-    public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7;
-    public static final int STRIKE = 0, HEAVY = 1, LAUNCH = 2, DASH = 3, STEP = 4, BLOCK = 5, FLOW = 6, SPEND = 7;
+    public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7, WEB = 8, BLAST = 9, DOMAIN = 10;
+    public static final int STRIKE = 0, HEAVY = 1, LAUNCH = 2, DASH = 3, STEP = 4, BLOCK = 5, FLOW = 6, SPEND = 7, TECH = 8;
 
     public record Cue(int kind, int id, double x, double y, double z, float a, float b, float c, int n, int color) implements CustomPacketPayload {
         public static final Type<Cue> TYPE = new Type<>(CursedFlow.id("cue"));
@@ -50,6 +50,33 @@ public final class Net {
         public Type<Self> type() { return TYPE; }
     }
 
+    /** A straight cut: where it is, which way it faces and leans, and how fast it flies. */
+    public record Cut(double x, double y, double z, float yaw, float pitch, float roll, float len, float width, float speed, int life, int color) implements CustomPacketPayload {
+        public static final Type<Cut> TYPE = new Type<>(CursedFlow.id("cut"));
+        public static final StreamCodec<FriendlyByteBuf, Cut> CODEC = StreamCodec.of((b, q) -> { b.writeDouble(q.x); b.writeDouble(q.y); b.writeDouble(q.z); b.writeFloat(q.yaw); b.writeFloat(q.pitch); b.writeFloat(q.roll); b.writeFloat(q.len); b.writeFloat(q.width); b.writeFloat(q.speed); b.writeByte(q.life); b.writeInt(q.color); },
+                b -> new Cut(b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readByte(), b.readInt()));
+
+        public Type<Cut> type() { return TYPE; }
+    }
+
+    /** The arrow of fire, from the hand until the BLAST that ends it. */
+    public record Bolt(int id, double x, double y, double z, float vx, float vy, float vz, int life) implements CustomPacketPayload {
+        public static final Type<Bolt> TYPE = new Type<>(CursedFlow.id("bolt"));
+        public static final StreamCodec<FriendlyByteBuf, Bolt> CODEC = StreamCodec.of((b, q) -> { b.writeInt(q.id); b.writeDouble(q.x); b.writeDouble(q.y); b.writeDouble(q.z); b.writeFloat(q.vx); b.writeFloat(q.vy); b.writeFloat(q.vz); b.writeByte(q.life); },
+                b -> new Bolt(b.readInt(), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readFloat(), b.readByte()));
+
+        public Type<Bolt> type() { return TYPE; }
+    }
+
+    /** What his technique can do right now. */
+    public record Tech(String technique, int[] left, int[] full, boolean open, int burnt, int chant) implements CustomPacketPayload {
+        public static final Type<Tech> TYPE = new Type<>(CursedFlow.id("tech"));
+        public static final StreamCodec<FriendlyByteBuf, Tech> CODEC = StreamCodec.of((b, q) -> { b.writeUtf(q.technique); b.writeVarIntArray(q.left); b.writeVarIntArray(q.full); b.writeBoolean(q.open); b.writeVarInt(q.burnt); b.writeVarInt(q.chant); },
+                b -> new Tech(b.readUtf(), b.readVarIntArray(), b.readVarIntArray(), b.readBoolean(), b.readVarInt(), b.readVarInt()));
+
+        public Type<Tech> type() { return TYPE; }
+    }
+
     public record Act(int what, int arg) implements CustomPacketPayload {
         public static final Type<Act> TYPE = new Type<>(CursedFlow.id("act"));
         public static final StreamCodec<FriendlyByteBuf, Act> CODEC = StreamCodec.of((b, q) -> b.writeByte(q.what).writeInt(q.arg), b -> new Act(b.readByte(), b.readInt()));
@@ -58,11 +85,14 @@ public final class Net {
     }
 
     static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("1");
+        var r = e.registrar("2");
         r.playToClient(Cue.TYPE, Cue.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.cue(q)));
         r.playToClient(Pose.TYPE, Pose.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.pose(q)));
         r.playToClient(Look.TYPE, Look.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.look(q)));
         r.playToClient(Self.TYPE, Self.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.self(q)));
+        r.playToClient(Cut.TYPE, Cut.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.cut(q)));
+        r.playToClient(Bolt.TYPE, Bolt.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.bolt(q)));
+        r.playToClient(Tech.TYPE, Tech.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.tech(q)));
         r.playToServer(Act.TYPE, Act.CODEC, (q, c) -> c.enqueueWork(() -> { if (c.player() instanceof ServerPlayer p) Fight.act(p, q.what(), q.arg()); }));
     }
 

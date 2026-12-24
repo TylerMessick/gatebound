@@ -1,0 +1,165 @@
+{
+ "vertex": "cursedflow:full",
+ "fragment": "cursedflow:domain",
+ "attributes": [
+  "Position",
+  "UV0"
+ ],
+ "samplers": [
+  {
+   "name": "Sampler0"
+  },
+  {
+   "name": "Sampler1"
+  },
+  {
+   "name": "Sampler2"
+  },
+  {
+   "name": "Sampler3"
+  }
+ ],
+ "uniforms": [
+  {
+   "name": "InvMat",
+   "type": "matrix4x4",
+   "count": 16,
+   "values": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Mat",
+   "type": "matrix4x4",
+   "count": 16,
+   "values": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Cam",
+   "type": "float",
+   "count": 3,
+   "values": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Fwd",
+   "type": "float",
+   "count": 2,
+   "values": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Rad",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Time",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "CutIn",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Caster",
+   "type": "float",
+   "count": 3,
+   "values": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Look",
+   "type": "float",
+   "count": 3,
+   "values": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Orb",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Eyes",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Wake",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Sink",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  }
+ ]
+}

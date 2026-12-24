@@ -65,7 +65,9 @@ final class SheetScreen extends Screen {
             Ui.text(g, Component.translatable("cursedflow.stat." + STAT[i] + ".tip"), x + 10, q + 18, row, small, 0, Ui.SOFT);
         }
         g.fill(x + 10, y + 38 + 3 * step, x + W - 10, y + 39 + 3 * step, 0xFF262A36);
-        Ui.text(g, Component.translatable("cursedflow.technique.none"), x + 10, y + 45 + 3 * step, in, 1, 0, Ui.DIM);
+        String t = Fx.tech.technique().isEmpty() ? "none" : Fx.tech.technique();
+        Ui.text(g, Component.translatable("cursedflow.technique." + t), x + 10, y + 45 + 3 * step, 110, 1, 0, t.equals("none") ? Ui.DIM : 0xFFFF5264);
+        if (!t.equals("none")) Ui.text(g, Component.translatable("cursedflow.hold", ClientEvents.TECH.getTranslatedKeyMessage()), x + W - 10, y + 45 + 3 * step, 110, small, 2, Ui.SOFT);
         g.fill(x + W - 28, y + H - 28, x + W - 10, y + H - 10, c);
         Ui.text(g, Component.translatable("cursedflow.color"), x + W - 33, y + H - 22, 88, small, 2, Ui.SOFT);
     }

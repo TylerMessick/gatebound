@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 import com.messickmedia.cursed.Net;
+import com.messickmedia.cursed.Shrine;
 import com.messickmedia.cursed.Sorcerer;
 
 /** Small and to the side: a figure with the burning parts lit, the pool, the grade. */
@@ -39,6 +40,8 @@ final class Hud {
     static void draw(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || mc.player.isSpectator() || mc.screen instanceof FlowWheel) return;
+        if (Fx.cutIn()) return;
+        if (ClientEvents.Game.techHeld > 3) moves(g);
         Net.Self s = Fx.self;
         int color = 0xFF000000 | s.color(), w = 100, h = 34, x = 4, y = g.guiHeight() - h - 4;
         if (x + w > g.guiWidth() / 2 - 95) y -= 22;                              // narrow window: stay above the hotbar
@@ -54,6 +57,31 @@ final class Hud {
         if (s.zone() > 0) Ui.bar(g, bx, y + 19, bw, 1, s.zone() / 600F, 0xFFFF2A3A);
         Ui.text(g, Component.translatable("cursedflow.standing", Component.translatable("cursedflow.grade." + grade(s.level())), s.level()), bx, y + 22, bw, small, 0, Ui.SOFT);
         Ui.bar(g, bx, y + 31, bw, 1, s.xp() / (30F + s.level() * 9), Ui.WHITE);
+    }
+
+    /** What the technique can do, with the key for it; what is missing, if it cannot. */
+    static void moves(GuiGraphics g) {
+        Net.Tech t = Fx.tech;
+        int w = 150, h = 15, x = g.guiWidth() / 2 + 30, y = g.guiHeight() / 2 - Shrine.COUNT * (h + 2) / 2;
+        w = Math.min(w, g.guiWidth() - x - 6);
+        float small = Ui.small();
+        var o = Minecraft.getInstance().options;
+        net.minecraft.client.KeyMapping[] keys = {ClientEvents.TECH, o.keyAttack, o.keyUse, ClientEvents.HEAVY, ClientEvents.LAUNCH, ClientEvents.DASH, ClientEvents.STEP};
+        Ui.text(g, Component.translatable("cursedflow.technique." + t.technique()), x, y - 13, w, 1, 0, 0xFFFF5264);
+        if (t.burnt() > 0) Ui.text(g, Component.translatable("cursedflow.burnt", (int) Math.ceil(Math.max(0, t.burnt() - (Fx.now() - Fx.techAt)) / 20)), x + w, y - 13, 60, small, 2, Ui.SOFT);
+        for (int i = 0; i < Shrine.COUNT; i++) {
+            float left = Fx.left(i);
+            boolean low = Fx.self.level() < Shrine.LEVEL[i] && !Minecraft.getInstance().player.isCreative(), shut = i == Shrine.ARROW && !t.open(), no = low || shut || left > 0 || t.burnt() > 0;
+            int q = y + i * (h + 2);
+            g.fill(x, q, x + w, q + h, 0xC00A0C12);
+            if (left > 0) g.fill(x, q, x + (int) (w * left / Math.max(1, t.full()[i])), q + h, 0x50FF1E34);
+            g.fill(x, q, x + 1, q + h, no ? 0xFF3A3D48 : 0xFFFF1E34);
+            Component key = i == 0 ? Component.translatable("cursedflow.tap", keys[i].getTranslatedKeyMessage()) : i == 1 ? Component.translatable("cursedflow.left") : i == 2 ? Component.translatable("cursedflow.right") : keys[i].getTranslatedKeyMessage();
+            Ui.text(g, key, x + 5, q + 4, 30, small, 0, no ? Ui.DIM : 0xFFFF8A94);
+            Ui.text(g, Component.translatable("cursedflow.move." + i), x + 38, q + 4, w - 80, 1, 0, no ? Ui.DIM : Ui.WHITE);
+            Component why = low ? Component.translatable("cursedflow.need.level", Shrine.LEVEL[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? Component.translatable("cursedflow.need.both") : null;
+            if (why != null) Ui.text(g, why, x + w - 4, q + 4, 38, small, 2, Ui.SOFT);
+        }
     }
 
     static int grade(int l) { return l >= 85 ? 0 : l >= 60 ? 1 : l >= 40 ? 2 : l >= 20 ? 3 : 4; }

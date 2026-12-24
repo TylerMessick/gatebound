@@ -143,6 +143,8 @@ public final class Poses {
         return Mth.clamp(t / 3, 0, 1) * Mth.clamp((k.clip.length() - t) / 6, 0, 1);
     }
 
+    static boolean doing(int id, String move) { return TRACKS.get(id) instanceof Track k && k.move.equals(move); }
+
     static boolean busy(int id) {
         Track k = TRACKS.get(id);
         return k != null && k.clip != null && !k.move.equals("stance");

@@ -83,7 +83,9 @@ public final class Fight {
         if (!p.isAlive() || p.isSpectator()) return;
         Sorcerer s = data(p);
         State st = state(p);
+        if (what <= Net.BLOCK && Shrine.busy(p)) return;
         switch (what) {
+            case Net.TECH -> Shrine.cast(p, arg);
             case Net.STRIKE -> {
                 if (st.move != null) {
                     // the second press is the timing of a Black Flash: only the first one after the start counts
@@ -117,6 +119,12 @@ public final class Fight {
             }
             default -> {}
         }
+    }
+
+    static void stopMove(ServerPlayer p) {
+        State st = state(p);
+        st.move = null;
+        st.blocking = false;
     }
 
     static void flow(ServerPlayer p, int to) {
@@ -284,6 +292,15 @@ public final class Fight {
         s.dirty = true;
     }
 
+    /** A hit made of cursed energy, whatever kind it is. */
+    static void deal(ServerPlayer p, LivingEntity t, float damage, net.minecraft.world.damagesource.DamageSource by) {
+        cursed = true;
+        t.invulnerableTime = 0;
+        t.hurt(by, damage);
+        t.invulnerableTime = 0;
+        cursed = false;
+    }
+
     private static void blow(ServerPlayer p, LivingEntity t, float damage, boolean lit) {
         cursed = lit;
         t.invulnerableTime = 0;
@@ -293,7 +310,7 @@ public final class Fight {
     }
 
     /** Hit-stop: it hangs in place for a moment, then it flies. */
-    private static void hold(LivingEntity t, int ticks, Vec3 release) {
+    static void hold(LivingEntity t, int ticks, Vec3 release) {
         Hold h = HELD.computeIfAbsent(t, k -> new Hold());
         h.left = ticks;
         h.release = release;
@@ -313,6 +330,7 @@ public final class Fight {
     // ---------------------------------------------------------------- time
     @SubscribeEvent
     public void onTick(ServerTickEvent.Post e) {
+        Shrine.tick();
         for (Task t : List.copyOf(TASKS)) {
             if (--t.left > 0) continue;
             TASKS.remove(t);
@@ -363,6 +381,7 @@ public final class Fight {
                 st.combo++;
             }
         } else if (++st.idle > 14) st.combo = 0;
+        Shrine.tick(p);
         // the pool
         float drain = switch (s.flow) { case Sorcerer.OFF -> 0; case Sorcerer.FULL -> 0.16F; default -> 0.06F; } * s.waste();
         s.energy = Math.min(s.max(), s.energy + s.regen() * (s.flow == 0 ? 1.6F : 1) - (p.isCreative() ? 0 : drain));
@@ -410,8 +429,9 @@ public final class Fight {
             e.setCanceled(true);
             return;
         }
-        float k = switch (s.flow) { case Sorcerer.GUARD -> 0.55F - 0.004F * s.output; case Sorcerer.FULL -> 0.78F - 0.002F * s.output; case Sorcerer.FISTS, Sorcerer.LEGS -> 1.12F; default -> 1; };
-        if (e.getSource().is(DamageTypeTags.IS_FALL)) k = s.flow == Sorcerer.FISTS ? 1 : k;
+        float sure = Shrine.hurt(p, e.getAmount());
+        float k = sure * switch (s.flow) { case Sorcerer.GUARD -> 0.55F - 0.004F * s.output; case Sorcerer.FULL -> 0.78F - 0.002F * s.output; case Sorcerer.FISTS, Sorcerer.LEGS -> 1.12F; default -> 1; };
+        if (e.getSource().is(DamageTypeTags.IS_FALL)) k = s.flow == Sorcerer.FISTS ? sure : k;
         if (st.blocking && e.getSource().getSourcePosition() instanceof Vec3 from && from.subtract(p.position()).multiply(1, 0, 1).normalize().dot(p.getLookAngle()) > 0.1) {
             boolean parry = st.blockAge <= 5;
             k *= parry ? 0 : s.flow == Sorcerer.GUARD ? 0.3F : 0.45F;
@@ -441,8 +461,10 @@ public final class Fight {
     static void welcome(ServerPlayer p) {
         Sorcerer s = data(p);
         if (s.color == 0) s.color = Sorcerer.randomColor(p.getRandom());                              // once, for life
+        if (s.technique.isEmpty()) s.technique = Techniques.roll(p.getRandom());                     // once, for life
         s.flow = 0;
         s.dirty = true;
+        Shrine.refresh(p);
         body(p, s);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, Net.look(p, s));
     }
@@ -465,12 +487,16 @@ public final class Fight {
     public void onSeen(PlayerEvent.StartTracking e) { if (e.getEntity() instanceof ServerPlayer p && e.getTarget() instanceof ServerPlayer q) PacketDistributor.sendToPlayer(p, Net.look(q, data(q))); }
 
     @SubscribeEvent
-    public void onLeave(PlayerEvent.PlayerLoggedOutEvent e) { STATES.remove(e.getEntity().getUUID()); }
+    public void onLeave(PlayerEvent.PlayerLoggedOutEvent e) {
+        STATES.remove(e.getEntity().getUUID());
+        if (e.getEntity() instanceof ServerPlayer p) Shrine.leave(p);
+    }
 
     @SubscribeEvent
     public void onStop(ServerStoppedEvent e) {
         STATES.clear();
         TASKS.clear();
         HELD.clear();
+        Shrine.clear();
     }
 }

@@ -29,7 +29,9 @@ void main() {
         float ang = atan(c.y, c.x) * 34.;
         float line = step(.80, fract(sin(floor(ang) * 91.7 + floor(Time * 30.)) * 4375.5)) * smoothstep(.25, .6, length(c));
         float b = max(smoothstep(.40, .46, l), line);
-        if (Frame > 2.5) { // Black Flash: everything goes black, the shapes stay in red
+        if (Frame > 3.5) { // fire: the whole picture caught in its light
+            col = mix(vec3(.05, .006, .0), vec3(1., .50, .12), smoothstep(.10, .62, l + line * .3)) + vec3(1., .9, .6) * smoothstep(.70, .98, l) * .7;
+        } else if (Frame > 2.5) { // Black Flash: everything goes black, the shapes stay in red
             float r = max(smoothstep(.30, .62, l), line * .9);
             col = mix(vec3(.02, .0, .012), vec3(.93, .05, .09), r) + vec3(1., .75, .72) * smoothstep(.80, .97, l) * .8;
         } else col = Frame > 1.5 ? vec3(1. - b) * vec3(.93, .97, 1.) : vec3(b) * vec3(.93, .97, 1.);

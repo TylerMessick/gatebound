@@ -20,13 +20,16 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 
+import com.messickmedia.cursed.Shrine;
+
 /** Draws what hits leave in the air, then treats the picture. Nothing runs while nothing is happening. */
 final class Pipeline {
     private Pipeline() {}
 
-    static ShaderInstance thing, blade, bright, blur, grade;
+    static ShaderInstance domain, thing, blade, bright, blur, grade;
     private static TextureTarget copy, a1, a2, b1, b2;
-    private static int w, h;
+    private static TextureTarget ground, seen, mirror;                       // only there while a domain is open
+    private static int w, h, dw, dh;
 
     private static void size(RenderTarget main) {
         if (copy != null && w == main.width && h == main.height) return;
@@ -64,6 +67,43 @@ final class Pipeline {
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 
+    static float ss(float a, float b, float x) {
+        x = Mth.clamp((x - a) / (b - a), 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
+    static float radius(float t) {
+        if (t < Shrine.BURST) return 0;
+        if (t > Shrine.FADE) return 200 * (1 - ss(Shrine.FADE + 4, Shrine.END - 1, t));
+        float k = Mth.clamp((t - Shrine.BURST) / 24F, 0, 1);
+        return 0.6F + (float) Math.pow(k, 2.5) * 200;
+    }
+
+    private static boolean realm() { return Fx.domainTime() >= 0 && !Settings.low() && !Settings.pack() && domain != null && Fx.centre.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < 100; }
+
+    /** Remembers where the ground was before anything living is drawn, so the flood takes the one and spares the other. */
+    static void ground() {
+        if (!realm()) {
+            if (ground != null) for (TextureTarget t : new TextureTarget[]{ground, seen, mirror}) t.destroyBuffers();
+            ground = seen = mirror = null;
+            return;
+        }
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        if (ground != null && (dw != main.width || dh != main.height)) {
+            for (TextureTarget t : new TextureTarget[]{ground, seen, mirror}) t.destroyBuffers();
+            ground = null;
+        }
+        if (ground == null) {
+            dw = main.width;
+            dh = main.height;
+            ground = target(dw, dh, true);
+            seen = target(dw, dh, true);
+            mirror = target(dw / 2, dh / 2, true);
+        }
+        ground.copyDepthFrom(main);
+        main.bindWrite(true);
+    }
+
     static void render(Matrix4f view, Matrix4f proj, Camera camera) {
         if (!Fx.active() && !Flames.any() || blade == null || grade == null) return;
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
@@ -74,8 +114,65 @@ final class Pipeline {
         stack.identity();
         RenderSystem.applyModelViewMatrix();
         main.bindWrite(true);
-        cubes(view, proj, cam, now);
-        if (Flames.any() && Flames.shader != null) {
+        float t = Fx.domainTime(), time = now / 20F;
+        boolean realm = realm() && ground != null, cut = Fx.cutIn() && realm;
+        float r = realm ? radius(t) : 0;
+        Minecraft mc = Minecraft.getInstance();
+        RenderSystem.disableBlend();
+        if (t >= 0) {
+            Temple.load();
+            Vector3f fwd = Vec3.directionFromRotation(0, Fx.yaw).toVector3f();
+            Vector3f origin = new Vector3f((float) (Fx.centre.x - cam.x) + fwd.x * Temple.AWAY, (float) (Fx.centre.y - cam.y), (float) (Fx.centre.z - cam.z) + fwd.z * Temple.AWAY);
+            thing.safeGetUniform("Time").set(time);
+            if (!realm) {                                                    // no full-screen work: the building alone, standing in the world
+                RenderSystem.enableDepthTest();
+                RenderSystem.depthFunc(515);
+                RenderSystem.depthMask(true);
+                if (t > Shrine.RISE) Temple.draw(view, proj, thing, origin, Fx.yaw, t, false, 1);
+            } else {
+            boolean shrine = r > 30 && t > Shrine.RISE;
+            mirror.clear(Minecraft.ON_OSX);
+            if (shrine) {
+                mirror.bindWrite(true);
+                RenderSystem.enableDepthTest();
+                RenderSystem.depthFunc(515);
+                RenderSystem.depthMask(true);
+                Temple.draw(view, proj, thing, origin, Fx.yaw, t, true, 1);
+            }
+            copyColor(main, seen);
+            seen.copyDepthFrom(main);
+            main.bindWrite(true);
+            Matrix4f mat = new Matrix4f(proj).mul(view);
+            domain.safeGetUniform("Mat").set(mat);
+            domain.safeGetUniform("InvMat").set(new Matrix4f(mat).invert());
+            domain.safeGetUniform("Cam").set((float) (cam.x - Fx.centre.x), (float) (cam.y - Fx.centre.y), (float) (cam.z - Fx.centre.z));
+            domain.safeGetUniform("Fwd").set(fwd.x, fwd.z);
+            domain.safeGetUniform("Rad").set(r);
+            domain.safeGetUniform("Time").set(time);
+            domain.safeGetUniform("Wake").set(Mth.clamp((t - Shrine.RISE - 10) / 60F, 0, 1));
+            float ci = cut ? ss(0, 3, t) : 0, orb = cut ? ss(12, 28, t) * (t > 34 ? 1 - 0.86F * ss(34, 45, t) : 1) : 0;
+            var p = mc.player.getPosition(mc.getTimer().getGameTimeDeltaPartialTick(false));
+            domain.safeGetUniform("CutIn").set(ci);
+            domain.safeGetUniform("Orb").set(orb * (1 + 0.05F * Mth.sin(now * 2.2F)));
+            domain.safeGetUniform("Eyes").set(cut ? ss(9, 12, t) * (1 - ss(31, 35, t)) : 0);
+            domain.safeGetUniform("Caster").set((float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z));
+            domain.safeGetUniform("Look").set(fwd.x, 0, fwd.z);
+            RenderSystem.setShaderTexture(0, seen.getColorTextureId());
+            RenderSystem.setShaderTexture(1, seen.getDepthTextureId());
+            RenderSystem.setShaderTexture(2, mirror.getColorTextureId());
+            RenderSystem.setShaderTexture(3, ground.getDepthTextureId());
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(519);
+            RenderSystem.depthMask(true);
+            full(domain);
+            RenderSystem.depthFunc(515);
+            if (shrine) Temple.draw(view, proj, thing, origin, Fx.yaw, t, false, 1);
+            }
+        }
+        main.bindWrite(true);
+        if (!cut) {
+            cubes(view, proj, cam, now, r);
+            if (Flames.any() && Flames.shader != null) {
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(1, 771, 1, 771);
             RenderSystem.enableDepthTest();
@@ -85,9 +182,10 @@ final class Pipeline {
             Flames.pour(b);
             draw(b.build(), view, proj, Flames.shader);
         }
-        blades(view, proj, camera, cam, now);
+            blades(view, proj, camera, cam, now);
+        }
         boolean frame = now < Fx.frameUntil;
-        if (!Settings.low() && !Settings.pack() && (frame || Fx.kick > 0.06F || Settings.high() && Fx.active())) post(main, now, frame);
+        if (!Settings.low() && !Settings.pack() && (frame || realm || Fx.kick > 0.06F || Settings.high() && Fx.active())) post(main, now, frame, t, cut, realm);
         stack.popMatrix();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.depthMask(true);
@@ -116,11 +214,13 @@ final class Pipeline {
     }
 
     /** Chunks of ground: thrown, tumbling, bouncing once. */
-    private static void cubes(Matrix4f view, Matrix4f proj, Vec3 cam, float now) {
+    private static void cubes(Matrix4f view, Matrix4f proj, Vec3 cam, float now, float r) {
         if (Fx.CUBES.isEmpty()) return;
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.disableCull();
+        thing.safeGetUniform("Mode").set(r > 12 ? 3F : 2F);
+        thing.safeGetUniform("Origin").set(0F, 0F, 0F);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_NORMAL);
         for (Fx.Cube c : Fx.CUBES) {
             float q = now - c.start();
@@ -171,7 +271,7 @@ final class Pipeline {
     private static Vector3f turn(Vector3f right, Vector3f up, float a) { return new Vector3f(right).mul(Mth.cos(a)).add(new Vector3f(up).mul(Mth.sin(a))); }
 
     private static void blades(Matrix4f view, Matrix4f proj, Camera camera, Vec3 cam, float now) {
-        if (Fx.SLASHES.isEmpty() && Fx.RINGS.isEmpty() && Fx.SPARKS.isEmpty() && Fx.FLASHES.isEmpty()) return;
+        if (Fx.SLASHES.isEmpty() && Fx.RINGS.isEmpty() && Fx.SPARKS.isEmpty() && Fx.FLASHES.isEmpty() && Fx.CUTS.isEmpty() && Fx.WEBS.isEmpty() && Fx.BOLTS.isEmpty() && Fx.BLASTS.isEmpty()) return;
         Vector3f right = new Vector3f(camera.getLeftVector()).negate(), up = new Vector3f(camera.getUpVector()), to = new Vector3f(camera.getLookVector()).negate();
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(1, 771, 1, 771);
@@ -187,6 +287,28 @@ final class Pipeline {
             if (s.angle() > 1.4F && s.angle() < 1.8F) x = new Vector3f(0, -1, 0);
             Vector3f c = s.at().subtract(cam).toVector3f().add(new Vector3f(f).mul(s.len() * 0.12F * k));
             quad(b, c, x, f, s.len(), s.len() * 0.8F, Math.min(1, 0.35F + q / 1.6F), 1 - k * k, 0, s.color(), 1 - 0.75F * k);
+        }
+        for (Fx.Cut s : Fx.CUTS) {
+            float q = now - s.start();
+            if (q < 0) continue;
+            float k = q / s.life();
+            Vector3f c = s.at().add(s.v().scale(Math.min(q, s.life()))).subtract(cam).toVector3f(), x = s.axis().toVector3f(), y = new Vector3f(x).cross(new Vector3f(c).normalize());
+            if (y.lengthSquared() < 0.01F) continue;
+            y.normalize();
+            // there in a tick, swells, then closes to a hairline
+            float open = q < 1.2F ? 0.55F + 0.75F * q / 1.2F : k < 1 ? 1.3F * (float) Math.pow(1 - k, 1.5) + 0.10F : 0.10F, life = k < 1 ? 1 : 1 - (q - s.life()) / 6F;
+            boolean flies = s.v().lengthSqr() > 0;
+            if (flies) {
+                open = 1;
+                life = Math.min(1, 1.6F - 1.6F * k);
+                if (life > 0) quad(b, c, x, s.v().normalize().toVector3f(), s.len() * 0.62F, s.len() * 0.42F, 1, life * 0.9F, 0, s.color(), 0.55F);
+            }
+            if (life > 0) quad(b, c, x, y, s.len() / 2, s.width() * 1.9F * open, flies ? 1 : q / 1.2F, life, 0.35F, s.color());
+        }
+        for (Fx.Web s : Fx.WEBS) {
+            float q = now - s.start(), k = q / s.life();
+            if (q < 0 || k > 1) continue;
+            quad(b, s.at().subtract(cam).toVector3f(), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), s.size(), s.size(), 1 - (float) Math.pow(1 - Math.min(1, q / 6), 2), 1 - Mth.clamp((k - 0.45F) / 0.55F, 0, 1), 0.6F, s.color());
         }
         for (Fx.Ring s : Fx.RINGS) {
             float k = (now - s.start()) / s.life();
@@ -249,7 +371,7 @@ final class Pipeline {
     /** The flame a charged blow leaves at the place it landed. */
     private static void fire(Matrix4f view, Matrix4f proj, Vec3 cam, float now, Vector3f right, Vector3f up, Vector3f to, java.util.Random r) {
         if (Flames.shader == null) return;
-        if (Fx.SPARKS.stream().allMatch(s -> s.color() == 0xFFFFFF || now < s.start() || now > s.start() + 9)) return;
+        if (Fx.BOLTS.isEmpty() && Fx.BLASTS.isEmpty() && Fx.SPARKS.stream().allMatch(s -> s.color() == 0xFFFFFF || now < s.start() || now > s.start() + 9)) return;
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         for (Fx.Spark s : Fx.SPARKS) {
             float q = now - s.start(), k = q / 9;
@@ -257,6 +379,25 @@ final class Pipeline {
             float z = s.size() * (s.style() == 0 ? 0.80F : 1.05F) * (Minecraft.getInstance().options.getCameraType().isFirstPerson() ? 0.75F : 1);
             Vector3f p = s.at().subtract(cam).toVector3f().add(new Vector3f(to).mul(-0.1F));
             Flames.tongue(b, p, up, right, z, z * 2, 0.5F, s.color(), s.seed(), 100, 1 - k);
+        }
+        for (Fx.Blast s : Fx.BLASTS) {                                                  // one great pillar with its two shoulders
+            float q = now - s.start(), k = q / s.life();
+            if (q < 0 || k > 1) continue;
+            float grow = 1 - (float) Math.pow(1 - Math.min(1, q / 5), 3), z = s.size() * grow * (1 + 0.12F * k), life = 1 - k * k;
+            Vector3f p = s.at().subtract(cam).toVector3f(), side = new Vector3f(right.x, 0, right.z).normalize(), y = new Vector3f(0, 1, 0);
+            for (int i = -1; i <= 1; i += 2) Flames.tongue(b, new Vector3f(p).add(new Vector3f(side).mul(i * z * 0.62F)), y, side, z * 0.55F, z * 1.35F, 0.05F, s.color(), s.seed() + 5 + i, 0, life);
+            Flames.tongue(b, p, y, side, z * 0.92F, z * 2.5F, 0.04F, s.color(), s.seed(), 0, life);
+            Flames.tongue(b, new Vector3f(p).add(new Vector3f(to).mul(0.4F)), y, side, z * 0.42F, z * 1.6F, 0.04F, 0xFFD070, s.seed() + 20, 0, life);
+        }
+        for (Fx.Bolt s : Fx.BOLTS) {
+            float q = now - s.start();
+            if (q < 0) continue;
+            Vector3f p = s.at().add(s.v().scale(q)).subtract(cam).toVector3f(), back = s.v().normalize().scale(-1).toVector3f(), side = new Vector3f(back).cross(new Vector3f(p).normalize());
+            if (side.lengthSquared() < 0.0004F) side.set(right);
+            side.normalize();
+            float len = Math.min(7, 1.5F + (float) s.v().length() * q);
+            Flames.tongue(b, p, back, side, 0.75F, len, 0.06F, Shrine.FIRE, 7, 0, 1);
+            Flames.tongue(b, p, back, side, 0.34F, len * 0.62F, 0.03F, 0xFFE08A, 21, 0, 1);
         }
         draw(b.build(), view, proj, Flames.shader);
     }
@@ -274,17 +415,20 @@ final class Pipeline {
         }
     }
 
-    private static void post(RenderTarget main, float now, boolean frame) {
+    private static void post(RenderTarget main, float now, boolean frame, float t, boolean cut, boolean realm) {
         size(main);
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableBlend();
         copyColor(main, copy);
-        boolean glow = Settings.high();
+        boolean glow = Settings.high() || realm, inside = realm && t >= Shrine.BURST + 6 && t < Shrine.FADE + 10, full = inside && radius(t) > 150;
+        float flash = 0;
+        if (realm && t >= Shrine.BURST && t < Shrine.BURST + 5) flash = 0.35F * (1 - (t - Shrine.BURST) / 5);
+        if (realm && t >= Shrine.LAST + 3 && t < Shrine.LAST + 9) flash = 0.5F * (1 - (t - Shrine.LAST - 3) / 6);
         if (glow) {
             a2.bindWrite(true);
             RenderSystem.setShaderTexture(0, copy.getColorTextureId());
-            bright.safeGetUniform("Cut").set(0.93F);
+            bright.safeGetUniform("Cut").set(cut ? 0.35F : full ? 0.60F : 0.93F);
             full(bright);
             blurInto(a2, a1, a2, 2);
             blurInto(a1, b1, b2, 1);
@@ -293,11 +437,11 @@ final class Pipeline {
         RenderSystem.setShaderTexture(0, copy.getColorTextureId());
         RenderSystem.setShaderTexture(1, a1.getColorTextureId());
         RenderSystem.setShaderTexture(2, b1.getColorTextureId());
-        grade.safeGetUniform("Glow").set(glow ? 0.34F * Mth.clamp(Fx.kick * 6, 0, 1) : 0F);
-        grade.safeGetUniform("Flash").set(0F);
+        grade.safeGetUniform("Glow").set(cut ? 0.7F : full ? 0.50F : glow ? 0.34F * Mth.clamp(Fx.kick * 6, 0, 1) : 0F);
+        grade.safeGetUniform("Flash").set(flash);
         grade.safeGetUniform("Impact").set(Mth.clamp(Fx.kick, 0, 1));
-        grade.safeGetUniform("Frame").set(frame ? Fx.frameRed ? 3F : 2F : 0F);
-        grade.safeGetUniform("Vig").set(0F);
+        grade.safeGetUniform("Frame").set(frame ? (float) Fx.frame : 0F);
+        grade.safeGetUniform("Vig").set(inside ? 0.5F : 0F);
         grade.safeGetUniform("Time").set(now / 20F);
         full(grade);
     }

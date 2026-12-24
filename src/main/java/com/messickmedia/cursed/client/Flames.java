@@ -49,7 +49,9 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
 
     @Override
     public void render(PoseStack ps, MultiBufferSource b, int light, AbstractClientPlayer e, float swing, float amount, float pt, float age, float yaw, float pitch) {
-        if (!open || e.isInvisible() || !(Fx.LOOKS.get(e.getId()) instanceof Net.Look l) || l.flow() == Sorcerer.OFF || shader == null) return;
+        if (!open || e.isInvisible() || !(Fx.LOOKS.get(e.getId()) instanceof Net.Look l) || shader == null) return;
+        boolean bow = Poses.doing(e.getId(), "arrow") && Poses.progress(e.getId()) < 28.4F;
+        if (l.flow() == Sorcerer.OFF && !bow || Fx.cutIn() && Fx.caster == e.getId()) return;
         var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
         double far = cam.getPosition().distanceTo(e.position());
         if (far > 64) return;
@@ -62,6 +64,10 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
         PlayerModel<AbstractClientPlayer> m = getParentModel();
         float heat = Poses.heat(e.getId()), more = l.zone() ? 1.25F : 1;
         String g = Poses.glow(e.getId());
+        if (bow) {
+            bow(ps, m, Poses.progress(e.getId()));
+            return;
+        }
         int f = l.flow(), seed = e.getId() * 13 % 53;
         boolean blade = com.messickmedia.cursed.Fight.blade(e);
         if (f == Sorcerer.FULL && !Poses.inside) spot(ps, m.body, 6, 0.98F * more, 2.75F * more * (1 + heat * 0.12F), 0.36F, l.color(), seed);
@@ -80,6 +86,33 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
     private static void leg(PoseStack ps, ModelPart p, float k, int color, int seed) { spot(ps, p, 9.2F, 0.35F * k, 1.02F * k, 0.27F, color, seed); }
 
     private static final Vector3f A = new Vector3f(), B = new Vector3f();
+
+    /** Fire pulled out between his hands until it is an arrow. */
+    private static void bow(PoseStack ps, PlayerModel<?> m, float t) {
+        float k = Mth.clamp((t - 3) / 18, 0, 1);
+        if (k <= 0) return;
+        ps.pushPose();
+        m.rightArm.translateAndRotate(ps);
+        Bend.follow(ps, m.rightArm);
+        ps.last().pose().transformPosition(-1 / 16F, 10 / 16F, 0, A);
+        ps.popPose();
+        ps.pushPose();
+        m.leftArm.translateAndRotate(ps);
+        Bend.follow(ps, m.leftArm);
+        ps.last().pose().transformPosition(1 / 16F, 11 / 16F, 0, B);
+        ps.popPose();
+        Vector3f d = new Vector3f(B).sub(A);
+        float l = d.length();
+        if (l < 0.05F) return;
+        d.div(l);
+        Vector3f tip = new Vector3f(B).add(new Vector3f(d).mul(0.75F * k)), side = new Vector3f(d).cross(new Vector3f(P.set(B)).normalize());
+        if (side.lengthSquared() < 0.0004F) side.set(RIGHT);
+        side.normalize();
+        LIT.add(new Tongue(tip, new Vector3f(d).negate(), side, 0.30F + 0.22F * k, (l + 1.3F) * (0.7F + 0.5F * k), 0.05F, com.messickmedia.cursed.Shrine.FIRE, 7, 0));
+        LIT.add(new Tongue(new Vector3f(tip), new Vector3f(d).negate(), side, 0.13F + 0.10F * k, (l + 0.5F) * (0.6F + 0.4F * k), 0.04F, 0xFFE08A, 21, 0));
+        LIT.add(new Tongue(new Vector3f(B), new Vector3f(UP), new Vector3f(RIGHT), 0.42F * k, 1.15F * k, 0.3F, com.messickmedia.cursed.Shrine.FIRE, 30, 0));
+        LIT.add(new Tongue(new Vector3f(A), new Vector3f(UP), new Vector3f(RIGHT), 0.34F * k, 0.9F * k, 0.3F, com.messickmedia.cursed.Shrine.FIRE, 44, 0));
+    }
 
     /** What he holds takes the energy too: one sheet of fire from the guard to the tip. */
     private static void blade(PoseStack ps, ModelPart p, float h, int color, int seed) {
