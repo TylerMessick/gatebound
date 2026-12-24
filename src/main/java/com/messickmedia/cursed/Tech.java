@@ -66,7 +66,7 @@ public final class Tech {
         long now = p.level().getGameTime();
         int[] left = new int[Kit.COUNT];
         for (int i = 0; i < Kit.COUNT; i++) left[i] = (int) Math.max(0, st.ready[k.ordinal()][i] - now);
-        return new Net.Tech(k.ordinal(), left, st.full[k.ordinal()].clone(), shut(p, k), (int) Math.max(0, Math.max(st.burnt, st.sealed) - now), st.chant, st.infinity, st.aloft ? st.air : 0, Fight.data(p).jackpot);
+        return new Net.Tech(k.ordinal(), left, st.full[k.ordinal()].clone(), shut(p, k), (int) Math.max(0, Math.max(st.burnt, st.sealed) - now), st.chant, st.infinity, st.gliding ? -1 : st.aloft ? st.air : 0, Fight.data(p).jackpot);
     }
 
     static void cast(ServerPlayer p, int slot) {

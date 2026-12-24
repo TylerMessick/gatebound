@@ -42,7 +42,7 @@ public final class Gamble {
     public static final int JACKPOT = 5020;
     public static final int BURST = 8, CHANCES = 3, RUN = 84;
     /** How often each scenario pays: Transit Card, Seat Struggle, Potty Emergency, Friday Night Final Train. */
-    private static final float[] ODDS = {0, 0.18F, 0.32F, 0.38F, 0.80F};
+    private static final float[] ODDS = {0, 0.08F, 0.16F, 0.20F, 0.60F};
     private static final double RADIUS = 17;
 
     private static final class Machine {
@@ -65,7 +65,7 @@ public final class Gamble {
 
     static int color(RandomSource r) {
         float f = r.nextFloat();
-        return f < 0.12F ? STEEL : f < 0.56F ? GREEN : f < 0.85F ? RED : f < 0.985F ? GOLD : RAINBOW;
+        return f < 0.14F ? STEEL : f < 0.64F ? GREEN : f < 0.92F ? RED : f < 0.99F ? GOLD : RAINBOW;
     }
 
     static void cast(ServerPlayer p, State st, int slot) {
@@ -141,7 +141,7 @@ public final class Gamble {
             int c = omen(p, 0);
             Vec3 d = p.getLookAngle();
             Fight.snd(l, p.position(), "ball_shot", 1, 0.9 + 0.08 * c);
-            launch(p, p.getEyePosition().add(0, -0.35, 0).add(d.scale(0.9)), d.scale(1.75).add(0, 0.03, 0), c, 0.27, 5.4F, 5, 0.022);
+            launch(p, p.getEyePosition().add(0, -0.35, 0).add(d.scale(0.9)), d.scale(1.75).add(0, 0.03, 0), c, 0.27, 4.2F, 3, 0.022);
         });
     }
 
@@ -158,7 +158,7 @@ public final class Gamble {
             Fight.in(8 + i * 2, () -> {
                 int k = first ? omen(p, 0) : color(l.random);
                 double q = l.random.nextDouble() * Math.PI * 2, r = Math.sqrt(l.random.nextDouble()) * 3.4;
-                launch(p, c.add(Math.cos(q) * r, 9 + l.random.nextDouble() * 2, Math.sin(q) * r), new Vec3((l.random.nextDouble() - 0.5) * 0.2, -1.1, (l.random.nextDouble() - 0.5) * 0.2), k, 0.30, 3.7F, 4, 0.05);
+                launch(p, c.add(Math.cos(q) * r, 9 + l.random.nextDouble() * 2, Math.sin(q) * r), new Vec3((l.random.nextDouble() - 0.5) * 0.2, -1.1, (l.random.nextDouble() - 0.5) * 0.2), k, 0.30, 2.6F, 3, 0.05);
                 Fight.snd(l, c, "ball_shot", 0.5, 0.8 + l.random.nextFloat() * 0.5);
             });
         }
@@ -392,7 +392,7 @@ public final class Gamble {
                 }
                 float f = r.nextFloat();
                 m.at = sure ? 4 : switch (Math.max(0, m.best)) { case STEEL -> 1; case GREEN -> f < 0.7F ? 1 : 2; case RED -> f < 0.25F ? 1 : f < 0.6F ? 2 : f < 0.93F ? 3 : 4; default -> f < 0.45F ? 3 : 4; };
-                float odds = ODDS[m.at] + Math.min(0.12F, 0.03F * (m.count - 1));
+                float odds = ODDS[m.at] + Math.min(0.08F, 0.02F * (m.count - 1));
                 if (m.boost == 1) odds = Math.max(odds, 0.75F);
                 m.win = sure || r.nextFloat() < odds;
                 int d = r.nextInt(7);

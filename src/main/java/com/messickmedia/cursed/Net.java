@@ -78,8 +78,8 @@ public final class Net {
     /** What his technique can do right now. */
     public record Tech(int kit, int[] left, int[] full, int shut, int burnt, int chant, boolean infinity, int air, int jackpot) implements CustomPacketPayload {
         public static final Type<Tech> TYPE = new Type<>(CursedFlow.id("tech"));
-        public static final StreamCodec<FriendlyByteBuf, Tech> CODEC = StreamCodec.of((b, q) -> { b.writeByte(q.kit); b.writeVarIntArray(q.left); b.writeVarIntArray(q.full); b.writeByte(q.shut); b.writeVarInt(q.burnt); b.writeVarInt(q.chant); b.writeBoolean(q.infinity); b.writeVarInt(q.air); b.writeVarInt(q.jackpot); },
-                b -> new Tech(b.readByte(), b.readVarIntArray(), b.readVarIntArray(), b.readByte(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt()));
+        public static final StreamCodec<FriendlyByteBuf, Tech> CODEC = StreamCodec.of((b, q) -> { b.writeByte(q.kit); b.writeVarIntArray(q.left); b.writeVarIntArray(q.full); b.writeByte(q.shut); b.writeVarInt(q.burnt); b.writeVarInt(q.chant); b.writeBoolean(q.infinity); b.writeShort(q.air); b.writeVarInt(q.jackpot); },
+                b -> new Tech(b.readByte(), b.readVarIntArray(), b.readVarIntArray(), b.readByte(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readShort(), b.readVarInt()));
 
         public Kit moves() { return kit < 0 ? null : Kit.values()[kit]; }
 

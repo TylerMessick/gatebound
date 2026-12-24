@@ -84,7 +84,7 @@ public final class Fx {
     static int reelAt;
     /** Where the reels are, in symbols, and how fast they go. */
     static final float[] SPIN = new float[3], SPINO = new float[3], FROM = new float[3], TO = new float[3];
-    private static final int[] STOPS = new int[3];
+    private static final int[] STOPS = new int[3], SINCE = new int[3];
     static float heat, heatO;
 
     public static void reel(Net.Reel q) {
@@ -95,6 +95,7 @@ public final class Fx {
                 else if (STOPS[i] == 0) {                                                       // from wherever it is, on to where it has to be
                     STOPS[i] = q.phase() == Gamble.SCENE && i == 2 ? q.ticks() - 2 : 7 + i * 7;
                     FROM[i] = SPIN[i];
+                    SINCE[i] = ticks;
                     float turns = q.phase() == Gamble.SCENE && i == 2 ? 28 : 7;
                     TO[i] = (float) Math.floor(SPIN[i] / 7) * 7 + 7 + turns + q.digits()[i];
                 }
@@ -112,7 +113,7 @@ public final class Fx {
             if (reel == null) continue;
             if (STOPS[i] == 0) SPIN[i] += 0.62F + 0.05F * i;
             else {
-                float k = Mth.clamp((ticks - reelAt) / (float) STOPS[i], 0, 1);
+                float k = Mth.clamp((ticks - SINCE[i]) / (float) STOPS[i], 0, 1);
                 k = 1 - (float) Math.pow(1 - k, i == 2 && reel.phase() != Gamble.MISS ? 2.6 : 2);
                 SPIN[i] = Mth.lerp(k, FROM[i], TO[i]);
             }
@@ -347,6 +348,11 @@ public final class Fx {
         }
         DOORS.removeIf(d -> ticks - d.start() > d.life() + 8);
         turn();
+        if (tech.air() < 0 && me != null && !me.onGround() && !me.isInWater()) {              // down like a leaf, and he may steer it
+            Vec3 v = me.getDeltaMovement();
+            if (v.y < -0.13) me.setDeltaMovement(v.x, v.y + (-0.13 - v.y) * 0.5, v.z);
+            if (me.zza > 0) me.setDeltaMovement(me.getDeltaMovement().add(Vec3.directionFromRotation(0, me.getYRot()).scale(0.022)));
+        }
         if (ticks % 10 == 0) Song.look();
         GONE.values().removeIf(u -> u <= ticks);
         CHAINS.values().removeIf(c -> c.until() <= ticks || c.until() - ticks < 30 && ticks > c.until() - 4 && Minecraft.getInstance().level.getEntity(c.entity()) == null);

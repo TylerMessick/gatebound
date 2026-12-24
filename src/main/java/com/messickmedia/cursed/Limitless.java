@@ -159,14 +159,14 @@ public final class Limitless {
                 } else if (st.air == 100) Tech.no(p, "air");
             } else if (p.onGround() && !st.infinity) fly(p, st, false);
         } else if (his && st.infinity && st.air >= AIR / 2 && p.onGround()) fly(p, st, true);      // rested, and it carries him again
-        if (p.onGround()) {
-            st.air = Math.min(AIR, st.air + 4);
+        if (p.onGround()) st.air = Math.min(AIR, st.air + 4);
+        if (st.gliding && (p.onGround() || p.isInWater() || !p.isAlive())) {
             st.gliding = false;
+            st.dirty = true;
         }
         if (st.gliding) {
             p.fallDistance = 0;
-            if (p.isInWater() || !p.isAlive()) st.gliding = false;
-            else p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 8, 0, false, false, false));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 8, 0, false, false, false));
         }
     }
 

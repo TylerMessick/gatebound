@@ -172,7 +172,7 @@ vec3 reel(vec2 p, float pos, float blur, vec3 lamp) {                           
     for (int i = 0; i < 9; i++) {
         if (blur < .03 && i > 0) break;
         m += 1.;
-        float s = pos + a / 1.25 + (blur < .03 ? 0. : float(i) / 8. - .5) * blur, id = mod(floor(s + .5), 7.);
+        float s = pos + a / 1.25 + (blur < .03 ? 0. : (float(i) + h2(p * 311.)) / 9. - .5) * blur, id = mod(floor(s + .5), 7.);
         vec2 q = vec2(p.x * 1.05, (fract(s + .5) - .5) * 2.75);
         float d = digit(q, int(id));
         ink += smoothstep(.165, .135, d);
