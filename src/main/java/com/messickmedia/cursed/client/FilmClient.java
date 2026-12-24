@@ -48,6 +48,7 @@ import com.messickmedia.cursed.Move;
 import com.messickmedia.cursed.Shrine;
 import com.messickmedia.cursed.Gamble;
 import com.messickmedia.cursed.Heaven;
+import com.messickmedia.cursed.Idle;
 import com.messickmedia.cursed.Limitless;
 import com.messickmedia.cursed.Sorcerer;
 import com.messickmedia.cursed.Tech;
@@ -460,6 +461,42 @@ public final class FilmClient {
         step(40, () -> server(p -> { double fell = step0.y - p.getY(); ok(fell > 2 && fell < 7, "slowly: " + fell + " blocks in 2 seconds"); p.connection.teleport(p.getX(), stage.getY() + 6, p.getZ(), yaw, 0); }));
         step(100, () -> server(p -> ok(p.onGround() && !Tech.film(p, 8) && p.getHealth() == p.getMaxHealth(), "and lands unhurt: " + p.getHealth())));
         step(2, () -> server(p -> { place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
+        // ---- Idle Transfiguration
+        part = "idle";
+        Set clay = (p, s) -> { p.serverLevel().getEntitiesOfClass(com.messickmedia.cursed.curse.Remade.class, new AABB(stage).inflate(60)).forEach(net.minecraft.world.entity.Entity::discard); s.technique = Idle.ID; s.eyes = false; s.jackpot = 0; s.form = 0; s.souls = 10; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x86A4FF; s.dirty = true; Fight.film(p); Tech.film(p); };
+        film("soul_touch", new double[]{-74, 4.6, 0.6, 2.6}, 1, (p, s) -> { clay.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{5, 0}); }, 118, p -> ok(lost() > 65, "three touches and it gives way: " + lost()), 3, (Runnable) () -> act(Net.TECH, Idle.TOUCH), 42, (Runnable) () -> act(Net.TECH, Idle.TOUCH), 81, (Runnable) () -> act(Net.TECH, Idle.TOUCH));
+        film("arm_blade", new double[]{-128, 4.8, 1.2, 1.8}, 0, (p, s) -> { clay.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{4, -1.6}, new double[]{4.6, 0.4}, new double[]{4, 2.2}); }, 34, p -> ok(hurt() == 3, "one sweep, three of them: " + lost()), 3, (Runnable) () -> act(Net.TECH, Idle.BLADE));
+        film("stored_souls", new double[]{-112, 6.4, 1.3, 3.6}, 0, (p, s) -> { clay.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{9, 0}); }, 120, p -> ok(lost() > 15 && Fight.data(p).souls == 7, "they fight for him: " + lost() + ", " + Fight.data(p).souls), 3, (Runnable) () -> act(Net.TECH, Idle.SOULS));
+        film("reshape", new double[]{-40, 3.4, 0.5, 0.2}, 0, (p, s) -> { clay.up(p, s); p.setHealth(12); }, 40, p -> ok(p.getHealth() > 20, "whole again: " + p.getHealth()), 4, (Runnable) () -> act(Net.TECH, Idle.RESHAPE));
+        film("body_repel", new double[]{-122, 6.8, 1.7, 4.4}, 0, (p, s) -> { clay.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0.4}, new double[]{12, -0.5}); }, 62, p -> ok(hurt() == 2 && lost() > 70, "body repel: " + lost()), 1, (Runnable) () -> server(p -> turn(p, 0)), 4, (Runnable) () -> act(Net.TECH, Idle.REPEL));
+        film("isomer", new double[]{-104, 6.6, 1.3, 3.4}, 0, (p, s) -> { clay.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{8, 0}); }, 120, p -> ok(lost() > 40, "two in one: " + lost()), 3, (Runnable) () -> act(Net.TECH, Idle.ISOMER));
+        film("true_form", new double[]{-52, 4.4, 0.7, 0.8}, 0, (p, s) -> { clay.up(p, s); s.zone = 600; Fight.film(p); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{3.2, 0}); }, 92, p -> ok(Fight.data(p).form > 600 && lost() > 20, "his own shape: " + Fight.data(p).form + ", " + lost()), 4, (Runnable) () -> act(Net.TECH, Idle.RESHAPE), 40, (Runnable) () -> act(Net.TECH, Idle.BLADE), 64, (Runnable) FilmClient::strike, 72, (Runnable) FilmClient::strike);
+        film("palms", OWN, 0, (p, s) -> { clay.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{6, -2.2}, new double[]{7, 2.4}, new double[]{10, 0.4}, new double[]{60, 0}); }, Idle.P_END + 10, p -> {
+            ok(wave.stream().filter(e -> e.getMaxHealth() - e.getHealth() > 60).count() == 3 && wave.get(3).getMaxHealth() - wave.get(3).getHealth() < 3, "in his hands, and nobody else: " + lost());
+            ok(!Idle.inDomain(p) && Tech.film(p, 3), "hands open again, burnt out");
+        }, 3, (Runnable) () -> act(Net.TECH, Idle.DOMAIN));
+        // ---- its rules
+        step(4, () -> {
+            rate(20);
+            view = null;
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            server(p -> { place(p); clay.up(p, Fight.data(p)); Fight.data(p).souls = 1; Tech.film(p); wave(p, CursedFlow.GAUNT.get(), false, 200, new double[]{5, 0}); });
+        });
+        step(5, () -> act(Net.TECH, Idle.REPEL));
+        step(30, () -> server(p -> {
+            ok(lost() == 0, "no body repel without the souls for it");
+            float h = p.getHealth();
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().mobAttack(wave.get(0)), 10);
+            float soft = h - p.getHealth();
+            p.setHealth(h);
+            ok(soft < 7.6 && soft > 5, "a plain blow is not felt much: " + soft);
+            wave.get(0).hurt(p.damageSources().playerAttack(p), 9999);
+            ok(Fight.data(p).souls == 2, "who dies near him is his: " + Fight.data(p).souls);
+        }));
+        step(6, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
+        step(6, () -> { still("idle"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
+        step(2, () -> server(p -> { place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
         // ---- what cannot be seen
         step(4, () -> {
             rate(20);

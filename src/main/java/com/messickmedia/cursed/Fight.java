@@ -69,6 +69,20 @@ public final class Fight {
 
     public static Sorcerer data(Player p) { return p.getData(CursedFlow.SORCERER); }
     private static State state(Player p) { return STATES.computeIfAbsent(p.getUUID(), k -> new State()); }
+    public static void later(int ticks, Runnable r) { in(ticks, r); }
+
+    /** Who one of his would go for: whatever is hostile, and whoever he may fight. */
+    public static boolean enemy(ServerPlayer p, LivingEntity t) { return foe(p, t) && (t instanceof Enemy || t instanceof Player || t == p.getLastHurtMob() || t == p.getLastHurtByMob()); }
+
+    public static void byRemade(ServerPlayer p, LivingEntity it, LivingEntity t, float damage, boolean big) {
+        Vec3 f = t.position().subtract(it.position()).multiply(1, 0, 1).normalize(), at = t.getBoundingBox().getCenter();
+        hold(t, big ? 5 : 3, f.scale(big ? 0.8 : 0.25).add(0, big ? 0.3 : 0.1, 0));
+        deal(p, t, damage * data(p).power(), p.damageSources().playerAttack(p));
+        Net.cue(p.serverLevel(), Net.SPARK, t.getId(), at, big ? 1.8 : 1, f.x, f.z, big ? 1 : 0, big ? Idle.C_SOUL : 0xFFFFFF);
+        if (big) Net.cue(p.serverLevel(), Net.SHAKE, 0, at, 0.35, 0, 0, 0, 0);
+        snd(p.serverLevel(), at, big ? "hit_heavy" : "hit", 0.9, 0.9 + p.getRandom().nextFloat() * 0.2);
+    }
+
     static void in(int ticks, Runnable r) { TASKS.add(new Task(ticks, r)); }
 
     static void snd(ServerLevel l, Vec3 at, String name, double vol, double pitch) {
@@ -76,6 +90,7 @@ public final class Fight {
         l.playSound(null, at.x, at.y, at.z, CursedFlow.sound(name), SoundSource.PLAYERS, (float) vol, (float) pitch); }
 
     static boolean foe(LivingEntity p, LivingEntity t) {
+        if (t instanceof com.messickmedia.cursed.curse.Remade m && m.owner() == p) return false;
         if (t == p || !t.isAlive() || t.isSpectator() || t instanceof AbstractVillager || t instanceof TamableAnimal a && a.isTame()) return false;
         return !(t instanceof Player q) || !q.isCreative() && (!(p instanceof Player me) || me.canHarmPlayer(q));
     }
@@ -253,7 +268,7 @@ public final class Fight {
             s.forceFlash = false;
             s.close = flash ? 0 : timed ? s.close + 1 : s.close;
         }
-        float hard = lit && Gamble.has(p) ? force * 1.12F : force;                              // it catches on whatever it touches
+        float hard = lit && Gamble.has(p) ? force * 1.12F : s.form > 0 ? force * 1.25F : force;                              // it catches on whatever it touches
         boolean late = lit && !flash && m.limb == 'H' && s.late();
         int stop = flash ? 13 : m.stop + (lit ? 2 : 0);
         for (LivingEntity t : hits) {
@@ -443,7 +458,7 @@ public final class Fight {
     /** What the energy does to the body it runs through. */
     static void body(ServerPlayer p, Sorcerer s) {
         boolean heaven = Heaven.has(p);
-        double legs = heaven ? 1.15 : s.flow == Sorcerer.LEGS ? 1 : s.flow == Sorcerer.FULL ? 0.6 : 0;
+        double legs = heaven ? 1.15 : s.form > 0 ? 1 : s.flow == Sorcerer.LEGS ? 1 : s.flow == Sorcerer.FULL ? 0.6 : 0;
         set(p, Attributes.MOVEMENT_SPEED, "legs", legs * (0.30 + 0.004 * s.output), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(p, Attributes.JUMP_STRENGTH, "jump", legs * 0.22, AttributeModifier.Operation.ADD_VALUE);
         set(p, Attributes.SAFE_FALL_DISTANCE, "fall", heaven ? 60 : legs * 12, AttributeModifier.Operation.ADD_VALUE);
@@ -474,7 +489,7 @@ public final class Fight {
             e.setCanceled(true);
             return;
         }
-        float open = Tech.hurt(p, e.getAmount());
+        float open = Tech.hurt(p, e.getAmount()) * Idle.feels(p, e.getSource());
         float k = open * switch (s.flow) { case Sorcerer.GUARD -> 0.55F - 0.004F * s.output; case Sorcerer.FULL -> 0.78F - 0.002F * s.output; case Sorcerer.FISTS, Sorcerer.LEGS -> 1.12F; default -> Heaven.has(p) ? 0.68F - 0.002F * s.output : 1; };
         if (e.getSource().is(DamageTypeTags.IS_FALL)) k = s.flow == Sorcerer.FISTS ? open : k;
         if (st.blocking && e.getSource().getSourcePosition() instanceof Vec3 from && from.subtract(p.position()).multiply(1, 0, 1).normalize().dot(p.getLookAngle()) > 0.1) {
@@ -498,6 +513,7 @@ public final class Fight {
     public void onDeath(LivingDeathEvent e) {
         if (!(e.getSource().getEntity() instanceof ServerPlayer p) || !(e.getEntity() instanceof Enemy)) return;
         LivingEntity t = e.getEntity();
+        Idle.took(p, t);
         Sorcerer s = data(p);
         if (!s.gain((int) Math.ceil(t.getMaxHealth() * (t instanceof Curse ? 1.4 : 0.5)))) return;
         body(p, s);

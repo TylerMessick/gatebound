@@ -101,6 +101,7 @@ final class Hud {
         var o = Minecraft.getInstance().options;
         net.minecraft.client.KeyMapping[] keys = {ClientEvents.TECH, o.keyAttack, o.keyUse, ClientEvents.HEAVY, ClientEvents.LAUNCH, ClientEvents.DASH, ClientEvents.STEP};
         Ui.text(g, Component.translatable("cursedflow.kit." + k.id()), x, y - 13, w - 62, 1, 0, soft);
+        if (k == Kit.IDLE && t.burnt() <= 0) Ui.text(g, Component.translatable("cursedflow.souls", t.souls()), x + w, y - 13, 60, small, 2, soft);
         if (t.burnt() > 0) Ui.text(g, Component.translatable("cursedflow.burnt", (int) Math.ceil(Math.max(0, t.burnt() - (Fx.now() - Fx.techAt)) / 20)), x + w, y - 13, 60, small, 2, Ui.SOFT);
         for (int i = 0; i < Kit.COUNT; i++) {
             float left = Fx.left(i);
@@ -112,8 +113,8 @@ final class Hud {
             g.fill(x, q, x + 1, q + h, no && !held ? 0xFF3A3D48 : on);
             Component key = i == 0 ? Component.translatable("cursedflow.tap", keys[i].getTranslatedKeyMessage()) : i == 1 ? Component.translatable("cursedflow.left") : i == 2 ? Component.translatable("cursedflow.right") : keys[i].getTranslatedKeyMessage();
             Ui.text(g, key, x + 5, q + 4 + low_, 30, small, 0, no ? Ui.DIM : soft);
-            Ui.text(g, Component.translatable("cursedflow.move." + k.id() + "." + i), x + 38, q + 4, w - 82, 1, 0, no && !held ? Ui.DIM : Ui.WHITE);
-            Component why = held && t.air() > 0 ? Component.translatable("cursedflow.air", (int) Math.ceil(t.air() / 20F)) : held ? Component.translatable("cursedflow.held") : low ? Component.translatable("cursedflow.need.level", k.level[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? Component.translatable("cursedflow.need.both") : null;
+            Ui.text(g, Component.translatable("cursedflow.move." + k.id() + "." + i + (k == Kit.IDLE && i == com.messickmedia.cursed.Idle.RESHAPE && Fx.self.zone() > 0 ? ".form" : "")), x + 38, q + 4, w - 82, 1, 0, no && !held ? Ui.DIM : Ui.WHITE);
+            Component why = held && t.air() > 0 ? Component.translatable("cursedflow.air", (int) Math.ceil(t.air() / 20F)) : held ? Component.translatable("cursedflow.held") : low ? Component.translatable("cursedflow.need.level", k.level[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? Component.translatable(k == Kit.IDLE ? "cursedflow.need.souls" : "cursedflow.need.both", k == Kit.IDLE ? com.messickmedia.cursed.Idle.NEEDS[i] : 0) : null;
             if (why != null) Ui.text(g, why, x + w - 4, q + 4 + low_, 38, small, 2, Ui.SOFT);
         }
     }

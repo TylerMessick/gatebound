@@ -59,6 +59,7 @@ public final class ClientEvents {
         reg(e, "blade", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, s -> Pipeline.blade = s);
         reg(e, "flame", DefaultVertexFormat.POSITION_TEX_COLOR, s -> Flames.shader = s);
         reg(e, "orb", DefaultVertexFormat.POSITION_TEX_COLOR, s -> Pipeline.orb = s);
+        reg(e, "flesh", DefaultVertexFormat.POSITION, s -> Flesh.shader = s);
         reg(e, "bright", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.bright = s);
         reg(e, "blur", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.blur = s);
         reg(e, "grade", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.grade = s);
@@ -71,6 +72,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+        e.registerEntityRenderer(CursedFlow.REMADE.get(), Flesh.Renderer::new);
         e.registerEntityRenderer(CursedFlow.WRETCH.get(), c -> new CurseRenderer(c, "wretch", 0.5F));
         e.registerEntityRenderer(CursedFlow.GAUNT.get(), c -> new CurseRenderer(c, "gaunt", 0.5F));
         e.registerEntityRenderer(CursedFlow.BELLOWS.get(), c -> new CurseRenderer(c, "bellows", 1.0F));
@@ -230,6 +232,28 @@ public final class ClientEvents {
             p.yBodyRotO = Mth.approachDegrees(p.yBodyRotO, p.yHeadRotO, 60);
         }
 
+        /** A soul pulled out of shape takes the body with it. */
+        @SubscribeEvent
+        public static void warp(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) {
+            Fx.Warp w = Fx.WARPS.get(e.getEntity().getId());
+            if (w == null) return;
+            float t = Fx.now() - w.start(), k = Mth.clamp(t / w.life(), 0, 1), much = w.much() * Mth.sin((float) Math.sqrt(k) * Mth.PI);
+            PoseStack ps = e.getPoseStack();
+            ps.pushPose();
+            float h = e.getEntity().getBbHeight();
+            if (w.own()) {                                                                       // his own: small, and back
+                float z = 1 - 0.72F * much;
+                ps.scale(z, z, z);
+                return;
+            }
+            float a = Mth.sin(t * 1.15F) * much, b = Mth.sin(t * 0.83F + 2) * much, c = Mth.sin(t * 1.4F + 4) * much;
+            ps.last().pose().mul(new org.joml.Matrix4f(1 + 0.55F * a, 0.10F * c, 0.22F * b, 0, 0.34F * b, 1 - 0.38F * a + 0.18F * much, 0.30F * c, 0, -0.20F * c, 0.12F * a, 1 + 0.45F * b, 0, 0, 0, 0, 1));
+            ps.translate(0, 0.02F * h * much, 0);
+        }
+
+        @SubscribeEvent
+        public static void unwarp(net.neoforged.neoforge.client.event.RenderLivingEvent.Post<?, ?> e) { if (Fx.WARPS.containsKey(e.getEntity().getId())) e.getPoseStack().popPose(); }
+
         @SubscribeEvent
         public static void camera(ViewportEvent.ComputeCameraAngles e) {
             if (Fx.cutIn()) return;
@@ -246,7 +270,7 @@ public final class ClientEvents {
             float t = Fx.domainTime();
             double f = e.getFOV() * (1 - Fx.kick * 0.07);
             if (Fx.cutIn()) f = 31 - 5 * Mth.clamp(t / 40F, 0, 1);
-            else if (t >= 0 && Fx.mine() && Fx.hollow) f *= 1 + 0.5 * Math.pow(1 - Mth.clamp((t - Limitless.V_BURST) / 18F, 0, 1), 3);
+            else if (t >= 0 && Fx.mine() && (Fx.hollow || Fx.palms)) f *= 1 + 0.5 * Math.pow(1 - Mth.clamp((t - Fx.burst()) / 18F, 0, 1), 3);
             else if (t >= 0 && Fx.mine()) {
                 float open = Mth.clamp((t - Shrine.BURST) / 22F, 0, 1), hush = Mth.clamp((t - Shrine.HUSH) / 15F, 0, 1) * Mth.clamp((Shrine.LAST + 1 - t) / 1.5F, 0, 1);
                 f *= 1 + 0.38 * Math.pow(1 - open, 3);
@@ -259,7 +283,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void move(net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) {
             float t = Fx.domainTime();
-            boolean opening = t >= 0 && t < (Fx.hollow ? Limitless.V_BURST + 8 : Shrine.TOLL - 6) && Fx.mine();
+            boolean opening = t >= 0 && t < (Fx.palms ? Fx.burst() + 6 : Fx.hollow ? Limitless.V_BURST + 8 : Shrine.TOLL - 6) && Fx.mine();
             if (!opening && Fx.tech.chant() == 0 && !Poses.doing(e.getEntity().getId(), "arrow") && !Poses.doing(e.getEntity().getId(), "web") && !Poses.doing(e.getEntity().getId(), "purple")) return;
             var i = e.getInput();
             i.forwardImpulse = i.leftImpulse = 0;

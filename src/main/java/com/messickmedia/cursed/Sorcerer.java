@@ -19,6 +19,8 @@ public final class Sorcerer {
     public int zone, close;
     /** Ticks of the jackpot left, and the number it was hit with. */
     public int jackpot, lucky;
+    /** Souls he carries, and ticks left in the shape of his own. */
+    public int souls = 3, form;
     public boolean dirty = true, forceFlash;
 
     public float max() { return 100 + 2 * level + 9 * reserves; }
@@ -67,6 +69,7 @@ public final class Sorcerer {
             s.eyes = t.getBoolean("eyes");
             s.jackpot = t.getInt("jackpot");
             s.lucky = t.getInt("lucky");
+            if (t.contains("souls")) s.souls = t.getInt("souls");
             return s;
         }
 
@@ -85,6 +88,7 @@ public final class Sorcerer {
             t.putBoolean("eyes", s.eyes);
             t.putInt("jackpot", s.jackpot);
             t.putInt("lucky", s.lucky);
+            t.putInt("souls", s.souls);
             return t;
         }
     };

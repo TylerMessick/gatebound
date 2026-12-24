@@ -51,6 +51,7 @@ final class Commands {
                         .then(literal("off").executes(c -> on(c.getSource(), "No Six Eyes", (p, s) -> { s.eyes = false; Tech.refresh(p); }))))
                 .then(literal("jackpot").executes(c -> on(c.getSource(), "Jackpot", (p, s) -> { s.technique = Gamble.ID; s.eyes = false; Gamble.jackpot(p, 7); Tech.refresh(p); }))
                         .then(literal("off").executes(c -> on(c.getSource(), "The music stops", (p, s) -> { if (s.jackpot > 1) s.jackpot = 1; }))))
+                .then(literal("souls").then(argument("n", IntegerArgumentType.integer(0, 10)).executes(c -> on(c.getSource(), "Souls set", (p, s) -> { s.souls = IntegerArgumentType.getInteger(c, "n"); Tech.refresh(p); }))))
                 .then(literal("cooldowns").executes(c -> on(c.getSource(), "Ready", (p, s) -> Tech.ready(p))))
                 .then(literal("energy").executes(c -> on(c.getSource(), "Full", (p, s) -> s.energy = s.max())))
                 .then(literal("flash").executes(c -> on(c.getSource(), "The next charged hit is a Black Flash", (p, s) -> s.forceFlash = true)))

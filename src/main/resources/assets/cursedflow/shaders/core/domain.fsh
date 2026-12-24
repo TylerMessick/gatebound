@@ -17,7 +17,7 @@ uniform vec3 Look;
 uniform float Orb;
 uniform float Eyes;
 uniform float Wake;  // rings spreading from the shrine
-uniform float Kind;   // 0 the shrine, 1 the void, 2 the gamble
+uniform float Kind;   // 0 the shrine, 1 the void, 2 the gamble, 3 the hands
 uniform vec3 Reels;   // where each reel stands, in symbols
 uniform vec3 Blur;
 uniform vec3 Lamp;    // the color of the chance
@@ -272,6 +272,81 @@ vec3 platform(vec3 w, vec3 o, vec3 d) {
     c += Lamp * .16 * exp(-length(w.xz) * .09) * (.5 + Heat);
     return mix(c, vec3(.006, .006, .012), smoothstep(40., 160., far));
 }
+// ---- Self-Embodiment of Perfection: he holds all of it in his hands
+float bone(vec3 p, vec3 a, vec3 b, float ra, float rb) { vec3 q = p - a, e = b - a; float k = clamp(dot(q, e) / dot(e, e), 0., 1.); return length(q - e * k) - mix(ra, rb, k); }
+float melt(float a, float b, float k) { float q = max(k - abs(a - b), 0.) / k; return min(a, b) - q * q * k * .25; }
+// one hand standing on its wrist at the origin, palm toward +z, tall as a house; curl closes the fingers
+float hand(vec3 p, float curl) {
+    float d = bone(p, vec3(0., -6., -.8), vec3(0., 2.2, 0.), 1.35, 1.25);
+    d = melt(d, bone(p, vec3(-.9, 3.2, 0.), vec3(.9, 3.4, 0.), 1.25, 1.2), 1.3);
+    d = melt(d, bone(p, vec3(-1.1, 4.8, .1), vec3(1.25, 5., .1), 1.0, .95), 1.3);
+    for (int i = 0; i < 4; i++) {
+        float f = float(i) - 1.5, len = 1. - .13 * f * f, c = curl * (1. + .13 * f);
+        vec3 a = vec3(f * .98, 5.4 - abs(f) * .22, .1), b = a + vec3(f * .16, cos(c * .5), sin(c * .5)) * 2.1 * len, e = b + vec3(f * .05, cos(c * 1.25), sin(c * 1.25)) * 1.6 * len, g = e + vec3(0., cos(c * 1.95), sin(c * 1.95)) * 1.2 * len;
+        float q = min(bone(p, a, b, .56, .48), min(bone(p, b, e, .49, .42), bone(p, e, g, .42, .30)));
+        d = melt(d, q, .42);
+    }
+    vec3 a = vec3(-1.7, 2.7, .4), b = a + vec3(-1.35, 1.15, .55 + curl * .3), e = b + vec3(-.35 + curl * .4, 1.25, .35 + curl * .55);
+    d = melt(d, min(bone(p, a, b, .72, .55), bone(p, b, e, .54, .36)), .6);
+    return d;
+}
+vec2 ring(vec3 p) {                                                                          // nine of them round the edge, leaning in; second row between, further out
+    float d = 99., id = 0.;
+    for (int k = 0; k < 2; k++) {
+        float N = k == 0 ? 8. : 9., R = k == 0 ? 20. : 40., an = atan(p.x, -p.z) + (k == 0 ? 0. : .45), st = 6.28319 / N, i = floor(an / st + .5), a = i * st - (k == 0 ? 0. : .45), s = 1.05 + .30 * h2(vec2(i, float(k))) + float(k) * 1.0;
+        vec2 dir = vec2(sin(a), -cos(a));
+        vec3 q = vec3(p.x, p.y + 1. - 2.2 * float(k), p.z) - vec3(dir.x, 0., dir.y) * R;
+        q = vec3(q.x * -dir.y + q.z * dir.x, q.y, -(q.x * dir.x + q.z * dir.y));          // z toward the middle
+        float lean = .30 + .10 * sin(Time * .5 + i * 2.) + .14 * h2(vec2(i, 5.)), cl = cos(lean), sl = sin(lean);
+        q = vec3(q.x, q.y * cl + q.z * sl, -q.y * sl + q.z * cl);
+        float roll = (h2(vec2(i, 9.)) - .5) * .7; q.xy = mat2(cos(roll), -sin(roll), sin(roll), cos(roll)) * q.xy;
+        float e = hand(q / s, .55 + .40 * sin(Time * .7 + i * 1.9) + .75 * Wake) * s;
+        if (e < d) { d = e; id = i + float(k) * 20.; }
+    }
+    return vec2(d, id);
+}
+vec3 weave(vec3 d) {                                                                         // above: arms laid over arms, closing
+    vec2 q = d.xz / (max(d.y, 0.) + .32) * 2.1;
+    float best = -9.; vec3 c = vec3(0.);
+    for (int i = 0; i < 4; i++) {
+        float a = float(i) * .82 + .3; vec2 r = vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));
+        r.y += sin(r.x * 1.1 + float(i) * 2. + Time * .12) * .30;
+        float lane = floor(r.y / .92 + .5), f = r.y - lane * .92, wide = .25 + .05 * sin(r.x * 2.3 + lane * 4.) + .03 * n(vec2(r.x * 3., lane)), hgt = sqrt(max(0., wide * wide - f * f)) + .28 * sin(r.x * 1.7 + lane * 2.6 + float(i) * 1.6);
+        if (abs(f) > wide || hgt < best || h2(vec2(lane, float(i))) < .22) continue;
+        best = hgt;
+        float t = f / wide, lit = .5 + .5 * dot(normalize(vec2(t, sqrt(max(0., 1. - t * t)))), normalize(vec2(-.6, .8)));
+        c = vec3(.34, .32, .42) * pow(lit, 2.4) * (.7 + .5 * fb(vec2(r.x * 3., r.y * 6.))) * (.55 + .5 * smoothstep(-.3, .5, hgt)) + vec3(.35, .50, 1.) * pow(1. - sqrt(max(0., 1. - t * t)), 2.) * .20;
+    }
+    return c * smoothstep(-.05, .30, d.y) * exp(-length(q) * .16);
+}
+vec3 palmSky(vec3 o, vec3 d) {
+    vec3 c = weave(d) + vec3(.010, .012, .024) + vec3(.05, .08, .20) * exp(-abs(d.y) * 5.);
+    if (d.y > .85) return c;
+    float t = max(2., (13. - length(o.xz)) * .8), g = 9.; vec2 r = vec2(9., 0.);
+    for (int i = 0; i < 56; i++) { r = ring(o + d * t); if (r.x < .02 * (1. + t * .05) || t > 62.) break; t += min(r.x * .80, 5.); }
+    if (t > 62. || r.x > .3) return c;
+    vec3 p = o + d * t; vec2 e = vec2(.05, 0.);
+    vec3 N = normalize(vec3(ring(p + e.xyy).x - r.x, ring(p + e.yxy).x - r.x, ring(p + e.yyx).x - r.x));
+    float big = fb(p.xy * .35 + p.z * .3), fine = .6 * fb(p.xy * 1.9 + p.z) + .4 * fb(p.zy * 1.9 + p.x);
+    N = normalize(N + (vec3(n(p.xy * 3.), n(p.yz * 3.), n(p.zx * 3.)) - .5) * .20);
+    float up = max(0., dot(N, normalize(vec3(-p.x * .02, 1., -p.z * .02)))), mid = max(0., dot(N, normalize(vec3(0., 1.5, 0.) - p))), rim = pow(1. - max(0., dot(N, -d)), 3.);
+    vec3 skin = mix(vec3(.40, .39, .50), vec3(.80, .73, .74), big * 1.4) * (.78 + .42 * fine);
+    vec3 col = skin * (up * vec3(.35, .38, .55) + mid * vec3(.62, .78, 1.25) * (.45 + 7. / (4. + length(p.xz) * .35)) * .55 + .05) + vec3(.35, .52, 1.) * rim * .40;
+    col += skin * vec3(.9, .2, .25) * pow(max(0., .4 - abs(dot(N, normalize(vec3(0., .4, 0.) - p * .05)))), 1.5) * .25;
+    return mix(col, vec3(.030, .044, .100), smoothstep(26., 66., t) * .85 + .12 * smoothstep(3., -1., p.y));
+}
+vec3 palmFloor(vec3 w, vec3 o, vec3 d) {                                                     // skin, with its lines, and light in them
+    float far = length(w.xz - o.xz), rc = length(w.xz);
+    vec2 q = w.xz * .16; float a = fb(q * 1.3 + 3.), l1 = abs(fract(a * 3.2 + q.x * .35) - .5), l2 = abs(fract(fb(q * .8 + 20.) * 2.6 - q.y * .5) - .5), crease = min(l1, l2);
+    float whorl = sin((rc + fb(w.xz * .5) * 2.4) * 9.) * .5 + .5, line = smoothstep(.085, .0, crease);
+    vec3 N = normalize(vec3((fb(w.xz * .8) - .5) * .5, 1., (fb(w.zx * .8 + 9.) - .5) * .5));
+    float fr = pow(1. - max(0., -d.y), 4.);
+    vec3 c = mix(vec3(.11, .11, .165), vec3(.21, .19, .235), a * 1.4) * (.78 + .22 * whorl * exp(-far * .09)) * (.35 + .9 * exp(-rc * .07));
+    c *= 1. - .72 * smoothstep(.12, .02, crease);
+    c += vec3(.38, .56, 1.) * line * line * (.55 + .45 * sin(Time * 2. - rc * .7)) * exp(-rc * .055) * (.6 + 1.2 * Wake);
+    c += weave(normalize(reflect(d, N) * vec3(1., 1., 1.))) * fr * .35 + vec3(.10, .15, .32) * fr * .5;
+    return mix(c, vec3(.030, .044, .100), smoothstep(16., 60., far));
+}
 
 void main() {
     float depth = texture(Sampler1, uv).r;
@@ -325,8 +400,8 @@ void main() {
                     vec3 hit = dir * t;
                     vec4 cl = Mat * vec4(hit, 1.);
                     outD = clamp(cl.z / cl.w * .5 + .5, 0., .999999);
-                    col = Kind > 1.5 ? platform(local(hit + Cam), local(Cam), d) : Kind > .5 ? voidFloor(local(hit + Cam), d) : water(local(hit + Cam), d, uv, hit);
-                } else { outD = 1.; col = Kind > 1.5 ? hall(local(Cam), d) : Kind > .5 ? voidSky(d) : sky(d); }
+                    col = Kind > 2.5 ? palmFloor(local(hit + Cam), local(Cam), d) : Kind > 1.5 ? platform(local(hit + Cam), local(Cam), d) : Kind > .5 ? voidFloor(local(hit + Cam), d) : water(local(hit + Cam), d, uv, hit);
+                } else { outD = 1.; col = Kind > 2.5 ? palmSky(local(Cam), d) : Kind > 1.5 ? hall(local(Cam), d) : Kind > .5 ? voidSky(d) : sky(d); }
             } else {
                 vec3 xa = rayAt(uv + vec2(px.x, 0), texture(Sampler1, uv + vec2(px.x, 0)).r) - rel, xb = rel - rayAt(uv - vec2(px.x, 0), texture(Sampler1, uv - vec2(px.x, 0)).r);
                 vec3 ya = rayAt(uv + vec2(0, px.y), texture(Sampler1, uv + vec2(0, px.y)).r) - rel, yb = rel - rayAt(uv - vec2(0, px.y), texture(Sampler1, uv - vec2(0, px.y)).r);
@@ -339,15 +414,16 @@ void main() {
                 c *= .40 + key * 1.35 + fill * .70;
                 c += vec3(1.000, 0.157, 0.096) * pow(1. - max(0., dot(N, -dir)), 3.) * .62 * smoothstep(.1, .5, ln.y + .6);
                 c += vec3(1., .5, .16) * lum * max(0., -ln.z) * .22 * smoothstep(34., 6., length(lp - vec3(0., 4., -34.)));
-                if (Kind > 1.5) c = src.rgb * (.62 + .5 * key) + (Lamp * .22 + vec3(.10, .12, .15)) * pow(1. - max(0., dot(N, -dir)), 2.5) + Lamp * lum * .25;
+                if (Kind > 2.5) c = src.rgb * (.40 + .55 * fill) * vec3(.88, .94, 1.12) + vec3(.32, .48, 1.) * pow(1. - max(0., dot(N, -dir)), 2.5) * .55;
+                else if (Kind > 1.5) c = src.rgb * (.62 + .5 * key) + (Lamp * .22 + vec3(.10, .12, .15)) * pow(1. - max(0., dot(N, -dir)), 2.5) + Lamp * lum * .25;
                 else if (Kind > .5) c = mix(src.rgb * .55, c.bgr, .55) + vec3(.30, .50, .9) * pow(1. - max(0., dot(N, -dir)), 2.5) * .7;
-                if (ln.y > .8 && P.y < .12) c = mix(c, Kind > 1.5 ? platform(lp, local(Cam), d) : Kind > .5 ? voidFloor(lp, d) : water(lp, d, uv, rel), .9);
+                if (ln.y > .8 && P.y < .12) c = mix(c, Kind > 2.5 ? palmFloor(lp, local(Cam), d) : Kind > 1.5 ? platform(lp, local(Cam), d) : Kind > .5 ? voidFloor(lp, d) : water(lp, d, uv, rel), .9);
                 col = c * (1. - .35 * smoothstep(14., 30., dist));
             }
         }
         float w = exp(-abs(edge) * (edge > 0. ? 2.6 : .8)) * step(Rad, 135.);
         vec3 lit = vec3(1.000, 0.250, 0.181) * w * 1.5 + vec3(1.) * exp(-abs(edge) * 9.) * step(Rad, 135.);
-        col += Kind > 1.5 ? vec3(dot(lit, vec3(.4))) * (Lamp * .7 + .3) : Kind > .5 ? lit.bgr : lit;
+        col += Kind > 2.5 ? lit.bgr * vec3(.7, .9, 1.) : Kind > 1.5 ? vec3(dot(lit, vec3(.4))) * (Lamp * .7 + .3) : Kind > .5 ? lit.bgr : lit;
     }
     fragColor = vec4(col, 1.);
     gl_FragDepth = outD;

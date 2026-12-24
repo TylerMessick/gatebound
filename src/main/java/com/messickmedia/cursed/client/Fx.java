@@ -63,7 +63,7 @@ public final class Fx {
 
     static final Map<Integer, Orb> ORBS = new HashMap<>();
     static final List<Lens> LENSES = new ArrayList<>();
-    private static final Net.Tech NONE = new Net.Tech(-1, new int[Kit.COUNT], new int[Kit.COUNT], 0, 0, 0, false, 0, 0);
+    private static final Net.Tech NONE = new Net.Tech(-1, new int[Kit.COUNT], new int[Kit.COUNT], 0, 0, 0, false, 0, 0, 0);
     static Net.Tech tech = NONE;
     static float techAt;
     // the domain
@@ -72,12 +72,16 @@ public final class Fx {
     static float yaw;
     static int caster;
     /** Which one: the shrine, Unlimited Void, or Idle Death Gamble, which ends when it wants to. */
-    static boolean hollow, gamble;
+    static boolean hollow, gamble, palms;
+
+    /** All but the shrine have a wall round them. */
+    static boolean closed() { return hollow || gamble || palms; }
+
     private static int closing = -1;
 
-    static int burst() { return gamble ? Gamble.BURST : hollow ? Limitless.V_BURST : Shrine.BURST; }
-    static int fade() { return gamble ? closing < 0 ? 1 << 20 : closing : hollow ? Limitless.V_FADE : Shrine.FADE; }
-    static int end() { return gamble ? fade() + 24 : hollow ? Limitless.V_END : Shrine.END; }
+    static int burst() { return palms ? com.messickmedia.cursed.Idle.P_BURST : gamble ? Gamble.BURST : hollow ? Limitless.V_BURST : Shrine.BURST; }
+    static int fade() { return palms ? com.messickmedia.cursed.Idle.P_FADE : gamble ? closing < 0 ? 1 << 20 : closing : hollow ? Limitless.V_FADE : Shrine.FADE; }
+    static int end() { return palms ? com.messickmedia.cursed.Idle.P_END : gamble ? fade() + 24 : hollow ? Limitless.V_END : Shrine.END; }
 
     // ---- the machine
     static Net.Reel reel;
@@ -135,6 +139,14 @@ public final class Fx {
         return e;
     }
 
+    // ---- souls
+    /** A body that has lost hold of its shape. */
+    record Warp(float start, float much, boolean own, int life) {}
+    record River(float start, Vec3 at, float yaw, float pitch, float len, int life) {}
+
+    static final Map<Integer, Warp> WARPS = new HashMap<>();
+    static final List<River> RIVERS = new ArrayList<>();
+
     // ---- doors
     record Door(float start, Vec3 at, float yaw, int mode, float size, int life, int color) {}
 
@@ -153,7 +165,7 @@ public final class Fx {
     /** A little over the shoulder while fighting, so he never hides what he hits. */
     public static float shoulder() { return Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), sideO, side); }
 
-    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || !ORBS.isEmpty() || !LENSES.isEmpty() || !CHAINS.isEmpty() || !DOORS.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
+    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || !ORBS.isEmpty() || !LENSES.isEmpty() || !CHAINS.isEmpty() || !DOORS.isEmpty() || !RIVERS.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
 
     static float domainTime() {
         float t = now() - domainStart;
@@ -265,6 +277,7 @@ public final class Fx {
                 domainStart = ticks;
                 hollow = q.n() == 1;
                 gamble = q.n() == 2;
+                palms = q.n() == 3;
                 closing = -1;
                 if (gamble) {
                     reel = null;
@@ -285,6 +298,8 @@ public final class Fx {
                 if (LENSES.size() < 24) LENSES.add(new Lens(4, ticks, at, new Vec3(q.a(), q.b(), q.c()), 0.55F, q.n(), RND.nextInt(50)));
             }
             case Net.BLINK -> LENSES.add(new Lens(5, ticks, at, null, 0.62F, q.n(), RND.nextInt(50)));
+            case Net.WARP -> WARPS.put(q.id(), new Warp(ticks, q.a(), q.b() > 0, q.n()));
+            case Net.REPEL -> RIVERS.add(new River(ticks, at, q.a(), q.b(), q.c(), q.n()));
             case Net.DOOR -> DOORS.add(new Door(ticks, at, q.a(), (int) q.b(), q.c(), q.n(), q.color()));
             case Net.VANISH -> GONE.put(q.id(), ticks + q.n());
             case Net.CHAIN -> CHAINS.put(q.id(), new Chain((int) q.a(), q.b() > 0, ticks + q.n()));
@@ -338,7 +353,7 @@ public final class Fx {
             restoreCamera();
             me.setXRot(-9);
         }
-        if (t >= 0 && !hollow && !gamble && centre.distanceTo(me.position()) < 90) {
+        if (t >= 0 && !closed() && centre.distanceTo(me.position()) < 90) {
             for (float land : Temple.landings()) if ((int) land == (int) t) {                    // each part lands with its own thud
                 trauma = Math.max(trauma, 0.5F * (float) Settings.shake());
                 splash(16);
@@ -346,6 +361,8 @@ public final class Fx {
             if ((int) t == Shrine.RISE + 3) splash(50);
             if (t > Shrine.RISE && t < Shrine.RISE + 40) trauma = Math.max(trauma, 0.26F * (float) Settings.shake());
         }
+        WARPS.values().removeIf(w -> ticks - w.start() > w.life());
+        RIVERS.removeIf(w -> ticks - w.start() > w.life());
         DOORS.removeIf(d -> ticks - d.start() > d.life() + 8);
         turn();
         if (tech.air() < 0 && me != null && !me.onGround() && !me.isInWater()) {              // down like a leaf, and he may steer it
@@ -383,6 +400,8 @@ public final class Fx {
         domainStart = -9999;
         before = null;
         DOORS.clear();
+        WARPS.clear();
+        RIVERS.clear();
         reel = null;
         Song.clear();
         GONE.clear();

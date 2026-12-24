@@ -71,7 +71,16 @@ def song():
                 put((k * 8 + rep * 4) * bar + a * beat, lead(N(m), d * beat * .94), .135)
                 if k: put((k * 8 + rep * 4) * bar + a * beat, lead(N(m - 12), d * beat * .94), .06)
     return np.tanh(out / np.abs(out).max() * 1.7)
+def wet(d, k, lo=180, hi=2600):                                         # something soft being moved
+    return mix((0, np.zeros(int(SR * d))), *[(rng.uniform(0, d * .8), sweep(rng.uniform(160, 420), rng.uniform(60, 150), rng.uniform(.05, .14), 1.6, .01) * rng.uniform(.4, 1)) for _ in range(k)], *[(rng.uniform(0, d * .8), noise(rng.uniform(.04, .12), lo, hi, 1.8, .012) * rng.uniform(.2, .7)) for _ in range(k)])
 SOUNDS = {
+    'soul_touch': verb(mix((0, noise(.05, 300, 4000, 3, .001) * .8), (0, boom(150, 46, .4) * 1.2), (.03, sweep(660, 1320, .5, 1.6, .06) * .25), (.03, sweep(664, 1290, .5, 1.6, .06) * .25), (.05, wet(.4, 8) * .7)), 1.2, .4),
+    'soul_break': verb(sat(mix((0, boom(210, 22, 1.2) * 1.8), (0, wet(.7, 20) * 1.1), (.04, sweep(1500, 180, .8, 1.3) * .30), (.04, sweep(1423, 170, .8, 1.3) * .30), (0, rev(noise(.3, 500, 7000, 1.6)) * .5), (.1, growl(96, .7, 12, 1) * .35)), 2.0), 1.6, .35),
+    'flesh': verb(sat(mix((0, wet(.55, 22)), (0, sweep(90, 210, .4, .8, .1) * .6), (.3, noise(.08, 1500, 9000, 2.6, .004) * .3)), 1.8), .5, .18),
+    'repel_wind': verb(mix((0, rev(noise(.75, 90, 1500, 1.5))), (0, sweep(60, 250, .72, .3, .5) * .9), *[(i * .08, growl(120 + 30 * i, .3, 14, 1) * (.12 + .05 * i)) for i in range(8)], (.1, wet(.6, 18) * .7)), .5, .25),
+    'repel': verb(sat(mix((0, boom(200, 18, 2.0) * 2), (0, noise(.07, 500, 9000, 2, .001)), (0, noise(1.4, 50, 900, 1.3, .02) * 1.1), *[(.02 + i * .05, growl(rng.uniform(80, 260), rng.uniform(.4, .9), rng.uniform(7, 17), 1) * .30) for i in range(12)], (0, wet(1.1, 40) * .8)), 2.5), 1.8, .28),
+    'palms': verb(sat(mix((0, boom(130, 17, 2.6) * 2), (0, noise(2.2, 30, 420, 1.0, .3)), (.15, wet(1.6, 46) * .6), *[(.2 + i * .16, boom(100 - i * 4, 30, .5) * .7) for i in range(9)], (.3, sweep(400, 90, 2.0, 1, .5) * .22), (.3, sweep(423, 95, 2.0, 1, .5) * .22)), 2.0), 2.8, .4),
+    'heart': verb(mix((0, boom(84, 38, .26) * 1.3), (.24, boom(72, 34, .30))), .5, .22),
     'song': song(),
     'ball': verb(mix((0, ring(2650, .22) * .5), (0, noise(.03, 1500, 9000, 3, .0005) * .7), (0, boom(300, 120, .06) * .5)), .25, .15),
     'ball_hit': verb(sat(mix((0, noise(.05, 600, 9000, 3, .0005)), (0, boom(260, 60, .24) * 1.6), (0, ring(1880, .5) * .32)), 2.1), .5, .18),
