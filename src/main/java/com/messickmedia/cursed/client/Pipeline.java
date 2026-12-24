@@ -301,7 +301,7 @@ final class Pipeline {
             if (flies) {
                 open = 1;
                 life = Math.min(1, 1.6F - 1.6F * k);
-                if (life > 0) quad(b, c, x, s.v().normalize().toVector3f(), s.len() * 0.62F, s.len() * 0.42F, 1, life * 0.9F, 0, s.color(), 0.55F);
+                if (life > 0) quad(b, c, x, s.v().normalize().toVector3f(), s.len() * 0.62F, s.len() * 0.42F, 1, life * 0.9F, 0, 0xFFC4C8, 0.55F);
             }
             if (life > 0) quad(b, c, x, y, s.len() / 2, s.width() * 1.9F * open, flies ? 1 : q / 1.2F, life, 0.35F, s.color());
         }

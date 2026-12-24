@@ -30,12 +30,12 @@ void main() {
         vec2 q = abs(u * 2. - 1.);
         float s = max(0., 1. - (q.x + q.y * 9.)) + max(0., 1. - (q.y + q.x * 9.)) + .25 * max(0., 1. - length(q) * 2.6);
         fragColor = vec4(hot * s * k.g * 1.3, 0.);
-    } else if (k.b > .3 && k.b < .4) { // one straight cut: nothing in the middle, burning along both lips
+    } else if (k.b > .3 && k.b < .4) { // one straight cut: black in the middle, white along both lips, a breath of red round it
         if (u.x > k.r) discard;
         float x = u.x * 2. - 1., w = pow(max(0., 1. - abs(x)), .42) * k.a, y = abs(u.y * 2. - 1.) / max(w, .001);
         y += (sin(u.x * 47.) + sin(u.x * 121. + 2.)) * .010;
-        float core = smoothstep(.26, .12, y), edge = exp(-abs(y - .24) * 15.), glow = exp(-y * 3.2) * smoothstep(1., .5, y);
-        fragColor = vec4((mix(tint, vec3(1.), .30) * edge * 1.2 + tint * glow * .75) * k.g, (core * .92 + edge * .35 + glow * .12) * k.g);
+        float core = smoothstep(.30, .20, y), edge = smoothstep(.17, .27, y) * exp(-max(0., y - .30) * 17.), glow = exp(-y * 3.6) * smoothstep(1., .45, y) * (1. - core);
+        fragColor = vec4((vec3(1., .985, .98) * edge * 1.12 + tint * glow * .62) * k.g, (core * .97 + edge * .75 * (1. - core) + glow * .10) * k.g);
     } else if (k.b > .12) { // streak of force
         float x = u.x * 2. - 1., y = abs(u.y * 2. - 1.), w = pow(max(0., 1. - abs(x)), .7);
         float a = smoothstep(w, w * .35, y) * k.g;
