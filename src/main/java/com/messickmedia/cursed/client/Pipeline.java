@@ -205,7 +205,7 @@ final class Pipeline {
             for (int i = 0; i < n; i++) {
                 float a = (i + r.nextFloat() * 0.8F) / n * Mth.TWO_PI, l = z * (0.35F + 0.75F * r.nextFloat()) * (1 - k * 0.7F), at = z * (0.18F + (0.5F + 0.6F * r.nextFloat()) * out);
                 Vector3f d = turn(right, up, a);
-                quad(b, new Vector3f(c).add(new Vector3f(d).mul(at + l / 2)), d, turn(right, up, a + Mth.HALF_PI), l / 2, z * 0.060F * (1 - k), 1, 1 - k * k, 0.25F, i % 3 == 0 ? 0xFFFFFF : s.color());
+                quad(b, new Vector3f(c).add(new Vector3f(d).mul(at + l / 2)), d, turn(right, up, a + Mth.HALF_PI), l / 2, z * 0.026F * (1 - k), 1, 1 - k * k, 0.25F, i % 3 == 0 ? 0xFFFFFF : s.color());
             }
             float g = Mth.clamp(1 - q / 4, 0, 1);
             if (g > 0) quad(b, c, right, up, z * 1.3F * Mth.sin(g * 3.1F) + 0.01F, z * 1.3F * Mth.sin(g * 3.1F) + 0.01F, 1, g, 0.5F, s.color());

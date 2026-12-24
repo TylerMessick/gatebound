@@ -1,21 +1,22 @@
 #version 150
-// One big drawn flame per part of the body: hard bands of color, an inked edge, a dark heart, and a shape held for a twelfth of a second at a time.
+// One big flame per part of the body: light at the edge, smoke in the heart, color streaming up through it.
 uniform float GameTime;
 in vec2 u;  // x: seed + 0..1 (+100: a burst, +200: along a blade), y: root to tip
 in vec4 k;  // color, strength
 out vec4 fragColor;
 float h(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
+float fbm(vec2 p) { return n(p) * .54 + n(p * 2.03 + 17.) * .28 + n(p * 4.1 + 41.) * .18; }
 float smax(float a, float b, float r) { float q = max(r - abs(a - b), 0.) / r; return max(a, b) + q * q * r * .25; }
 // a tongue standing at x0, w wide at its belly, reaching up to top; it curls more the higher it gets
 float tongue(vec2 p, float x0, float w, float top, float s, float t) {
-    float y = p.y / top, bow = (n(vec2(s, t * .9)) - .5) * 1.5 * y * y + (n(vec2(s + 5., y * 2.2 - t * 2.4)) - .5) * .85 * y;
+    float yy = p.y / top, y = min(yy, 1.), bow = (n(vec2(s, t * .9)) - .5) * 1.5 * y * y + (n(vec2(s + 5., y * 2.2 - t * 2.4)) - .5) * .85 * y;
     float wide = w * pow(max(0., 1. - y), .85) * (.55 + .45 * smoothstep(.0, .3, y));
-    return (y > 1. ? -1. : wide - abs(p.x - x0 - bow * top * .62));
+    return wide - abs(p.x - x0 - bow * top * .62) - max(yy - 1., 0.) * 1.6;
 }
 void main() {
     float id = floor(u.x), kind = floor(id / 100.), seed = mod(id, 100.), x = fract(u.x) * 2. - 1., y = u.y;
-    float t = floor(GameTime * 14400. + seed * .37) / 12. + seed * 3.1, f = -1.;
+    float t = GameTime * 1200. + seed * 3.1, f = -1.;
     if (kind > .5 && kind < 1.5) { // burst: one splash torn open from the point of impact; k.a runs from 1 to 0
         // an unbroken ring of fire thrown outward, its tongues all swept the same way
         vec2 p = vec2(x, y * 2. - 1.);
@@ -25,7 +26,7 @@ void main() {
         for (int i = -1; i < 2; i++) {
             float cell = floor(turn) + float(i), id2 = mod(cell - floor(seed), 7.), len = (.22 + .26 * h(vec2(id2, seed))) * (1. - .35 * open);
             float q = max(r - r0, 0.) / len, off = abs(turn - cell - .5) / 7. * 6.28318 * max(r, .2);
-            if (q < 1.) f = smax(f, (.24 + .16 * h(vec2(seed, id2 + 4.))) * mix(.8, .7, open) * pow(1. - q, .8) - off - max(r0 - r - thick, 0.) * 4., .10);
+            f = smax(f, (.24 + .16 * h(vec2(seed, id2 + 4.))) * mix(.8, .7, open) * pow(max(1. - q, 0.), .8) - off - max(q - 1., 0.) * .5 - max(r0 - r - thick, 0.) * 4., .10);
         }
     } else if (kind > 1.5) { // a sheet of fire running along an edge
         for (int i = 0; i < 5; i++) {
@@ -40,14 +41,25 @@ void main() {
         f = smax(f, tongue(p, .36, .32, .46 + .34 * n(vec2(seed + 7., t)), seed * 3.1 + 80., t * 1.05), .16);
         f = smax(f, (1. - length(vec2(x / .70, (y - .25) / .21))) * .26, .16);
     }
-    f -= smoothstep(.84, 1., abs(x)) * .5 + smoothstep(.93, 1., y) * .5;
+    f -= smoothstep(.76, 1., abs(x)) * .5 + smoothstep(.93, 1., y) * .5;
     if (kind < .5 || kind > 1.5) f = min(f, (y - .02 - .17 * x * x) * 1.1);
-    if (f < -.045) discard;
-    vec3 c = k.rgb, hot = mix(c, vec3(1.), .55), deep = c * c * .24;
-    vec4 o;
-    if (f < .0) o = vec4(deep * .15, .70);                        // ink
-    else if (f < .060) o = vec4(hot, .92);                        // rim
-    else if (f < .175) o = vec4(c * .95, .80);                    // body
-    else o = vec4(deep, .62);                                     // the dark heart
-    fragColor = vec4(o.rgb * o.a, o.a) * (kind > .5 && kind < 1.5 ? min(1., k.a * 2.5) : k.a);
+    // where it is thrown to: up, or outward for a burst
+    bool ring = kind > .5 && kind < 1.5;
+    vec2 q = vec2(x, y * 2. - 1.);
+    float along = ring ? length(q) : y;
+    vec2 at = ring ? q / max(along, .02) * (1.6 + along * .5) + vec2(seed, 0.) : vec2(x * 1.5 + seed, along);
+    if (f < -.40) discard;
+    f += (fbm(vec2(at.x * 2.3, at.y * 2.4 - t * 2.3)) - .5) * (.10 + .20 * along);      // torn by its own heat
+    float inside = smoothstep(-.012, .035, f), heart = smoothstep(.05, .27, f), tip = 1. - .75 * smoothstep(.45, 1., along);
+    float edge = exp(-abs(f - .012) * 26.), halo = exp(-max(-f, 0.) * 13.) * (1. - inside) * smoothstep(-.40, -.16, f) * smoothstep(1., .80, abs(x)) * smoothstep(.0, .08, y) * smoothstep(1., .90, y);
+    float flow = fbm(vec2(at.x * 2.6 + 9., at.y * 1.5 - t * 2.9)), vein = pow(1. - abs(flow * 2. - 1.), 5.);
+    vec3 c = k.rgb, hot = mix(c, vec3(1.), .62);
+    vec3 light = mix(c, hot, edge) * edge * (.35 + .75 * flow) * tip                                 // the burning edge, uneven
+               + c * inside * (1. - heart) * .42 * tip                                               // the color under it
+               + mix(c, hot, .35) * vein * inside * (.55 - .25 * heart) * tip                        // currents
+               + c * halo * .30 * tip;                                                               // what it throws on the air
+    float cover = inside * mix(.46, .70, heart) * (.70 + .30 * flow) * mix(1., tip, .7);
+    cover = max(cover, edge * .72 * tip);                                                         // its own color, whatever is behind it
+    light += c * c * .10 * cover;
+    fragColor = vec4(light, cover) * (ring ? min(1., k.a * 1.8) : k.a);
 }

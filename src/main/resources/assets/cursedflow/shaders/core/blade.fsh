@@ -26,7 +26,7 @@ void main() {
         float x = u.x * 2. - 1., w = .34 * pow(max(0., 1. - abs(x)), .75) * k.a;
         float d = (u.y * 2. - 1.) - (.62 - 1.35 * x * x), tail = smoothstep(.0, .5, u.x);
         float y = (d > 0. ? d * 2.1 : -d * .62) / max(w, .001) + sin(u.x * 61.) * .03 + sin(u.x * 143. + 2.) * .02;
-        float core = smoothstep(.34, .24, y), edge = smoothstep(.62, .36, y) * (1. - core), glow = exp(-y * 1.9) * (1. - core) * .55 * smoothstep(1.9, 1.2, y);
-        fragColor = vec4((mix(tint, vec3(1.), .7) * edge * 1.45 + tint * glow) * k.g, (core * .9 + edge * .9) * k.g) * tail;
+        float core = smoothstep(.42, .10, y), edge = exp(-abs(y - .42) * 9.), glow = exp(-y * 1.7) * .6 * smoothstep(2.1, .9, y);
+        fragColor = vec4((mix(tint, vec3(1.), .65) * edge * 1.2 + tint * glow * (1. - core * .7)) * k.g, (core * .62 + edge * .45) * k.g) * tail;
     }
 }
