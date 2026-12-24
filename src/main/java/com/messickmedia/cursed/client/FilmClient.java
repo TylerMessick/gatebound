@@ -202,8 +202,12 @@ public final class FilmClient {
                 if (!p.isAlive()) log("FAIL dead before " + name);
                 p.getFoodData().eat(20, 1);
                 Sorcerer s = Fight.data(p);
+                s.technique = Shrine.ID;                                              // not whatever he was born with
+                s.eyes = false;
+                s.jackpot = 0;
                 s.energy = s.max();
                 s.zone = 0;
+                Fight.film(p);
                 wave(p, CursedFlow.GAUNT.get(), false, 400);
                 set.up(p, s);
             });
@@ -345,7 +349,7 @@ public final class FilmClient {
         film("void_outside", new double[]{-90, 34, 7, 0}, 1, (p, s) -> { eyes.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{6, 0}); }, 74, p -> Tech.film(p), 3, (Runnable) () -> { Fx.stranger = true; act(Net.TECH, Limitless.E_VOID); }, 73, (Runnable) () -> Fx.stranger = false);
         step(PLAY.isEmpty() || PLAY.equals(part) ? 260 : 0, () -> rate(20));
         film("purple", new double[]{-146, 4.8, 1.3, 2.2}, 1, (p, s) -> { yaw += 180; place(p); plainOne.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{12, 0}, new double[]{20, 1}); p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, -2); }, 74, p -> { ok(hurt() == 2 && lost() > 80, "hollow purple: " + lost()); ok(Tech.film(p, 3), "without the eyes it burns him out"); yaw -= 180; }, 3, (Runnable) () -> act(Net.TECH, Limitless.PURPLE));
-        film("purple_full", new double[]{-152, 7.2, 2.0, 3}, 1, (p, s) -> { yaw += 90; place(p); eyes.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 900, new double[]{16, 0}, new double[]{26, 3}, new double[]{24, -3}); p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, -3); }, 124, p -> { ok(hurt() == 3 && lost() > 250, "all of it: " + lost()); ok(!Tech.film(p, 3), "the eyes keep him from burning out"); yaw -= 90; }, 3, (Runnable) () -> act(Net.TECH, Limitless.E_FULL));
+        film("purple_full", new double[]{-152, 7.2, 2.0, 3}, 1, (p, s) -> { yaw += 90; place(p); eyes.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 900, new double[]{11, 0}, new double[]{16, 2.4}, new double[]{15, -2.4}); p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, -3); }, 124, p -> { ok(hurt() == 3 && lost() > 250, "all of it: " + lost()); ok(!Tech.film(p, 3), "the eyes keep him from burning out"); yaw -= 90; }, 3, (Runnable) () -> act(Net.TECH, Limitless.E_FULL));
         // ---- its rules
         step(4, () -> {
             rate(20);
