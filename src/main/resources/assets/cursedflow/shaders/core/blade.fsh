@@ -15,14 +15,17 @@ void main() {
         fragColor = vec4((mix(tint, vec3(1.), .10) * rim * 1.35 + tint * glow) * k.g, (core * .98 + rim * .8) * k.g);
     } else if (k.b > .57) { // the web: one net of cracks running out through the ground
         vec2 p = u * 2. - 1.;
-        float r = length(p), a = atan(p.y, p.x) / 6.28318 * 13., cell = floor(a), f = fract(a);
+        float r = length(p), a = (atan(p.y, p.x) / 6.28318 + .5) * 13., cell = floor(a), f = fract(a);
         float j0 = fract(sin(cell * 12.9898) * 43758.5), j1 = fract(sin(mod(cell + 14., 13.) * 12.9898) * 43758.5);
-        float bend = sin(r * 13. + cell * 2.) * .10 * r, spoke = min(abs(f - bend), abs(1. - f + bend)) / 13. * 6.28318 * r;   // cracks outward
+        float near = floor(a + .5), id = mod(near, 13.), bend = sin(r * 9. + id * 2.) * .07 * smoothstep(.1, .6, r), spoke = abs(a - near - bend) / 13. * 6.28318 * r;   // cracks outward
         float x = f * (1. - f) * 1.3, ringd = 1.;
-        for (int i = 1; i < 6; i++) { float R = (float(i) + (j0 - .5) * .5) * .19; ringd = min(ringd, abs(r - R + x * .16 * float(i) * .5)); }          // and the threads between
-        float thin = .0045 + .0075 * (1. - r) * (.6 + .4 * j1), dist = min(spoke / 1.5, ringd * 1.25 + .004 * j1);
-        float on = smoothstep(k.r + .02, k.r - .06, r) * smoothstep(1., .82, r), core = smoothstep(thin, thin * .4, dist), glow = exp(-dist * 34.), front = exp(-abs(r - k.r) * 22.) * step(k.r, .99);
-        fragColor = vec4((tint * glow * .70 + mix(tint, vec3(1.), .16) * exp(-abs(dist - thin) * 150.) * .9 + tint * front * .5) * on * k.g, (core * .90 + glow * .30) * on * k.g);
+        for (int i = 1; i < 5; i++) { float R = (float(i) + (j0 - .5) * .5) * .19; ringd = min(ringd, abs(r - R + x * .16 * float(i) * .5)); }          // and the threads between
+        // no rim: every crack runs as far as it runs and thins out on its own
+        float len = .70 + .30 * fract(sin((id + 1.) * 78.233) * 43758.5), reach = min(len, k.r * 1.25 * len);
+        float thin = (.0045 + .0075 * (1. - r) * (.6 + .4 * j1)) * smoothstep(1., .35, r / max(reach, .01)) + .0008;
+        float ds = spoke / 1.5 + max(0., r - reach) * 2., dr = ringd * 1.25 + .004 * j1 + max(0., r - min(.74, k.r)) * 2., dist = min(ds, dr);
+        float core = smoothstep(thin, thin * .4, dist), glow = max(0., exp(-dist * 60.) - .06) * smoothstep(1.05, .45, r), lip = exp(-abs(dist - thin) * 190.) * smoothstep(1., .6, r);
+        fragColor = vec4((tint * glow * .75 + mix(tint, vec3(1.), .16) * lip * .9) * k.g, (core * .90 + glow * .18) * k.g);
     } else if (k.b > .4 && k.b < .55) { // four-point glint
         vec2 q = abs(u * 2. - 1.);
         float s = max(0., 1. - (q.x + q.y * 9.)) + max(0., 1. - (q.y + q.x * 9.)) + .25 * max(0., 1. - length(q) * 2.6);
