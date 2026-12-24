@@ -37,6 +37,7 @@ import org.lwjgl.glfw.GLFW;
 import com.messickmedia.cursed.CursedFlow;
 import com.messickmedia.cursed.Fight;
 import com.messickmedia.cursed.Net;
+import com.messickmedia.cursed.Limitless;
 import com.messickmedia.cursed.Shrine;
 import com.messickmedia.cursed.curse.Curse;
 
@@ -57,6 +58,7 @@ public final class ClientEvents {
         reg(e, "thing", DefaultVertexFormat.POSITION_COLOR_NORMAL, s -> Pipeline.thing = s);
         reg(e, "blade", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, s -> Pipeline.blade = s);
         reg(e, "flame", DefaultVertexFormat.POSITION_TEX_COLOR, s -> Flames.shader = s);
+        reg(e, "orb", DefaultVertexFormat.POSITION_TEX_COLOR, s -> Pipeline.orb = s);
         reg(e, "bright", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.bright = s);
         reg(e, "blur", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.blur = s);
         reg(e, "grade", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.grade = s);
@@ -79,6 +81,13 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void players(EntityRenderersEvent.AddLayers e) { for (var s : e.getSkins()) if (e.getSkin(s) instanceof PlayerRenderer r) r.addLayer(new Flames(r)); }
+
+    /** While the technique key is held, the Six Eyes show everyone within 40 blocks, through walls. */
+    public static boolean sees(net.minecraft.world.entity.Entity e) {
+        var p = Minecraft.getInstance().player;
+        if (p == null || Game.techHeld < 3 || e == p || !(e instanceof LivingEntity t) || !t.isAlive()) return false;
+        return Fx.LOOKS.get(p.getId()) instanceof Net.Look l && l.eyes() && !Fx.empty(t.getId()) && e.distanceToSqr(p) < 1600;
+    }
 
     static void send(int what, int arg) { PacketDistributor.sendToServer(new Net.Act(what, arg)); }
 
@@ -106,15 +115,15 @@ public final class ClientEvents {
                 held = 0;
             }
             if (Fx.self.flow() != 0) last = Fx.self.flow();
-            boolean tech = free && TECH.isDown() && !Fx.tech.technique().isEmpty() && !Fx.tech.technique().equals("none");
+            boolean tech = free && TECH.isDown() && Fx.tech.moves() != null;
             if (tech) {                                                      // held: the other keys belong to the technique
                 if (++techHeld == 1) techUsed = false;
-                while (HEAVY.consumeClick()) tech(Shrine.WEB);
-                while (LAUNCH.consumeClick()) tech(Shrine.ARROW);
-                while (DASH.consumeClick()) tech(Shrine.WORLD);
-                while (STEP.consumeClick()) tech(Shrine.DOMAIN);
+                while (HEAVY.consumeClick()) tech(3);
+                while (LAUNCH.consumeClick()) tech(4);
+                while (DASH.consumeClick()) tech(5);
+                while (STEP.consumeClick()) tech(6);
             } else if (!FilmClient.ON) {
-                if (techHeld > 0 && techHeld < 9 && !techUsed && free) send(Net.TECH, Shrine.DISMANTLE);
+                if (techHeld > 0 && techHeld < 9 && !techUsed && free) send(Net.TECH, 0);
                 techHeld = 0;
             }
             while (HEAVY.consumeClick()) if (hands) send(Net.HEAVY, 0);
@@ -147,7 +156,7 @@ public final class ClientEvents {
             if (p != null && techHeld > 0 && !p.isSpectator() && (e.isAttack() || e.isUseItem())) {
                 e.setSwingHand(false);
                 e.setCanceled(true);
-                if (!techClick) tech(e.isAttack() ? Shrine.NET : Shrine.CLEAVE);
+                if (!techClick) tech(e.isAttack() ? 1 : 2);
                 techClick = true;
                 return;
             }
@@ -233,6 +242,7 @@ public final class ClientEvents {
             float t = Fx.domainTime();
             double f = e.getFOV() * (1 - Fx.kick * 0.07);
             if (Fx.cutIn()) f = 31 - 5 * Mth.clamp(t / 40F, 0, 1);
+            else if (t >= 0 && Fx.mine() && Fx.hollow) f *= 1 + 0.5 * Math.pow(1 - Mth.clamp((t - Limitless.V_BURST) / 18F, 0, 1), 3);
             else if (t >= 0 && Fx.mine()) {
                 float open = Mth.clamp((t - Shrine.BURST) / 22F, 0, 1), hush = Mth.clamp((t - Shrine.HUSH) / 15F, 0, 1) * Mth.clamp((Shrine.LAST + 1 - t) / 1.5F, 0, 1);
                 f *= 1 + 0.38 * Math.pow(1 - open, 3);
@@ -245,8 +255,8 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void move(net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) {
             float t = Fx.domainTime();
-            boolean opening = t >= 0 && t < Shrine.TOLL - 6 && Fx.mine();
-            if (!opening && Fx.tech.chant() == 0 && !Poses.doing(e.getEntity().getId(), "arrow") && !Poses.doing(e.getEntity().getId(), "web")) return;
+            boolean opening = t >= 0 && t < (Fx.hollow ? Limitless.V_BURST + 8 : Shrine.TOLL - 6) && Fx.mine();
+            if (!opening && Fx.tech.chant() == 0 && !Poses.doing(e.getEntity().getId(), "arrow") && !Poses.doing(e.getEntity().getId(), "web") && !Poses.doing(e.getEntity().getId(), "purple")) return;
             var i = e.getInput();
             i.forwardImpulse = i.leftImpulse = 0;
             i.jumping = false;

@@ -154,7 +154,7 @@
    ]
   },
   {
-   "name": "Sink",
+   "name": "Kind",
    "type": "float",
    "count": 1,
    "values": [

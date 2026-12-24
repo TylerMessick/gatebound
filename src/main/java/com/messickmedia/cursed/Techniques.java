@@ -8,7 +8,12 @@ import net.minecraft.util.RandomSource;
 public final class Techniques {
     private Techniques() {}
 
-    public static final List<String> ALL = List.of(Shrine.ID);
+    public static final List<String> ALL = List.of(Shrine.ID, Limitless.ID);
+    /** One in this many of those born with Limitless has the Six Eyes as well. */
+    static final int EYES = 6;
 
-    static String roll(RandomSource r) { return ALL.get(r.nextInt(ALL.size())); }
+    static void roll(Sorcerer s, RandomSource r) {
+        s.technique = ALL.get(r.nextInt(ALL.size()));
+        s.eyes = s.technique.equals(Limitless.ID) && r.nextInt(EYES) == 0;
+    }
 }

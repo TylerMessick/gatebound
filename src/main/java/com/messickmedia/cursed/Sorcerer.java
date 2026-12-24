@@ -13,6 +13,8 @@ public final class Sorcerer {
     public int level = 1, xp, points, reserves, output, control, flow, color;
     public float energy = 100;
     public String technique = "";
+    /** Born with the Six Eyes: nothing is wasted, everything is seen. */
+    public boolean eyes;
     /** Not kept: the state after a Black Flash, in ticks left; timed hits in a row that did not spark. */
     public int zone, close;
     public boolean dirty = true, forceFlash;
@@ -22,7 +24,7 @@ public final class Sorcerer {
     public int need() { return 30 + level * 9; }
     /** What one full-power touch of energy multiplies a blow by. */
     public float power() { return (1.7F + 0.035F * output + 0.008F * level) * (zone > 0 ? 1.2F : 1); }
-    public float waste() { return 1 - 0.011F * control; }
+    public float waste() { return (1 - 0.011F * control) * (eyes ? 0.3F : technique.equals(Limitless.ID) ? 1.15F : 1); }
     /** Until his control is good enough the energy arrives late: two impacts. */
     public boolean late() { return control < 10; }
     /** 4, 3, 2, 1, 0 = special. */
@@ -60,6 +62,7 @@ public final class Sorcerer {
             s.color = t.getInt("color");
             s.energy = t.getFloat("energy");
             s.technique = t.getString("technique");
+            s.eyes = t.getBoolean("eyes");
             return s;
         }
 
@@ -75,6 +78,7 @@ public final class Sorcerer {
             t.putInt("color", s.color);
             t.putFloat("energy", s.energy);
             t.putString("technique", s.technique);
+            t.putBoolean("eyes", s.eyes);
             return t;
         }
     };

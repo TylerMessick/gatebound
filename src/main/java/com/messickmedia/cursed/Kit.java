@@ -1,0 +1,32 @@
+package com.messickmedia.cursed;
+
+/** A moveset: seven moves on seven keys. Which one a player has depends on his technique and on what he was born with or holds. */
+public enum Kit {
+    //            color     levels                         cooldowns                              costs
+    SHRINE      (0xFF141E, "1 3 5 12 25 60 40",          "14 70 80 140 360 700 1800",           "7 20 22 26 45 90 130"),
+    LIMITLESS   (0x4A8CFF, "1 3 10 25 8 40 60",          "90 70 240 170 60 320 900",            "18 16 12 40 14 60 110"),
+    SIX_EYES    (0x7FD4FF, "1 15 5 8 35 70 50",          "50 220 10 24 340 900 1800",           "40 60 4 14 110 180 130");
+
+    public static final int COUNT = 7;
+    public final int color;
+    public final int[] level, cooldown, cost;
+
+    Kit(int color, String level, String cooldown, String cost) {
+        this.color = color;
+        this.level = ints(level);
+        this.cooldown = ints(cooldown);
+        this.cost = ints(cost);
+    }
+
+    private static int[] ints(String s) { return java.util.Arrays.stream(s.split(" ")).mapToInt(Integer::parseInt).toArray(); }
+
+    public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
+
+    static Kit of(net.minecraft.world.entity.player.Player p, Sorcerer s) {
+        return switch (s.technique) {
+            case Shrine.ID -> SHRINE;
+            case Limitless.ID -> s.eyes ? SIX_EYES : LIMITLESS;
+            default -> null;
+        };
+    }
+}

@@ -20,13 +20,14 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 
+import com.messickmedia.cursed.Limitless;
 import com.messickmedia.cursed.Shrine;
 
 /** Draws what hits leave in the air, then treats the picture. Nothing runs while nothing is happening. */
 final class Pipeline {
     private Pipeline() {}
 
-    static ShaderInstance domain, thing, blade, bright, blur, grade;
+    static ShaderInstance domain, thing, blade, bright, blur, grade, orb;
     private static TextureTarget copy, a1, a2, b1, b2;
     private static TextureTarget ground, seen, mirror;                       // only there while a domain is open
     private static int w, h, dw, dh;
@@ -73,13 +74,19 @@ final class Pipeline {
     }
 
     static float radius(float t) {
-        if (t < Shrine.BURST) return 0;
-        if (t > Shrine.FADE) return 200 * (1 - ss(Shrine.FADE + 4, Shrine.END - 1, t));
-        float k = Mth.clamp((t - Shrine.BURST) / 24F, 0, 1);
+        if (t < Fx.burst()) return 0;
+        if (t > Fx.fade()) return 200 * (1 - ss(Fx.fade() + 4, Fx.end() - 1, t));
+        float k = Mth.clamp((t - Fx.burst()) / 24F, 0, 1);
         return 0.6F + (float) Math.pow(k, 2.5) * 200;
     }
 
-    private static boolean realm() { return Fx.domainTime() >= 0 && !Settings.low() && !Settings.pack() && domain != null && Fx.centre.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < 100; }
+    /** From outside, Unlimited Void is a black sphere and nothing more. */
+    private static boolean outside() {
+        if (!Fx.hollow || Fx.domainTime() < 0 || Fx.mine()) return false;
+        return Fx.centre.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 17.5;
+    }
+
+    private static boolean realm() { return !outside() && Fx.domainTime() >= 0 && !Settings.low() && !Settings.pack() && domain != null && Fx.centre.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < 100; }
 
     /** Remembers where the ground was before anything living is drawn, so the flood takes the one and spares the other. */
     static void ground() {
@@ -105,7 +112,7 @@ final class Pipeline {
     }
 
     static void render(Matrix4f view, Matrix4f proj, Camera camera) {
-        if (!Fx.active() && !Flames.any() || blade == null || grade == null) return;
+        if (!Fx.active() && !Flames.any() && Flames.HELD.isEmpty() || blade == null || grade == null) return;
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         float now = Fx.now();
         Vec3 cam = camera.getPosition();
@@ -119,7 +126,7 @@ final class Pipeline {
         float r = realm ? radius(t) : 0;
         Minecraft mc = Minecraft.getInstance();
         RenderSystem.disableBlend();
-        if (t >= 0) {
+        if (t >= 0 && (realm || !Fx.hollow)) {
             Temple.load();
             Vector3f fwd = Vec3.directionFromRotation(0, Fx.yaw).toVector3f();
             Vector3f origin = new Vector3f((float) (Fx.centre.x - cam.x) + fwd.x * Temple.AWAY, (float) (Fx.centre.y - cam.y), (float) (Fx.centre.z - cam.z) + fwd.z * Temple.AWAY);
@@ -130,7 +137,7 @@ final class Pipeline {
                 RenderSystem.depthMask(true);
                 if (t > Shrine.RISE) Temple.draw(view, proj, thing, origin, Fx.yaw, t, false, 1);
             } else {
-            boolean shrine = r > 30 && t > Shrine.RISE;
+            boolean shrine = !Fx.hollow && r > 30 && t > Shrine.RISE;
             mirror.clear(Minecraft.ON_OSX);
             if (shrine) {
                 mirror.bindWrite(true);
@@ -148,6 +155,7 @@ final class Pipeline {
             domain.safeGetUniform("Cam").set((float) (cam.x - Fx.centre.x), (float) (cam.y - Fx.centre.y), (float) (cam.z - Fx.centre.z));
             domain.safeGetUniform("Fwd").set(fwd.x, fwd.z);
             domain.safeGetUniform("Rad").set(r);
+            domain.safeGetUniform("Kind").set(Fx.hollow ? 1F : 0F);
             domain.safeGetUniform("Time").set(time);
             domain.safeGetUniform("Wake").set(Mth.clamp((t - Shrine.RISE - 10) / 60F, 0, 1));
             float ci = cut ? ss(0, 3, t) : 0, orb = cut ? ss(12, 28, t) * (t > 34 ? 1 - 0.86F * ss(34, 45, t) : 1) : 0;
@@ -183,9 +191,10 @@ final class Pipeline {
             draw(b.build(), view, proj, Flames.shader);
         }
             blades(view, proj, camera, cam, now);
+            orbs(main, view, proj, camera, cam, now);
         }
         boolean frame = now < Fx.frameUntil;
-        if (!Settings.low() && !Settings.pack() && (frame || realm || Fx.kick > 0.06F || Settings.high() && Fx.active())) post(main, now, frame, t, cut, realm);
+        if (!Settings.low() && !Settings.pack() && (frame || realm || Fx.kick > 0.06F || Settings.high() && (Fx.active() || !Flames.HELD.isEmpty()))) post(main, now, frame, t, cut, realm);
         stack.popMatrix();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.depthMask(true);
@@ -402,6 +411,77 @@ final class Pipeline {
         draw(b.build(), view, proj, Flames.shader);
     }
 
+    /** The spheres, drawn over everything else with the finished picture bent behind them. */
+    private static void orbs(RenderTarget main, Matrix4f view, Matrix4f proj, Camera camera, Vec3 cam, float now) {
+        boolean shell = outside();
+        if (orb == null || Fx.ORBS.isEmpty() && Fx.LENSES.isEmpty() && Flames.HELD.isEmpty() && !shell) return;
+        boolean bend = !Settings.low() && !Settings.pack();
+        if (bend) {
+            size(main);
+            copyColor(main, copy);
+            main.bindWrite(true);
+            RenderSystem.setShaderTexture(0, copy.getColorTextureId());
+        }
+        orb.safeGetUniform("Size").set(bend ? main.width : 0F, bend ? main.height : 0F);
+        orb.safeGetUniform("Time").set(now / 20F % 3600);
+        Vector3f right = new Vector3f(camera.getLeftVector()).negate(), up = new Vector3f(camera.getUpVector());
+        float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        if (shell) {
+            float t = Fx.domainTime(), z = 17 * ss(Limitless.V_BURST, Limitless.V_BURST + 9, t) * (1 - ss(Limitless.V_FADE + 6, Limitless.V_END - 2, t));
+            Vector3f c = Fx.centre.subtract(cam).toVector3f();
+            float d = c.length();
+            if (z > 0.1F && d > z + 0.3F) {                                                  // the picture of a sphere, held up at its nearest point
+                float near = d - z, look = near * (float) Math.tan(Math.asin(z / d));
+                ball(b, new Vector3f(c).mul(near / d), right, up, look, 3, 1, 5, 0);
+            }
+        }
+        for (Fx.Lens s : Fx.LENSES) {
+            float q = now - s.start(), k = q / s.life();
+            if (q < 0 || k > 1) continue;
+            Vector3f c = s.at().subtract(cam).toVector3f(), x = right, y = up;
+            if (s.face() != null) {
+                Vector3f f = s.face().toVector3f().normalize();
+                x = new Vector3f(f).cross(0, 1, 0);
+                if (x.lengthSquared() < 0.01F) x.set(1, 0, 0);
+                x.normalize();
+                y = new Vector3f(x).cross(f).normalize();
+            }
+            ball(b, c, x, y, s.size() * (s.kind() == 4 ? 0.55F + 0.45F * k : 1), s.kind(), 1, s.seed(), k);
+        }
+        for (Fx.Orb o : Fx.ORBS.values()) {
+            Vec3 at = o.atO.lerp(o.at, pt);
+            float z = Mth.lerp(pt, o.sizeO, o.size), life = 1;
+            if (o.over >= 0) {
+                float k = Mth.clamp((now - o.over) / 6, 0, 1);
+                z *= o.kind == 0 ? (1 - k) * (1 - k) : o.kind == 1 ? 1 + k * 5 : 1 + 0.4F * k;
+                life = 1 - k;
+            }
+            if (o.over < 0 && o.v.lengthSqr() > 0.6) for (int i = 4; i > 0; i--)               // it drags its own light along
+                ball(b, at.subtract(o.v.scale(i * 0.42)).subtract(cam).toVector3f(), right, up, z * (1 - i * 0.17F), o.kind, 0.34F - i * 0.06F, i * 7, 0);
+            ball(b, at.subtract(cam).toVector3f(), right, up, z, o.kind, life, 3, 0);
+        }
+        for (Flames.Held s : Flames.HELD) ball(b, s.at(), right, up, s.size(), s.kind(), 1, 3, 0);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(1, 771, 1, 771);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        draw(b.build(), view, proj, orb);
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+    }
+
+    /** r is the radius of the sphere itself; the card is four times as wide, for what it does to the air. */
+    private static void ball(BufferBuilder b, Vector3f c, Vector3f right, Vector3f up, float r, int kind, float life, int seed, float along) {
+        float z = r * 4;
+        for (int i = 0; i < 4; i++) {
+            float u = i == 1 || i == 2 ? 1 : -1, v = i >= 2 ? 1 : -1;
+            b.addVertex(c.x + (right.x * u + up.x * v) * z, c.y + (right.y * u + up.y * v) * z, c.z + (right.z * u + up.z * v) * z)
+                    .setUv(u * 0.5F + 0.5F, v * 0.5F + 0.5F).setColor(kind / 8F, Mth.clamp(life, 0, 1), seed / 60F, Mth.clamp(along, 0, 1));
+        }
+    }
+
     private static void blurInto(RenderTarget src, TextureTarget one, TextureTarget two, int rounds) {
         for (int i = 0; i < rounds; i++) {
             two.bindWrite(true);
@@ -421,14 +501,14 @@ final class Pipeline {
         RenderSystem.depthMask(false);
         RenderSystem.disableBlend();
         copyColor(main, copy);
-        boolean glow = Settings.high() || realm, inside = realm && t >= Shrine.BURST + 6 && t < Shrine.FADE + 10, full = inside && radius(t) > 150;
+        boolean glow = Settings.high() || realm, inside = realm && t >= Fx.burst() + 6 && t < Fx.fade() + 10, full = inside && radius(t) > 150;
         float flash = 0;
-        if (realm && t >= Shrine.BURST && t < Shrine.BURST + 5) flash = 0.35F * (1 - (t - Shrine.BURST) / 5);
-        if (realm && t >= Shrine.LAST + 3 && t < Shrine.LAST + 9) flash = 0.22F * (1 - (t - Shrine.LAST - 3) / 6);
+        if (realm && t >= Fx.burst() && t < Fx.burst() + 5) flash = (Fx.hollow ? 0.8F : 0.35F) * (1 - (t - Fx.burst()) / 5);
+        if (realm && !Fx.hollow && t >= Shrine.LAST + 3 && t < Shrine.LAST + 9) flash = 0.22F * (1 - (t - Shrine.LAST - 3) / 6);
         if (glow) {
             a2.bindWrite(true);
             RenderSystem.setShaderTexture(0, copy.getColorTextureId());
-            bright.safeGetUniform("Cut").set(cut ? 0.35F : full ? 0.60F : 0.93F);
+            bright.safeGetUniform("Cut").set(cut ? 0.35F : full ? Fx.hollow ? 0.72F : 0.60F : 0.93F);
             full(bright);
             blurInto(a2, a1, a2, 2);
             blurInto(a1, b1, b2, 1);
@@ -437,7 +517,7 @@ final class Pipeline {
         RenderSystem.setShaderTexture(0, copy.getColorTextureId());
         RenderSystem.setShaderTexture(1, a1.getColorTextureId());
         RenderSystem.setShaderTexture(2, b1.getColorTextureId());
-        grade.safeGetUniform("Glow").set(cut ? 0.7F : full ? 0.50F : glow ? 0.34F * Mth.clamp(Fx.kick * 6, 0, 1) : 0F);
+        grade.safeGetUniform("Glow").set(cut ? 0.7F : full ? 0.50F : glow ? 0.34F * (Fx.ORBS.isEmpty() && Flames.HELD.isEmpty() ? Mth.clamp(Fx.kick * 6, 0, 1) : 1) : 0F);
         grade.safeGetUniform("Flash").set(flash);
         grade.safeGetUniform("Impact").set(Mth.clamp(Fx.kick, 0, 1));
         grade.safeGetUniform("Frame").set(frame ? (float) Fx.frame : 0F);

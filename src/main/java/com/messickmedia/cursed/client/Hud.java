@@ -5,8 +5,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
+import com.messickmedia.cursed.Kit;
 import com.messickmedia.cursed.Net;
-import com.messickmedia.cursed.Shrine;
 import com.messickmedia.cursed.Sorcerer;
 
 /** Small and to the side: a figure with the burning parts lit, the pool, the grade. */
@@ -62,24 +62,28 @@ final class Hud {
     /** What the technique can do, with the key for it; what is missing, if it cannot. */
     static void moves(GuiGraphics g) {
         Net.Tech t = Fx.tech;
-        int w = 164, h = 15, x = g.guiWidth() / 2 + 26, y = g.guiHeight() / 2 - Shrine.COUNT * (h + 2) / 2;
+        Kit k = t.moves();
+        if (k == null) return;
+        int on = 0xFF000000 | k.color, soft = 0xFF000000 | mix(k.color, 0xFFFFFF, 0.45F);
+        int w = 164, h = 15, x = g.guiWidth() / 2 + 26, y = g.guiHeight() / 2 - Kit.COUNT * (h + 2) / 2;
         w = Math.min(w, g.guiWidth() - x - 6);
         float small = Ui.small(), low_ = (1 - small) * 4;
         var o = Minecraft.getInstance().options;
         net.minecraft.client.KeyMapping[] keys = {ClientEvents.TECH, o.keyAttack, o.keyUse, ClientEvents.HEAVY, ClientEvents.LAUNCH, ClientEvents.DASH, ClientEvents.STEP};
-        Ui.text(g, Component.translatable("cursedflow.technique." + t.technique()), x, y - 13, w, 1, 0, 0xFFFF5264);
+        Ui.text(g, Component.translatable("cursedflow.kit." + k.id()), x, y - 13, w - 62, 1, 0, soft);
         if (t.burnt() > 0) Ui.text(g, Component.translatable("cursedflow.burnt", (int) Math.ceil(Math.max(0, t.burnt() - (Fx.now() - Fx.techAt)) / 20)), x + w, y - 13, 60, small, 2, Ui.SOFT);
-        for (int i = 0; i < Shrine.COUNT; i++) {
+        for (int i = 0; i < Kit.COUNT; i++) {
             float left = Fx.left(i);
-            boolean low = Fx.self.level() < Shrine.LEVEL[i] && !Minecraft.getInstance().player.isCreative(), shut = i == Shrine.ARROW && !t.open(), no = low || shut || left > 0 || t.burnt() > 0;
+            boolean low = Fx.self.level() < k.level[i] && !Minecraft.getInstance().player.isCreative(), shut = (t.shut() >> i & 1) != 0, held = t.infinity() && i == com.messickmedia.cursed.Limitless.INFINITY, no = low || shut || left > 0 || t.burnt() > 0;
             int q = y + i * (h + 2);
             g.fill(x, q, x + w, q + h, 0xC00A0C12);
-            if (left > 0) g.fill(x, q, x + (int) (w * left / Math.max(1, t.full()[i])), q + h, 0x50FF1E34);
-            g.fill(x, q, x + 1, q + h, no ? 0xFF3A3D48 : 0xFFFF1E34);
+            if (held) g.fill(x, q, x + w, q + h, 0x40000000 | k.color);
+            if (left > 0) g.fill(x, q, x + (int) (w * left / Math.max(1, t.full()[i])), q + h, 0x50000000 | k.color);
+            g.fill(x, q, x + 1, q + h, no && !held ? 0xFF3A3D48 : on);
             Component key = i == 0 ? Component.translatable("cursedflow.tap", keys[i].getTranslatedKeyMessage()) : i == 1 ? Component.translatable("cursedflow.left") : i == 2 ? Component.translatable("cursedflow.right") : keys[i].getTranslatedKeyMessage();
-            Ui.text(g, key, x + 5, q + 4 + low_, 30, small, 0, no ? Ui.DIM : 0xFFFF8A94);
-            Ui.text(g, Component.translatable("cursedflow.move." + i), x + 38, q + 4, w - 82, 1, 0, no ? Ui.DIM : Ui.WHITE);
-            Component why = low ? Component.translatable("cursedflow.need.level", Shrine.LEVEL[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? Component.translatable("cursedflow.need.both") : null;
+            Ui.text(g, key, x + 5, q + 4 + low_, 30, small, 0, no ? Ui.DIM : soft);
+            Ui.text(g, Component.translatable("cursedflow.move." + k.id() + "." + i), x + 38, q + 4, w - 82, 1, 0, no && !held ? Ui.DIM : Ui.WHITE);
+            Component why = held ? Component.translatable("cursedflow.held") : low ? Component.translatable("cursedflow.need.level", k.level[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? Component.translatable("cursedflow.need.both") : null;
             if (why != null) Ui.text(g, why, x + w - 4, q + 4 + low_, 38, small, 2, Ui.SOFT);
         }
     }

@@ -1,0 +1,40 @@
+"""Draws the shaders outside the game: look.py orb|void out.png [time]"""
+import sys, moderngl, numpy as np
+from PIL import Image
+S='/home/claude/cursed/src/main/resources/assets/cursedflow/shaders/core/'
+c=moderngl.create_standalone_context(backend='egl'); what,out=sys.argv[1:3]; T=float(sys.argv[3]) if len(sys.argv)>3 else 3.3
+if what=='orb':
+    W,H=1280,340
+    y,x=np.mgrid[0:H,0:W]; g=(((x//20+y//20)%2)*26+70+y*.2).astype('u1'); bg=np.dstack([g*0.8,g,g*0.75]).astype('u1')
+    t=c.texture((W,H),3,bg.tobytes()); fbo=c.simple_framebuffer((W,H),4); fbo.use()
+    p=c.program(vertex_shader=open(S+'orb.vsh').read(),fragment_shader=open(S+'orb.fsh').read())
+    c.clear(); fbo.color_attachments[0].write(np.dstack([bg,np.full((H,W),255,'u1')]).tobytes()) if hasattr(fbo.color_attachments[0],'write') else None
+    I=np.eye(4,dtype='f4').tobytes()
+    for n in('ModelViewMat','ProjMat'): p[n].write(I)
+    p['Size'].value=(W,H); p['Time'].value=T; t.use(0); p['Sampler0'].value=0
+    c.enable(moderngl.BLEND); c.blend_func=moderngl.ONE,moderngl.ONE_MINUS_SRC_ALPHA
+    v=[]
+    for i in range(6):
+        cx=-.83+i*.333; w=.166; h=w*W/H
+        q=[(cx-w,-h,0,0),(cx+w,-h,1,0),(cx+w,h,1,1),(cx-w,-h,0,0),(cx+w,h,1,1),(cx-w,h,0,1)]
+        for a,b,u,w2 in q: v+=[a,b,0,u,w2,i/8,1,.3,.3]
+    vb=c.buffer(np.array(v,'f4').tobytes()); c.vertex_array(p,[(vb,'3f 2f 4f','Position','UV0','Color')]).render()
+else:
+    W,H=1100,620; fbo=c.simple_framebuffer((W,H),4); fbo.use()
+    src=open(S+'domain.fsh').read(); import re
+    i=src.index('void main() {'); src=src[:i]
+    src+='''
+in vec2 q; void main(){ vec3 d=normalize(vec3(q.x*1.35*1.77*.55+DX,q.y*.75+.12,-1.)); vec3 c;
+ if(d.y<0.){ vec3 w=vec3(0.,2.6,7.)+d*(2.6/-d.y); c=voidFloor(w,d);} else c=voidSky(d); outColor=vec4(c,1.); }'''
+    outname=re.search(r'out vec4 (\w+);',src).group(1); src=src.replace('outColor=',outname+'=').replace('DX','0.')
+    src=re.sub(r'^in vec2 (?!q)\w+;.*$','',src,flags=re.M) if False else src
+    vs='#version 150\nin vec2 P; out vec2 q; out vec2 uv; out vec2 texCoord; void main(){q=P;uv=P*.5+.5;texCoord=uv;gl_Position=vec4(P,0,1);}'
+    p=c.program(vertex_shader=vs,fragment_shader=src)
+    for n,val in(('Time',T),('Cam',(0,2.6,7.)),('Kind',1.)):
+        if n in p:p[n].value=val
+    print([n for n in p])
+    vb=c.buffer(np.array([-1,-1,3,-1,-1,3],'f4').tobytes()); c.vertex_array(p,[(vb,'2f','P')]).render()
+im=Image.frombytes('RGBA',(W,H),fbo.read(components=4)).transpose(1)
+if what=='orb':
+    a=np.asarray(im).astype(float); B=np.flipud(bg).astype(float); k=a[...,3:]/255; im=Image.fromarray(np.clip(a[...,:3]+0*B+(B*(1-k) if fbo is None else 0),0,255).astype('u1'))
+im.convert('RGB').save(out)

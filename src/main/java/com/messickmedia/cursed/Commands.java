@@ -36,14 +36,19 @@ final class Commands {
                     s.xp = 0;
                 }))))
                 .then(literal("points").then(literal("reset").executes(c -> on(c.getSource(), "Points given back", (p, s) -> { s.reserves = s.output = s.control = 0; s.points = s.level - 1; }))))
-                .then(literal("technique").then(literal("none").executes(c -> on(c.getSource(), "No technique", (p, s) -> { s.technique = "none"; Shrine.refresh(p); })))
-                        .then(literal("reroll").executes(c -> on(c.getSource(), "A new roll", (p, s) -> { s.technique = Techniques.roll(p.getRandom()); Shrine.refresh(p); })))
+                .then(literal("technique").then(literal("none").executes(c -> on(c.getSource(), "No technique", (p, s) -> { s.technique = "none"; Tech.refresh(p); })))
+                        .then(literal("reroll").executes(c -> on(c.getSource(), "A new roll", (p, s) -> { Techniques.roll(s, p.getRandom()); Tech.refresh(p); })))
                         .then(argument("name", com.mojang.brigadier.arguments.StringArgumentType.word()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Techniques.ALL, b)).executes(c -> on(c.getSource(), "Technique set", (p, s) -> {
                             String n = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "name");
-                            if (Techniques.ALL.contains(n)) s.technique = n;
-                            Shrine.refresh(p);
+                            if (Techniques.ALL.contains(n)) {
+                                s.technique = n;
+                                s.eyes &= n.equals(Limitless.ID);
+                            }
+                            Tech.refresh(p);
                         }))))
-                .then(literal("cooldowns").executes(c -> on(c.getSource(), "Ready", (p, s) -> Shrine.ready(p))))
+                .then(literal("sixeyes").then(literal("on").executes(c -> on(c.getSource(), "Six Eyes", (p, s) -> { s.technique = Limitless.ID; s.eyes = true; Tech.refresh(p); })))
+                        .then(literal("off").executes(c -> on(c.getSource(), "No Six Eyes", (p, s) -> { s.eyes = false; Tech.refresh(p); }))))
+                .then(literal("cooldowns").executes(c -> on(c.getSource(), "Ready", (p, s) -> Tech.ready(p))))
                 .then(literal("energy").executes(c -> on(c.getSource(), "Full", (p, s) -> s.energy = s.max())))
                 .then(literal("flash").executes(c -> on(c.getSource(), "The next charged hit is a Black Flash", (p, s) -> s.forceFlash = true)))
                 .then(literal("color").then(literal("reroll").executes(c -> on(c.getSource(), "A new color", (p, s) -> s.color = Sorcerer.randomColor(p.getRandom()))))

@@ -11,6 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+import com.messickmedia.cursed.Kit;
+import com.messickmedia.cursed.Limitless;
 import com.messickmedia.cursed.Net;
 import com.messickmedia.cursed.Shrine;
 
@@ -37,13 +39,32 @@ public final class Fx {
     static final List<Web> WEBS = new ArrayList<>();
     static final List<Bolt> BOLTS = new ArrayList<>();
     static final List<Blast> BLASTS = new ArrayList<>();
-    static Net.Tech tech = new Net.Tech("", new int[Shrine.COUNT], new int[Shrine.COUNT], false, 0, 0);
+    record Lens(int kind, float start, Vec3 at, Vec3 face, float size, int life, int seed) {}
+
+    /** Blue, Red or Purple on its way. */
+    static final class Orb {
+        int kind, over = -1;
+        float born, size, sizeO;
+        Vec3 at, atO, v = Vec3.ZERO;
+    }
+
+    static final Map<Integer, Orb> ORBS = new HashMap<>();
+    static final List<Lens> LENSES = new ArrayList<>();
+    private static final Net.Tech NONE = new Net.Tech(-1, new int[Kit.COUNT], new int[Kit.COUNT], 0, 0, 0, false);
+    static Net.Tech tech = NONE;
     static float techAt;
     // the domain
     static float domainStart = -9999;
     static Vec3 centre = Vec3.ZERO;
     static float yaw;
     static int caster;
+    /** Which one: the shrine, or Unlimited Void. */
+    static boolean hollow;
+
+    static int burst() { return hollow ? Limitless.V_BURST : Shrine.BURST; }
+    static int fade() { return hollow ? Limitless.V_FADE : Shrine.FADE; }
+    static int end() { return hollow ? Limitless.V_END : Shrine.END; }
+
     private static CameraType before;
     static final Map<Integer, Net.Look> LOOKS = new HashMap<>();
     static Net.Self self = new Net.Self(1, 0, 0, 0, 0, 0, 100, 0, 0x66AAFF, 0);
@@ -58,19 +79,22 @@ public final class Fx {
     /** A little over the shoulder while fighting, so he never hides what he hits. */
     public static float shoulder() { return Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), sideO, side); }
 
-    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
+    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || !ORBS.isEmpty() || !LENSES.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
 
     static float domainTime() {
         float t = now() - domainStart;
-        return t >= 0 && t < Shrine.END ? t : -1;
+        return t >= 0 && t < end() ? t : -1;
     }
 
-    static boolean mine() { return Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == caster; }
+    /** The film looks at his domain as somebody else would. */
+    static boolean stranger;
+
+    static boolean mine() { return !stranger && Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == caster; }
 
     /** The opening, seen from in front of him: only he exists. */
     static boolean cutIn() {
         float t = domainTime();
-        return t >= 0 && t < Shrine.BURST && mine();
+        return t >= 0 && t < burst() && mine();
     }
 
     /** Ticks until a move is ready again. */
@@ -80,6 +104,26 @@ public final class Fx {
         tech = q;
         techAt = ticks;
     }
+
+    public static void orb(Net.Orb q) {
+        Orb o = ORBS.computeIfAbsent(q.id(), i -> new Orb());
+        Vec3 at = new Vec3(q.x(), q.y(), q.z());
+        if (o.at == null) {
+            o.at = at;
+            o.born = ticks;
+            o.sizeO = 0;
+        } else o.sizeO = o.size;
+        o.atO = o.at;
+        o.at = at;
+        o.v = o.at.subtract(o.atO);
+        o.kind = q.kind();
+        o.size = q.size();
+        if (q.over()) o.over = ticks;
+        fresh.add(q.id());
+    }
+
+    /** Heard of since the last tick. Without news a sphere stands still. */
+    private static final java.util.Set<Integer> fresh = new java.util.HashSet<>();
 
     public static void cut(Net.Cut q) {
         double y = Math.toRadians(q.yaw());
@@ -99,6 +143,9 @@ public final class Fx {
     public static void look(Net.Look q) { LOOKS.put(q.id(), q); }
 
     public static void self(Net.Self q) { self = q; }
+
+    /** Somebody without a drop of energy: there is nothing of him to see. */
+    static boolean empty(int id) { return LOOKS.get(id) instanceof Net.Look l && l.empty(); }
 
     static int flow(int id) { return LOOKS.get(id) instanceof Net.Look l ? l.flow() : 0; }
 
@@ -123,7 +170,7 @@ public final class Fx {
             case Net.FRAME -> {
                 if (at.distanceTo(mc.player.position()) < 40) {
                     frameUntil = ticks + q.a();
-                    frame = q.n() == 1 ? 3 : q.n() == 2 ? 5 : q.n() == 3 ? 4 : 2;
+                    frame = q.n() == 1 ? 3 : q.n() == 2 ? 5 : q.n() == 3 ? 4 : q.n() == 4 ? 6 : 2;
                 }
             }
             case Net.WEB -> WEBS.add(new Web(ticks, at, q.a(), q.b(), q.n(), q.color()));
@@ -138,6 +185,7 @@ public final class Fx {
                     return;
                 }
                 domainStart = ticks;
+                hollow = q.n() == 1;
                 centre = at;
                 yaw = q.a();
                 caster = q.id();
@@ -149,6 +197,10 @@ public final class Fx {
                     mc.player.yHeadRot = mc.player.yBodyRot = yaw;
                 }
             }
+            case Net.RIPPLE -> {
+                if (LENSES.size() < 24) LENSES.add(new Lens(4, ticks, at, new Vec3(q.a(), q.b(), q.c()), 0.55F, q.n(), RND.nextInt(50)));
+            }
+            case Net.BLINK -> LENSES.add(new Lens(5, ticks, at, null, 0.62F, q.n(), RND.nextInt(50)));
             case Net.STOP -> Poses.stop(q.id(), q.n());
             default -> {}
         }
@@ -195,11 +247,11 @@ public final class Fx {
         BOLTS.removeIf(s -> ticks - s.start() > s.life() + 2);
         BLASTS.removeIf(s -> ticks - s.start() > s.life());
         float t = domainTime();
-        if (t >= Shrine.BURST && before != null) {
+        if (t >= burst() && before != null) {
             restoreCamera();
             me.setXRot(-9);
         }
-        if (t >= 0 && centre.distanceTo(me.position()) < 90) {
+        if (t >= 0 && !hollow && centre.distanceTo(me.position()) < 90) {
             for (float land : Temple.landings()) if ((int) land == (int) t) {                    // each part lands with its own thud
                 trauma = Math.max(trauma, 0.5F * (float) Settings.shake());
                 splash(16);
@@ -207,6 +259,16 @@ public final class Fx {
             if ((int) t == Shrine.RISE + 3) splash(50);
             if (t > Shrine.RISE && t < Shrine.RISE + 40) trauma = Math.max(trauma, 0.26F * (float) Settings.shake());
         }
+        ORBS.entrySet().removeIf(e -> {
+            Orb o = e.getValue();
+            if (!fresh.contains(e.getKey())) {
+                o.atO = o.at;
+                o.sizeO = o.size;
+            }
+            return o.over >= 0 && ticks - o.over > 6 || ticks - o.born > 400;
+        });
+        fresh.clear();
+        LENSES.removeIf(s -> ticks - s.start() > s.life());
         Poses.tick();
         if (ticks % 200 == 0) LOOKS.keySet().removeIf(i -> Minecraft.getInstance().level.getEntity(i) == null);
     }
@@ -223,7 +285,9 @@ public final class Fx {
         BLASTS.clear();
         domainStart = -9999;
         before = null;
-        tech = new Net.Tech("", new int[Shrine.COUNT], new int[Shrine.COUNT], false, 0, 0);
+        ORBS.clear();
+        LENSES.clear();
+        tech = NONE;
         LOOKS.clear();
         Poses.TRACKS.clear();
         trauma = kick = 0;

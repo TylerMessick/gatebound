@@ -17,7 +17,7 @@ uniform vec3 Look;
 uniform float Orb;
 uniform float Eyes;
 uniform float Wake;  // rings spreading from the shrine
-uniform float Sink;
+uniform float Kind;   // 0 the shrine, 1 the void
 in vec2 uv;
 out vec4 fragColor;
 
@@ -104,6 +104,53 @@ vec3 water(vec3 w, vec3 d, vec2 suv, vec3 hit) { // w: point in shrine axes, d: 
     return mix(c, sky(normalize(vec3(d.x, .015, d.z))), smoothstep(60., 260., far));
 }
 
+// ---- Unlimited Void: too much of everything, all at once
+vec2 clouds(vec2 q) {
+    float w1 = fb(q * vec2(1.4, 2.6) + vec2(Time * .05, -Time * .02));
+    return vec2(w1, fb(q * vec2(2.6, 5.) + w1 * 2.4 + vec2(-Time * .07, 0.)));
+}
+vec3 voidSky(vec3 d) {
+    float up = d.y, az = atan(d.x, -d.z);
+    vec3 c = mix(vec3(.010, .022, .060), vec3(.002, .004, .014), smoothstep(-.1, .8, up));
+    vec2 w = clouds(vec2(az * 1.3, up * 2.2));
+    float seam = smoothstep(2.3, 3.1416, abs(az)) * .5;                                    // it closes behind him without a line
+    if (seam > 0.) w = mix(w, clouds(vec2((az - sign(az) * 6.28319) * 1.3, up * 2.2)), seam);
+    float w1 = w.x, w2 = w.y;
+    c += vec3(.05, .16, .46) * pow(w1, 1.8) * 1.5 + vec3(.30, .22, .75) * pow(w2, 3.) * 1.7;
+    float th = abs(w2 - .47);                                                              // threads of thought, thin and bright
+    c += vec3(.62, .86, 1.) * exp(-th * 95.) * (.25 + .9 * w1);
+    for (int i = 0; i < 2; i++) {                                                          // points of light, round and small, no two alike
+        vec2 g = vec2(az * 9.5, up * 15.) * (1. + float(i) * .9), ce = floor(g), f = fract(g) - .5;
+        float s = h2(ce + float(i) * 31.), k = length(f - (vec2(h2(ce + 5.), h2(ce + 9.)) - .5) * .7);
+        c += step(.62, s) * vec3(.80, .92, 1.) * exp(-k * k * mix(1800., 340., s * s * s)) * (.55 + .45 * sin(Time * 2.4 + s * 700.)) * 1.2;
+    }
+    // where it all goes: a hole with a burning ring, straight ahead
+    vec3 m = normalize(vec3(0., .34, -1.)), rt = normalize(cross(m, vec3(0, 1, 0))), u2 = cross(rt, m);
+    if (dot(d, m) > 0.) {
+        vec2 v = vec2(dot(d, rt), dot(d, u2)) / .30;
+        float r = length(v), an = atan(v.y, v.x), pull = 1. / (r * r + .25);
+        float sw = fb(vec2(an * 1.9 + 30. + pull * 1.6 - Time * .5, r * 2.2 - Time * .15)), sw2 = fb(vec2(an * 5.7 + 90. - Time * 1.1, r * 3.));
+        c = mix(c, vec3(.0), smoothstep(1.02, .97, r));
+        c += (vec3(.95, .98, 1.) * exp(-abs(r - 1.05) * 16.) * (.8 + .6 * sw2) + vec3(.35, .62, 1.) * exp(-max(r - 1., 0.) * 1.9) * (.15 + 1.2 * sw * sw)) * smoothstep(.97, 1.02, r);
+        float tilt = v.y * 3.6 + v.x * .55, band = exp(-abs(tilt) * 5.), front = smoothstep(.0, -.25, tilt) * step(-.34, tilt) * step(r, 1.03);   // the disc: behind the hole, and a thin line across it
+        float disc = (band * step(1.0, r) + exp(-abs(tilt + .16) * 15.) * step(r, 1.0) * .9) * smoothstep(3.6, 1.0, abs(v.x));
+        c += vec3(.92, .96, 1.) * disc * (.35 + 1.1 * sw2) * .95;
+    }
+    return c;
+}
+vec3 voidFloor(vec3 w, vec3 d) {
+    float far = length(w.xz - local(Cam).xz), rc = length(w.xz), an = atan(w.z, w.x);
+    vec2 g = vec2(n(w.xz * .7 + Time * .15), n(w.xz * .7 + 40. - Time * .12)) - .5;
+    vec3 r = reflect(d, normalize(vec3(g.x * .10 / (1. + far * .05), 1., g.y * .10 / (1. + far * .05))));
+    r.y = abs(r.y);
+    float fr = .30 + .70 * pow(1. - max(0., -d.y), 3.);
+    vec3 c = voidSky(normalize(r)) * fr;
+    float ray = pow(n(vec2(an * 26., 3.)), 5.) * 2.6, run = fract(n(vec2(floor(an * 26.), 9.)) * 7. + Time * .55 - rc * .045);       // it pours toward him from every side
+    c += vec3(.55, .82, 1.) * ray * smoothstep(.75, 1., 1. - run) * smoothstep(1., 5., rc) / (1. + far * .03);
+    c += vec3(.60, .85, 1.) * exp(-abs(fract(rc * .16 - Time * .22) - .5) * 30.) * .35 * exp(-rc * .05);
+    return mix(c, voidSky(normalize(vec3(d.x, .015, d.z))), smoothstep(50., 220., far));
+}
+
 void main() {
     float depth = texture(Sampler1, uv).r;
     vec4 src = texture(Sampler0, uv);
@@ -136,6 +183,7 @@ void main() {
         float halo = exp(-max(0., od - core) * 13.) * Orb;
         c = mix(c, vec3(0.), smoothstep(core, core * .86, od) * step(.01, Orb));
         c += vec3(1.000, 0.197, 0.127) * halo * step(core, od) * 1.15 + vec3(1.000, 0.342, 0.312) * smoothstep(.02, .0, abs(od - core)) * Orb * 1.2;
+        if (Kind > .5) c = c.bgr;
         col = mix(col, c, CutIn);
     }
     if (Rad > .01) {
@@ -148,15 +196,15 @@ void main() {
         if (edge < 0.) {
             vec3 d = local(dir);
             vec3 lp = local(P);
-            bool vanish = isSky || !alive(uv) || real > 34. || P.y < -.03;
+            bool vanish = isSky || !alive(uv) || real > (Kind > .5 ? 19. : 34.) || P.y < (Kind > .5 ? -1.5 : -.03);
             if (vanish) {
                 if (dir.y < -.0004 && Cam.y > 0.) {
                     float t = -Cam.y / dir.y;
                     vec3 hit = dir * t;
                     vec4 cl = Mat * vec4(hit, 1.);
                     outD = clamp(cl.z / cl.w * .5 + .5, 0., .999999);
-                    col = water(local(hit + Cam), d, uv, hit);
-                } else { outD = 1.; col = sky(d); }
+                    col = Kind > .5 ? voidFloor(local(hit + Cam), d) : water(local(hit + Cam), d, uv, hit);
+                } else { outD = 1.; col = Kind > .5 ? voidSky(d) : sky(d); }
             } else {
                 vec3 xa = rayAt(uv + vec2(px.x, 0), texture(Sampler1, uv + vec2(px.x, 0)).r) - rel, xb = rel - rayAt(uv - vec2(px.x, 0), texture(Sampler1, uv - vec2(px.x, 0)).r);
                 vec3 ya = rayAt(uv + vec2(0, px.y), texture(Sampler1, uv + vec2(0, px.y)).r) - rel, yb = rel - rayAt(uv - vec2(0, px.y), texture(Sampler1, uv - vec2(0, px.y)).r);
@@ -169,12 +217,14 @@ void main() {
                 c *= .40 + key * 1.35 + fill * .70;
                 c += vec3(1.000, 0.157, 0.096) * pow(1. - max(0., dot(N, -dir)), 3.) * .62 * smoothstep(.1, .5, ln.y + .6);
                 c += vec3(1., .5, .16) * lum * max(0., -ln.z) * .22 * smoothstep(34., 6., length(lp - vec3(0., 4., -34.)));
-                if (ln.y > .8 && P.y < .12) c = mix(c, water(lp, d, uv, rel), .9);
+                if (Kind > .5) c = mix(src.rgb * .55, c.bgr, .55) + vec3(.30, .50, .9) * pow(1. - max(0., dot(N, -dir)), 2.5) * .7;
+                if (ln.y > .8 && P.y < .12) c = mix(c, Kind > .5 ? voidFloor(lp, d) : water(lp, d, uv, rel), .9);
                 col = c * (1. - .35 * smoothstep(14., 30., dist));
             }
         }
         float w = exp(-abs(edge) * (edge > 0. ? 2.6 : .8)) * step(Rad, 135.);
-        col += vec3(1.000, 0.250, 0.181) * w * 1.5 + vec3(1.) * exp(-abs(edge) * 9.) * step(Rad, 135.);
+        vec3 lit = vec3(1.000, 0.250, 0.181) * w * 1.5 + vec3(1.) * exp(-abs(edge) * 9.) * step(Rad, 135.);
+        col += Kind > .5 ? lit.bgr : lit;
     }
     fragColor = vec4(col, 1.);
     gl_FragDepth = outD;

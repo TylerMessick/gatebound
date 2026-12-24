@@ -64,6 +64,8 @@ public final class Fight {
     private static final Map<LivingEntity, Hold> HELD = new HashMap<>();
     /** True while a blow that carries cursed energy is being dealt: curses only fear those. */
     public static boolean cursed;
+    /** True while a hit lands that cannot miss: the sure hit of a domain, or a tool that undoes techniques. */
+    static boolean sure;
 
     public static Sorcerer data(Player p) { return p.getData(CursedFlow.SORCERER); }
     private static State state(Player p) { return STATES.computeIfAbsent(p.getUUID(), k -> new State()); }
@@ -83,9 +85,9 @@ public final class Fight {
         if (!p.isAlive() || p.isSpectator()) return;
         Sorcerer s = data(p);
         State st = state(p);
-        if (what <= Net.BLOCK && Shrine.busy(p)) return;
+        if (what <= Net.BLOCK && Tech.busy(p)) return;
         switch (what) {
-            case Net.TECH -> Shrine.cast(p, arg);
+            case Net.TECH -> Tech.cast(p, arg);
             case Net.STRIKE -> {
                 if (st.move != null) {
                     // the second press is the timing of a Black Flash: only the first one after the start counts
@@ -301,6 +303,12 @@ public final class Fight {
         cursed = false;
     }
 
+    static void dealSure(ServerPlayer p, LivingEntity t, float damage, net.minecraft.world.damagesource.DamageSource by) {
+        sure = true;
+        deal(p, t, damage, by);
+        sure = false;
+    }
+
     private static void blow(ServerPlayer p, LivingEntity t, float damage, boolean lit) {
         cursed = lit;
         t.invulnerableTime = 0;
@@ -316,7 +324,7 @@ public final class Fight {
         h.release = release;
     }
 
-    public static boolean held(LivingEntity t) { return HELD.containsKey(t); }
+    public static boolean held(net.minecraft.world.entity.Entity t) { return HELD.containsKey(t); }
 
     /** A curse comes apart into what it was made of. */
     public static void vanish(ServerLevel l, LivingEntity t) { Net.cue(l, Net.SPARK, t.getId(), t.getBoundingBox().getCenter(), 1 + t.getBbHeight() * 0.45, 0, 0, 2, 0x8A4DFF); }
@@ -330,7 +338,7 @@ public final class Fight {
     // ---------------------------------------------------------------- time
     @SubscribeEvent
     public void onTick(ServerTickEvent.Post e) {
-        Shrine.tick();
+        Tech.tick();
         for (Task t : List.copyOf(TASKS)) {
             if (--t.left > 0) continue;
             TASKS.remove(t);
@@ -381,10 +389,10 @@ public final class Fight {
                 st.combo++;
             }
         } else if (++st.idle > 14) st.combo = 0;
-        Shrine.tick(p);
+        Tech.tick(p);
         // the pool
         float drain = switch (s.flow) { case Sorcerer.OFF -> 0; case Sorcerer.FULL -> 0.16F; default -> 0.06F; } * s.waste();
-        s.energy = Math.min(s.max(), s.energy + s.regen() * (s.flow == 0 ? 1.6F : 1) - (p.isCreative() ? 0 : drain));
+        s.energy = Math.min(s.max(), s.energy + (Tech.state(p).infinity ? 0 : s.regen() * (s.flow == 0 ? 1.6F : 1)) - (p.isCreative() ? 0 : drain));
         if (s.energy <= 0) {
             s.energy = 0;
             flow(p, 0);
@@ -429,9 +437,13 @@ public final class Fight {
             e.setCanceled(true);
             return;
         }
-        float sure = Shrine.hurt(p, e.getAmount());
-        float k = sure * switch (s.flow) { case Sorcerer.GUARD -> 0.55F - 0.004F * s.output; case Sorcerer.FULL -> 0.78F - 0.002F * s.output; case Sorcerer.FISTS, Sorcerer.LEGS -> 1.12F; default -> 1; };
-        if (e.getSource().is(DamageTypeTags.IS_FALL)) k = s.flow == Sorcerer.FISTS ? sure : k;
+        if (Limitless.stops(p, e.getSource(), e.getAmount())) {
+            e.setCanceled(true);
+            return;
+        }
+        float open = Tech.hurt(p, e.getAmount());
+        float k = open * switch (s.flow) { case Sorcerer.GUARD -> 0.55F - 0.004F * s.output; case Sorcerer.FULL -> 0.78F - 0.002F * s.output; case Sorcerer.FISTS, Sorcerer.LEGS -> 1.12F; default -> 1; };
+        if (e.getSource().is(DamageTypeTags.IS_FALL)) k = s.flow == Sorcerer.FISTS ? open : k;
         if (st.blocking && e.getSource().getSourcePosition() instanceof Vec3 from && from.subtract(p.position()).multiply(1, 0, 1).normalize().dot(p.getLookAngle()) > 0.1) {
             boolean parry = st.blockAge <= 5;
             k *= parry ? 0 : s.flow == Sorcerer.GUARD ? 0.3F : 0.45F;
@@ -461,10 +473,10 @@ public final class Fight {
     static void welcome(ServerPlayer p) {
         Sorcerer s = data(p);
         if (s.color == 0) s.color = Sorcerer.randomColor(p.getRandom());                              // once, for life
-        if (s.technique.isEmpty()) s.technique = Techniques.roll(p.getRandom());                     // once, for life
+        if (s.technique.isEmpty()) Techniques.roll(s, p.getRandom());                     // once, for life
         s.flow = 0;
         s.dirty = true;
-        Shrine.refresh(p);
+        Tech.refresh(p);
         body(p, s);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, Net.look(p, s));
     }
@@ -489,7 +501,7 @@ public final class Fight {
     @SubscribeEvent
     public void onLeave(PlayerEvent.PlayerLoggedOutEvent e) {
         STATES.remove(e.getEntity().getUUID());
-        if (e.getEntity() instanceof ServerPlayer p) Shrine.leave(p);
+        if (e.getEntity() instanceof ServerPlayer p) Tech.leave(p);
     }
 
     @SubscribeEvent
@@ -497,6 +509,6 @@ public final class Fight {
         STATES.clear();
         TASKS.clear();
         HELD.clear();
-        Shrine.clear();
+        Tech.clear();
     }
 }
