@@ -29,7 +29,9 @@ void main() {
         float ang = atan(c.y, c.x) * 34.;
         float line = step(.80, fract(sin(floor(ang) * 91.7 + floor(Time * 30.)) * 4375.5)) * smoothstep(.25, .6, length(c));
         float b = max(smoothstep(.40, .46, l), line);
-        if (Frame > 5.5) { // Purple: nothing but violet and white
+        if (Frame > 6.5) { // three of a kind
+            col = mix(vec3(.20, .05, .0), vec3(1., .72, .16), smoothstep(.10, .60, l + line * .4)) + vec3(1., .95, .75) * smoothstep(.62, .95, l) * .8;
+        } else if (Frame > 5.5) { // Purple: nothing but violet and white
             col = mix(vec3(.05, .0, .11), vec3(.66, .24, 1.), smoothstep(.12, .62, l + line * .35)) + vec3(1., .85, 1.) * smoothstep(.66, .96, l) * .8;
         } else if (Frame > 4.5) { // the cut: black shapes on blood red
             col = mix(vec3(.90, .035, .05), vec3(.012, .0, .003), 1. - b);

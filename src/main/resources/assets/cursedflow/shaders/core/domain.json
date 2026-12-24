@@ -160,6 +160,60 @@
    "values": [
     0.0
    ]
+  },
+  {
+   "name": "Reels",
+   "type": "float",
+   "count": 3,
+   "values": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Blur",
+   "type": "float",
+   "count": 3,
+   "values": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Lamp",
+   "type": "float",
+   "count": 3,
+   "values": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Heat",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Race",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Scene",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
   }
  ]
 }

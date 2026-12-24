@@ -78,13 +78,13 @@ final class Pipeline {
     static float radius(float t) {
         if (t < Fx.burst()) return 0;
         if (t > Fx.fade()) return 200 * (1 - ss(Fx.fade() + 4, Fx.end() - 1, t));
-        float k = Mth.clamp((t - Fx.burst()) / 24F, 0, 1);
+        float k = Mth.clamp((t - Fx.burst()) / (Fx.gamble ? 10F : 24F), 0, 1);
         return 0.6F + (float) Math.pow(k, 2.5) * 200;
     }
 
     /** From outside, Unlimited Void is a black sphere and nothing more. */
     private static boolean outside() {
-        if (!Fx.hollow || Fx.domainTime() < 0 || Fx.mine()) return false;
+        if (!Fx.hollow && !Fx.gamble || Fx.domainTime() < 0 || Fx.mine()) return false;
         return Fx.centre.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 17.5;
     }
 
@@ -128,7 +128,7 @@ final class Pipeline {
         float r = realm ? radius(t) : 0;
         Minecraft mc = Minecraft.getInstance();
         RenderSystem.disableBlend();
-        if (t >= 0 && (realm || !Fx.hollow)) {
+        if (t >= 0 && (realm || !Fx.hollow && !Fx.gamble)) {
             Temple.load();
             Vector3f fwd = Vec3.directionFromRotation(0, Fx.yaw).toVector3f();
             Vector3f origin = new Vector3f((float) (Fx.centre.x - cam.x) + fwd.x * Temple.AWAY, (float) (Fx.centre.y - cam.y), (float) (Fx.centre.z - cam.z) + fwd.z * Temple.AWAY);
@@ -139,7 +139,7 @@ final class Pipeline {
                 RenderSystem.depthMask(true);
                 if (t > Shrine.RISE) Temple.draw(view, proj, thing, origin, Fx.yaw, t, false, 1);
             } else {
-            boolean shrine = !Fx.hollow && r > 30 && t > Shrine.RISE;
+            boolean shrine = !Fx.hollow && !Fx.gamble && r > 30 && t > Shrine.RISE;
             mirror.clear(Minecraft.ON_OSX);
             if (shrine) {
                 mirror.bindWrite(true);
@@ -157,7 +157,22 @@ final class Pipeline {
             domain.safeGetUniform("Cam").set((float) (cam.x - Fx.centre.x), (float) (cam.y - Fx.centre.y), (float) (cam.z - Fx.centre.z));
             domain.safeGetUniform("Fwd").set(fwd.x, fwd.z);
             domain.safeGetUniform("Rad").set(r);
-            domain.safeGetUniform("Kind").set(Fx.hollow ? 1F : 0F);
+            domain.safeGetUniform("Kind").set(Fx.gamble ? 2F : Fx.hollow ? 1F : 0F);
+            if (Fx.gamble) {
+                float pt = mc.getTimer().getGameTimeDeltaPartialTick(false);
+                Vec3 lamp = Fx.lamp();
+                float[] at = new float[3], fast = new float[3];
+                for (int i = 0; i < 3; i++) {
+                    at[i] = Mth.lerp(pt, Fx.SPINO[i], Fx.SPIN[i]) % 7;
+                    fast[i] = Math.min(1.1F, Math.abs(Fx.SPIN[i] - Fx.SPINO[i]) * 1.5F);
+                }
+                domain.safeGetUniform("Reels").set(at[0], at[1], at[2]);
+                domain.safeGetUniform("Blur").set(fast[0], fast[1], fast[2]);
+                domain.safeGetUniform("Lamp").set((float) lamp.x, (float) lamp.y, (float) lamp.z);
+                domain.safeGetUniform("Heat").set(Mth.lerp(pt, Fx.heatO, Fx.heat));
+                domain.safeGetUniform("Race").set(Fx.race());
+                domain.safeGetUniform("Scene").set(Fx.reel == null ? 0F : (float) Fx.reel.scene());
+            }
             domain.safeGetUniform("Time").set(time);
             domain.safeGetUniform("Wake").set(Mth.clamp((t - Shrine.RISE - 10) / 60F, 0, 1));
             float ci = cut ? ss(0, 3, t) : 0, orb = cut ? ss(12, 28, t) * (t > 34 ? 1 - 0.86F * ss(34, 45, t) : 1) : 0;
@@ -226,11 +241,11 @@ final class Pipeline {
 
     /** Chunks of ground: thrown, tumbling, bouncing once. */
     private static void cubes(Matrix4f view, Matrix4f proj, Vec3 cam, float now, float r) {
-        if (Fx.CUBES.isEmpty() && Fx.CHAINS.isEmpty()) return;
+        if (Fx.CUBES.isEmpty() && Fx.CHAINS.isEmpty() && Fx.DOORS.isEmpty()) return;
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.disableCull();
-        thing.safeGetUniform("Mode").set(r > 12 ? 3F : 2F);
+        thing.safeGetUniform("Mode").set(r > 12 && !Fx.hollow && !Fx.gamble ? 3F : 2F);
         thing.safeGetUniform("Origin").set(0F, 0F, 0F);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_NORMAL);
         for (Fx.Cube c : Fx.CUBES) {
@@ -251,8 +266,57 @@ final class Pipeline {
                     (col >> 16 & 255) / 255F, (col >> 8 & 255) / 255F, (col & 255) / 255F, 0);
         }
         links(b, cam);
+        doors(b, cam, now);
         draw(b.build(), view, proj, thing);
         RenderSystem.enableCull();
+    }
+
+    /** One leaf of a door, from the seam outward. x runs across it, y up, z through it. */
+    private static final float[][] LEAF = {
+        // from x, y, z to x, y, z, shade, blue, lit
+        {0.00F, 0.00F, -0.07F, 1.10F, 0.42F, 0.07F, 0.40F, 1.06F, 0}, {0.00F, 0.42F, -0.06F, 1.10F, 1.12F, 0.06F, 0.62F, 1.05F, 0}, {0.00F, 1.12F, -0.06F, 0.17F, 2.20F, 0.06F, 0.70F, 1.05F, 0},
+        {0.93F, 1.12F, -0.06F, 1.10F, 2.20F, 0.06F, 0.60F, 1.05F, 0}, {0.00F, 2.20F, -0.06F, 1.10F, 2.62F, 0.06F, 0.66F, 1.05F, 0}, {0.17F, 1.12F, -0.03F, 0.93F, 2.20F, 0.03F, 0.10F, 1.35F, 0},
+        {0.20F, 1.95F, -0.036F, 0.90F, 2.17F, 0.036F, 0.24F, 1.35F, 0}, {0.13F, 1.08F, -0.075F, 0.97F, 1.15F, 0.075F, 0.88F, 1.02F, 0}, {0.13F, 2.17F, -0.075F, 0.97F, 2.24F, 0.075F, 0.88F, 1.02F, 0},
+        {0.00F, 0.00F, -0.085F, 0.05F, 2.62F, 0.085F, 0.12F, 1.0F, 0}, {0.22F, 0.72F, -0.10F, 0.29F, 1.02F, 0.10F, 0.90F, 1.0F, 0}, {0.00F, 0.80F, -0.068F, 1.10F, 0.95F, 0.068F, -1, 0, 1}, {0.00F, 2.34F, -0.068F, 1.10F, 2.40F, 0.068F, -1, 0, 1}};
+
+    private static void part(BufferBuilder b, Matrix3f m, Vector3f at, float side, float slide, float up, float k, float[] q, float cr, float cg, float cb, float lit) {
+        Vector3f c = new Vector3f(side * (slide + (q[0] + q[3]) / 2) * k, (up + (q[1] + q[4]) / 2) * k, (q[2] + q[5]) / 2 * k).mul(m).add(at);
+        box(b, m, c.x, c.y, c.z, (q[3] - q[0]) / 2 * k, (q[4] - q[1]) / 2 * k, (q[5] - q[2]) / 2 * k, cr, cg, cb, lit);
+    }
+
+    /** Train doors out of nowhere: they run together, stand, and slide away again. */
+    private static void doors(BufferBuilder b, Vec3 cam, float now) {
+        for (Fx.Door d : Fx.DOORS) {
+            float t = now - d.start(), out = Mth.clamp((t - d.life()) / 7, 0, 1);
+            if (t < 0 || out >= 1) continue;
+            float in = Mth.clamp(t / (d.mode() == 0 ? 5F : 3.5F), 0, 1), gap = d.mode() == 0 ? 3.4F * (1 - in * in * in) : 1.6F * (1 - in) * (1 - in);
+            if (d.mode() == 0 && t > 5 && t < 9) gap = 0.10F * Mth.sin((t - 5) / 4 * Mth.PI);          // it springs back a hair
+            gap += out * out * 2.6F;
+            float rise = d.mode() == 0 ? 0 : -2.7F * (1 - in) * (1 - in), shrink = Math.min(1, t / 2) * (1 - 0.0F * out);
+            int c = com.messickmedia.cursed.Gamble.LAMP[d.color()];
+            if (d.color() == com.messickmedia.cursed.Gamble.RAINBOW) c = Mth.hsvToRgb(now * 0.03F % 1, 0.7F, 1);
+            float cr = (c >> 16 & 255) / 255F, cg = (c >> 8 & 255) / 255F, cb = (c & 255) / 255F;
+            Vector3f at = d.at().subtract(cam).toVector3f();
+            int pairs = d.mode() == 0 ? 2 : 1;                                                     // shutting on somebody: one pair in front of him, one behind
+            for (int j = 0; j < pairs; j++) {
+                Matrix3f m = new Matrix3f().rotateY((float) Math.toRadians(180 - d.yaw()));
+                Vector3f p = new Vector3f(at);
+                if (d.mode() == 0) p.add(new Vector3f(0, 0, (j == 0 ? 1 : -1) * 0.34F * d.size()).mul(m));
+                for (int side = -1; side <= 1; side += 2) {
+                    for (float[] q : LEAF) {
+                        boolean lit = q[8] > 0;
+                        part(b, m, p, side, gap + (d.mode() == 0 ? 0 : 0.0F), rise, d.size() * shrink * (1 - out * 0.15F), q, lit ? cr : q[6], lit ? cg : q[6] * (q[7] + 1) / 2, lit ? cb : q[6] * q[7], lit ? 1 : 0);
+                    }
+                }
+            }
+            if (d.mode() == 1) {                                                               // the frame they hang in
+                Matrix3f m = new Matrix3f().rotateY((float) Math.toRadians(180 - d.yaw()));
+                float k = d.size() * shrink, h = 1 - out;
+                float[][] f = {{1.10F, 0, -0.16F, 1.30F, 2.74F, 0.16F}, {-0.1F, 2.62F, -0.18F, 1.30F, 2.62F + 0.36F * h + 0.01F, 0.18F}};
+                for (int side = -1; side <= 1; side += 2) for (float[] q : f) part(b, m, at, side, 0, rise, k, q, 0.17F, 0.18F, 0.21F, 0);
+                part(b, m, at, 1, 0, rise, k, new float[]{-0.62F, 2.72F, -0.20F, 0.62F, 2.88F, 0.20F}, cr, cg, cb, 1);
+            }
+        }
     }
 
     /** The chain between his hand and what flies at the end of it: link by link, sagging a little. */
@@ -459,7 +523,7 @@ final class Pipeline {
         float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         if (shell) {
-            float t = Fx.domainTime(), z = 17 * ss(Limitless.V_BURST, Limitless.V_BURST + 9, t) * (1 - ss(Limitless.V_FADE + 6, Limitless.V_END - 2, t));
+            float t = Fx.domainTime(), z = 17 * ss(Fx.burst(), Fx.burst() + 9, t) * (1 - ss(Fx.fade() + 6, Fx.end() - 2, t));
             Vector3f c = Fx.centre.subtract(cam).toVector3f();
             float d = c.length();
             if (z > 0.1F && d > z + 0.3F) {                                                  // the picture of a sphere, held up at its nearest point
@@ -483,15 +547,18 @@ final class Pipeline {
         }
         for (Fx.Orb o : Fx.ORBS.values()) {
             Vec3 at = o.atO.lerp(o.at, pt);
+            boolean ball = o.kind >= 6;
+            int kind = ball ? 6 : o.kind, tone = ball ? o.kind / 8 : 3;
             float z = Mth.lerp(pt, o.sizeO, o.size), life = 1;
             if (o.over >= 0) {
                 float k = Mth.clamp((now - o.over) / 6, 0, 1);
-                z *= o.kind == 0 ? (1 - k) * (1 - k) : o.kind == 1 ? 1 + k * 5 : 1 + 0.4F * k;
+                z *= ball ? 1 - k : o.kind == 0 ? (1 - k) * (1 - k) : o.kind == 1 ? 1 + k * 5 : 1 + 0.4F * k;
                 life = 1 - k;
             }
-            if (o.over < 0 && o.v.lengthSqr() > 0.6) for (int i = 4; i > 0; i--)               // it drags its own light along
+            if (o.over < 0 && ball && o.v.lengthSqr() > 0.05) for (int i = 5; i > 0; i--) ball(b, at.subtract(o.v.scale(i * 0.16)).subtract(cam).toVector3f(), right, up, z * (1 - i * 0.05F), kind, 0.30F - i * 0.05F, tone, 0);
+            else if (o.over < 0 && o.v.lengthSqr() > 0.6) for (int i = 4; i > 0; i--)               // it drags its own light along
                 ball(b, at.subtract(o.v.scale(i * 0.42)).subtract(cam).toVector3f(), right, up, z * (1 - i * 0.17F), o.kind, 0.34F - i * 0.06F, i * 7, 0);
-            ball(b, at.subtract(cam).toVector3f(), right, up, z, o.kind, life, 3, 0);
+            ball(b, at.subtract(cam).toVector3f(), right, up, z, kind, ball ? 1 : life, tone, 0);
         }
         for (Flames.Held s : Flames.HELD) ball(b, s.at(), right, up, s.size(), s.kind(), 1, 3, 0);
         RenderSystem.enableBlend();
@@ -509,7 +576,7 @@ final class Pipeline {
     /** r is the radius of the sphere itself; the card is four times as wide, for what it does to the air. */
     private static void ball(BufferBuilder b, Vector3f c, Vector3f right, Vector3f up, float r, int kind, float life, int seed, float along) {
         float z = r * 4, d = c.length();
-        if (kind < 3) along = r / 8;                                                      // how thick it is
+        if (kind < 3 || kind == 6) along = r / 8;                                                      // how thick it is
         if (kind < 3 && d > 2.5F) {                                                      // drawn nearer and smaller, so the floor does not cut it off
             float k = (d - Math.min(r * 0.7F, d * 0.5F)) / d;
             c = new Vector3f(c).mul(k);
@@ -543,12 +610,12 @@ final class Pipeline {
         copyColor(main, copy);
         boolean glow = Settings.high() || realm, inside = realm && t >= Fx.burst() + 6 && t < Fx.fade() + 10, full = inside && radius(t) > 150;
         float flash = 0;
-        if (realm && t >= Fx.burst() && t < Fx.burst() + 5) flash = (Fx.hollow ? 0.8F : 0.35F) * (1 - (t - Fx.burst()) / 5);
-        if (realm && !Fx.hollow && t >= Shrine.LAST + 3 && t < Shrine.LAST + 9) flash = 0.22F * (1 - (t - Shrine.LAST - 3) / 6);
+        if (realm && t >= Fx.burst() && t < Fx.burst() + 5) flash = (Fx.hollow || Fx.gamble ? 0.8F : 0.35F) * (1 - (t - Fx.burst()) / 5);
+        if (realm && !Fx.hollow && !Fx.gamble && t >= Shrine.LAST + 3 && t < Shrine.LAST + 9) flash = 0.22F * (1 - (t - Shrine.LAST - 3) / 6);
         if (glow) {
             a2.bindWrite(true);
             RenderSystem.setShaderTexture(0, copy.getColorTextureId());
-            bright.safeGetUniform("Cut").set(cut ? 0.35F : full ? Fx.hollow ? 0.72F : 0.60F : 0.93F);
+            bright.safeGetUniform("Cut").set(cut ? 0.35F : full ? Fx.hollow || Fx.gamble ? 0.72F : 0.60F : 0.93F);
             full(bright);
             blurInto(a2, a1, a2, 2);
             blurInto(a1, b1, b2, 1);

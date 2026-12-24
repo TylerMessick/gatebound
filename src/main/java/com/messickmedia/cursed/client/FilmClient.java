@@ -46,6 +46,7 @@ import com.messickmedia.cursed.Net;
 import com.messickmedia.cursed.Fight;
 import com.messickmedia.cursed.Move;
 import com.messickmedia.cursed.Shrine;
+import com.messickmedia.cursed.Gamble;
 import com.messickmedia.cursed.Heaven;
 import com.messickmedia.cursed.Limitless;
 import com.messickmedia.cursed.Sorcerer;
@@ -417,6 +418,44 @@ public final class FilmClient {
         step(12, () -> still("heavenly"));
         step(4, () -> { ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
         step(2, () -> server(p -> { Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
+        // ---- Private Pure Love Train
+        part = "gamble";
+        Set bet = (p, s) -> { s.technique = Gamble.ID; s.eyes = false; s.jackpot = 0; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x36E08A; s.dirty = true; Fight.film(p); Tech.film(p); Gamble.film(-1); };
+        film("ball", new double[]{-108, 5.6, 1.1, 3}, 1, (p, s) -> { bet.up(p, s); Gamble.film(Gamble.GOLD); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{7, 0}, new double[]{9, 2.6}, new double[]{9.5, -2.2}); }, 48, p -> ok(hurt() >= 2, "one ball, more than one of them: " + hurt() + ", " + lost()), 3, (Runnable) () -> act(Net.TECH, Gamble.BALL));
+        film("rough", new double[]{-74, 3.8, 0.6, 1.6}, 1, (p, s) -> { bet.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{3, 0}); }, 42, p -> ok(lost() > 35, "rough rush: " + lost()), 3, (Runnable) () -> act(Net.TECH, Gamble.ROUGH));
+        film("door_guard", new double[]{-66, 6.0, 1.3, 1.8}, 1, (p, s) -> { bet.up(p, s); Gamble.film(Gamble.RED); wave(p, CursedFlow.WRETCH.get(), true, 60, new double[]{8, 0.4}); }, 62, p -> ok(p.getHealth() == p.getMaxHealth(), "the doors hold: " + p.getHealth()), 3, (Runnable) () -> act(Net.TECH, Gamble.GUARD), 14, (Runnable) () -> server(FilmClient::shoot), 26, (Runnable) () -> server(FilmClient::shoot), 36, (Runnable) () -> server(p -> p.hurt(p.damageSources().mobAttack(wave.get(0)), wave.get(0).position().subtract(p.position()).dot(Vec3.directionFromRotation(0, yaw)) > 2 ? 8 : 0)));
+        film("door_slam", new double[]{-104, 6.2, 1.3, 3.4}, 1, (p, s) -> { bet.up(p, s); Gamble.film(Gamble.GREEN); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{7, 0}); }, 52, p -> ok(lost() > 40, "caught in the doors, and kicked: " + lost()), 3, (Runnable) () -> act(Net.TECH, Gamble.SLAM), 19, (Runnable) () -> act(Net.TECH, Gamble.KICK));
+        film("fever", new double[]{-138, 6.6, 1.6, 4}, 1, (p, s) -> { bet.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, -1.4}, new double[]{9, 1.2}, new double[]{10, 0}); }, 78, p -> ok(hurt() >= 2 && lost() > 30, "fever: " + hurt() + ", " + lost()), 1, (Runnable) () -> server(p -> turn(p, 0)), 3, (Runnable) () -> server(p -> p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, 10)), 5, (Runnable) () -> act(Net.TECH, Gamble.FEVER));
+        film("gamble", OWN, 1, (p, s) -> { bet.up(p, s); p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, -8); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{8, -3.4}, new double[]{9, 3.6}); }, 262, p -> ok(Fight.data(p).jackpot > 4800 && !Gamble.inDomain(p), "three of a kind: " + Fight.data(p).jackpot + ", " + Fight.data(p).lucky),
+                3, (Runnable) () -> act(Net.TECH, Gamble.DOMAIN), 40, (Runnable) () -> server(p -> Gamble.film(Gamble.GREEN)), 42, (Runnable) () -> act(Net.TECH, Gamble.BALL), 54, (Runnable) () -> server(p -> Gamble.film(Gamble.RAINBOW)), 56, (Runnable) () -> act(Net.TECH, Gamble.GUARD), 110, (Runnable) () -> server(p -> Gamble.film(-1)));
+        film("jackpot", new double[]{-60, 4.6, 0.7, 1.4}, 0, (p, s) -> { bet.up(p, s); s.jackpot = 5000; Fight.film(p); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{3, 0}); }, 70, p -> ok(p.getHealth() == p.getMaxHealth() && Fight.data(p).energy >= Fight.data(p).max() - 1, "hurt and whole again: " + p.getHealth()), 4, (Runnable) () -> server(p -> p.hurt(p.damageSources().magic(), 14)), 10, (Runnable) () -> act(Net.TECH, Gamble.ROUGH));
+        // ---- its rules
+        step(4, () -> {
+            rate(20);
+            view = null;
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            server(p -> { place(p); bet.up(p, Fight.data(p)); wave(p, CursedFlow.GAUNT.get(), false, 200, new double[]{6, 0}); });
+        });
+        step(5, () -> act(Net.TECH, Gamble.DOMAIN));
+        step(40, () -> { Minecraft.getInstance().options.hideGui = false; });
+        step(6, () -> { still("machine"); Minecraft.getInstance().options.hideGui = true; });
+        step(250, () -> server(p -> { ok(!Gamble.inDomain(p) && Fight.data(p).jackpot == 0 && Tech.film(p, 3), "nothing shown, nothing won, and burnt out"); ok(lost() == 0, "the domain itself hurts nobody"); bet.up(p, Fight.data(p)); Fight.data(p).jackpot = 30; Fight.data(p).lucky = 7; }));
+        step(20, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
+        step(3, () -> { still("jackpot"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
+        step(20, () -> server(p -> {
+            ok(Fight.data(p).jackpot == 0 && Gamble.boost(p) == 1, "an odd number makes the next one easier");
+            place(p);
+            plainOne.up(p, Fight.data(p));
+            p.connection.teleport(p.getX(), p.getY() + 60, p.getZ(), yaw, 10);
+        }));
+        // ---- 25 seconds in the air
+        step(4, () -> act(Net.TECH, Limitless.INFINITY));
+        step(10, () -> server(p -> { step0 = p.position(); ok(Tech.film(p, 7) && p.getAbilities().flying, "Infinity carries him, eyes or no eyes"); }));
+        step(460, () -> server(p -> ok(Tech.film(p, 7) && Math.abs(p.getY() - step0.y) < 1, "still up after 23 seconds")));
+        step(60, () -> server(p -> { ok(!Tech.film(p, 7) && Tech.film(p, 8), "after 25 he glides"); step0 = p.position(); }));
+        step(40, () -> server(p -> { double fell = step0.y - p.getY(); ok(fell > 2 && fell < 8, "slowly: " + fell + " blocks in 2 seconds"); p.connection.teleport(p.getX(), stage.getY() + 6, p.getZ(), yaw, 0); }));
+        step(100, () -> server(p -> ok(p.onGround() && !Tech.film(p, 8) && p.getHealth() == p.getMaxHealth(), "and lands unhurt: " + p.getHealth())));
+        step(2, () -> server(p -> { place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
         // ---- what cannot be seen
         step(4, () -> {
             rate(20);

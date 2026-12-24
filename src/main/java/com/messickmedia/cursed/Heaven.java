@@ -147,7 +147,7 @@ public final class Heaven {
     }
 
     /** Whoever he looks at, near the middle of his view first. */
-    private static LivingEntity target(ServerPlayer p, double far, double least) {
+    static LivingEntity target(ServerPlayer p, double far, double least) {
         Vec3 a = p.getEyePosition(), f = p.getLookAngle();
         return p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(far), t -> {
             Vec3 d = t.getBoundingBox().getCenter().subtract(a);

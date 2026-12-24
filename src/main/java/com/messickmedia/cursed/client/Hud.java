@@ -38,6 +38,8 @@ final class Hud {
     /** He has no energy at all; the same bar is his breath. */
     static boolean empty() { return Fx.empty(Minecraft.getInstance().player.getId()); }
 
+    private static int luck() { return Fx.tech.jackpot() <= 0 ? 0 : (int) Math.max(0, Fx.tech.jackpot() - (Fx.now() - Fx.techAt)); }
+
     static float max(Net.Self s) { return 100 + 2 * s.level() + 9 * s.reserves(); }
 
     static void draw(GuiGraphics g) {
@@ -45,6 +47,7 @@ final class Hud {
         if (mc.options.hideGui || mc.player == null || mc.player.isSpectator() || mc.screen instanceof FlowWheel) return;
         if (Fx.cutIn()) return;
         if (ClientEvents.Game.techHeld > 3) moves(g);
+        machine(g);
         Net.Self s = Fx.self;
         int color = empty() ? 0xFFD4DCE8 : 0xFF000000 | s.color(), w = 100, h = 34, x = 4, y = g.guiHeight() - h - 4;
         if (x + w > g.guiWidth() / 2 - 95) y -= 22;                              // narrow window: stay above the hotbar
@@ -54,12 +57,36 @@ final class Hud {
         int bx = x + 24, bw = w - 29;
         float small = Ui.small(), k = Mth.clamp(Mth.lerp(mc.getTimer().getGameTimeDeltaPartialTick(false), Fx.energyO, Fx.energy) / max(s), 0, 1);
         boolean tag = s.zone() > 0 || s.points() > 0;
-        Ui.text(g, Component.translatable(empty() ? "cursedflow.flow.body" : "cursedflow.flow." + s.flow()), bx, y + 4, tag ? bw - 24 : bw, 1, 0, empty() ? Ui.WHITE : s.flow() == 0 ? Ui.DIM : 0xFF000000 | mix(s.color(), 0xFFFFFF, 0.25F));
+        Ui.text(g, luck() > 0 ? Component.translatable("cursedflow.jackpot", luck() / 1200, String.format("%02d", luck() / 20 % 60)) : Component.translatable(empty() ? "cursedflow.flow.body" : "cursedflow.flow." + s.flow()), bx, y + 4, tag ? bw - 24 : bw, 1, 0, empty() ? Ui.WHITE : s.flow() == 0 ? Ui.DIM : 0xFF000000 | mix(s.color(), 0xFFFFFF, 0.25F));
         if (tag) Ui.text(g, s.zone() > 0 ? Component.translatable("cursedflow.zone") : Component.literal("+" + s.points()), bx + bw, y + 4, 22, 1, 2, s.zone() > 0 ? 0xFFFF5A64 : 0xFFFFE08A);
-        Ui.bar(g, bx, y + 14, bw, 5, k, color);
+        int won = luck();
+        int bar = won > 0 ? 0xFF000000 | Mth.hsvToRgb(Fx.now() * 0.01F % 1, 0.45F, 1) : color;
+        Ui.bar(g, bx, y + 14, bw, 5, k, bar);
+        if (won > 0) Ui.bar(g, bx, y + 19, bw, 1, won / (float) com.messickmedia.cursed.Gamble.JACKPOT, 0xFFFFC24A);
         if (s.zone() > 0) Ui.bar(g, bx, y + 19, bw, 1, s.zone() / 600F, 0xFFFF2A3A);
         Ui.text(g, Component.translatable("cursedflow.standing", Component.translatable("cursedflow.grade." + grade(s.level())), s.level()), bx, y + 22, bw, small, 0, Ui.SOFT);
         Ui.bar(g, bx, y + 31, bw, 1, s.xp() / (30F + s.level() * 9), Ui.WHITE);
+    }
+
+    /** The numbers, for whoever is inside. */
+    private static void machine(GuiGraphics g) {
+        var q = Fx.reel;
+        if (!Fx.gamble || Fx.domainTime() < 0 || q == null || Fx.centre.distanceTo(Minecraft.getInstance().player.position()) > 18) return;
+        int w = 132, h = 30, x = (g.guiWidth() - w) / 2, y = 16;
+        net.minecraft.world.phys.Vec3 l = Fx.lamp();
+        int c = 0xFF000000 | (int) (l.x * 255) << 16 | (int) (l.y * 255) << 8 | (int) (l.z * 255);
+        g.fill(x, y, x + w, y + h, 0xC00A0C12);
+        g.fill(x, y, x + 1, y + h, c);
+        for (int i = 0; i < 3; i++) {
+            int a = x + 7 + i * 17, d = Math.floorMod(Math.round(Fx.SPIN[i]), 7) + 1;
+            boolean stands = Math.abs(Fx.SPIN[i] - Fx.SPINO[i]) < 0.12F;
+            g.fill(a, y + 5, a + 15, y + 25, 0xFF1A1D26);
+            Ui.text(g, Component.literal("" + d), a + 5, y + 11, 12, 1, 0, stands ? d == 7 ? 0xFFFF4A3A : Ui.WHITE : Ui.DIM);
+        }
+        float small = Ui.small();
+        boolean scene = q.scene() > 0 && q.phase() != com.messickmedia.cursed.Gamble.MISS;
+        Ui.text(g, Component.translatable(scene ? "cursedflow.scene." + q.scene() : "cursedflow.reels"), x + 62, y + 6, w - 66, small, 0, scene ? c : Ui.SOFT);
+        Ui.text(g, Component.translatable("cursedflow.chances", q.left()), x + 62, y + 18, w - 66, small, 0, Ui.SOFT);
     }
 
     /** What the technique can do, with the key for it; what is missing, if it cannot. */
@@ -86,7 +113,7 @@ final class Hud {
             Component key = i == 0 ? Component.translatable("cursedflow.tap", keys[i].getTranslatedKeyMessage()) : i == 1 ? Component.translatable("cursedflow.left") : i == 2 ? Component.translatable("cursedflow.right") : keys[i].getTranslatedKeyMessage();
             Ui.text(g, key, x + 5, q + 4 + low_, 30, small, 0, no ? Ui.DIM : soft);
             Ui.text(g, Component.translatable("cursedflow.move." + k.id() + "." + i), x + 38, q + 4, w - 82, 1, 0, no && !held ? Ui.DIM : Ui.WHITE);
-            Component why = held ? Component.translatable("cursedflow.held") : low ? Component.translatable("cursedflow.need.level", k.level[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? Component.translatable("cursedflow.need.both") : null;
+            Component why = held && t.air() > 0 ? Component.translatable("cursedflow.air", (int) Math.ceil(t.air() / 20F)) : held ? Component.translatable("cursedflow.held") : low ? Component.translatable("cursedflow.need.level", k.level[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? Component.translatable("cursedflow.need.both") : null;
             if (why != null) Ui.text(g, why, x + w - 4, q + 4 + low_, 38, small, 2, Ui.SOFT);
         }
     }

@@ -243,7 +243,7 @@ public final class Fight {
         st.landed = true;
 
         float spread = s.flow == Sorcerer.FULL ? 0.72F : 1;                       // all over the body is thinner everywhere
-        float base = m.damage * (1 + 0.004F * s.level), hard = lit ? base * (1 + (s.power() - 1) * spread) : heaven ? base * (1 + (s.power() - 1) * 0.9F) : base;
+        float base = m.damage * (1 + 0.004F * s.level), force = lit ? base * (1 + (s.power() - 1) * spread) : heaven ? base * (1 + (s.power() - 1) * 0.9F) : base;
         boolean timed = lit && Math.abs(st.pressed - m.hit) <= 1;
         boolean flash = false;
         if (lit && m.limb != 'B') {
@@ -253,6 +253,7 @@ public final class Fight {
             s.forceFlash = false;
             s.close = flash ? 0 : timed ? s.close + 1 : s.close;
         }
+        float hard = lit && Gamble.has(p) ? force * 1.12F : force;                              // it catches on whatever it touches
         boolean late = lit && !flash && m.limb == 'H' && s.late();
         int stop = flash ? 13 : m.stop + (lit ? 2 : 0);
         for (LivingEntity t : hits) {
@@ -462,6 +463,10 @@ public final class Fight {
         Sorcerer s = data(p);
         State st = state(p);
         if (st.stepLeft > 1 && e.getSource().getEntity() != null) {
+            e.setCanceled(true);
+            return;
+        }
+        if (Gamble.covered(p, Tech.state(p), e.getSource().getSourcePosition())) {
             e.setCanceled(true);
             return;
         }

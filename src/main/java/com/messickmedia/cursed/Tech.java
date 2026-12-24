@@ -34,6 +34,10 @@ public final class Tech {
         long cut = -9999, cleft = -9999;                    // Shrine: when Dismantle and Cleave last drew blood
         boolean infinity;                                   // Limitless
         int infinityLeft;
+        int air = Limitless.AIR;                            // ticks of flight he has left
+        boolean aloft, gliding;
+        long shield;                                        // doors between him and them
+        Vec3 shieldAt, shieldWay;
         Kit seen;
     }
 
@@ -58,11 +62,11 @@ public final class Tech {
     static Net.Tech view(ServerPlayer p) {
         State st = state(p);
         Kit k = kit(p);
-        if (k == null) return new Net.Tech(-1, new int[Kit.COUNT], new int[Kit.COUNT], 0, 0, 0, false);
+        if (k == null) return new Net.Tech(-1, new int[Kit.COUNT], new int[Kit.COUNT], 0, 0, 0, false, 0, 0);
         long now = p.level().getGameTime();
         int[] left = new int[Kit.COUNT];
         for (int i = 0; i < Kit.COUNT; i++) left[i] = (int) Math.max(0, st.ready[k.ordinal()][i] - now);
-        return new Net.Tech(k.ordinal(), left, st.full[k.ordinal()].clone(), shut(p, k), (int) Math.max(0, Math.max(st.burnt, st.sealed) - now), st.chant, st.infinity);
+        return new Net.Tech(k.ordinal(), left, st.full[k.ordinal()].clone(), shut(p, k), (int) Math.max(0, Math.max(st.burnt, st.sealed) - now), st.chant, st.infinity, st.aloft ? st.air : 0, Fight.data(p).jackpot);
     }
 
     static void cast(ServerPlayer p, int slot) {
@@ -81,7 +85,7 @@ public final class Tech {
         if (!all && st.burnt > now) { no(p, "burnt", (st.burnt - now + 19) / 20); return; }
         if (!all && s.level < k.level[slot]) { no(p, "level", k.level[slot]); return; }
         if ((shut(p, k) >> slot & 1) != 0) { no(p, "arrow"); return; }
-        if (slot == 6 && (Shrine.inDomain(p) || Limitless.inDomain(p))) return;
+        if (slot == 6 && (Shrine.inDomain(p) || Limitless.inDomain(p) || Gamble.inDomain(p) || Fight.data(p).jackpot > 0)) return;
         float cost = k.cost[slot] * s.waste();
         if (!all && s.energy < cost) { no(p, Heaven.has(p) ? "breath" : "energy"); return; }
         if (!all) s.energy -= cost;
@@ -92,6 +96,7 @@ public final class Tech {
         Fight.stopMove(p);
         if (k == Kit.SHRINE) Shrine.cast(p, st, slot);
         else if (k == Kit.HEAVENLY || k == Kit.HEAVENLY_ARMED) Heaven.cast(p, st, k, slot);
+        else if (k == Kit.LOVE_TRAIN) Gamble.cast(p, st, slot);
         else Limitless.cast(p, st, k, slot);
     }
 
@@ -144,6 +149,7 @@ public final class Tech {
         Shrine.tick();
         Limitless.tick();
         Heaven.tick();
+        Gamble.tick();
         for (int i = 0; i < 90 && !CARVE.isEmpty(); i++) CARVE.poll().run();
         if (CARVE.size() > 9000) CARVE.clear();
     }
@@ -164,6 +170,7 @@ public final class Tech {
             }
         }
         Limitless.tick(p, st, k);
+        Gamble.tick(p, st);
         if (st.dirty || p.tickCount % 20 == 0) {
             st.dirty = false;
             PacketDistributor.sendToPlayer(p, view(p));
@@ -198,6 +205,7 @@ public final class Tech {
         if (Heaven.has(p)) return;                                                         // there is nothing to cut off
         Shrine.leave(p);
         Limitless.leave(p);
+        Gamble.leave(p);
         State st = state(p);
         st.sealed = p.level().getGameTime() + ticks;
         st.chant = 0;
@@ -208,6 +216,7 @@ public final class Tech {
     static void leave(ServerPlayer p) {
         Shrine.leave(p);
         Limitless.leave(p);
+        Gamble.leave(p);
         STATES.remove(p.getUUID());
     }
 
@@ -215,6 +224,7 @@ public final class Tech {
         Shrine.clear();
         Limitless.clear();
         Heaven.clear();
+        Gamble.clear();
         STATES.clear();
         CARVE.clear();
     }
@@ -237,6 +247,8 @@ public final class Tech {
             return hurt;
         }
         if (what == 6) seal(p, 60);
+        if (what == 7) return st.aloft;
+        if (what == 8) return st.gliding;
         return what == 3 ? st.burnt > p.level().getGameTime() : what == 4 ? st.infinity : Shrine.open(p);
     }
 }

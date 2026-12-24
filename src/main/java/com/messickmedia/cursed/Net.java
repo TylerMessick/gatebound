@@ -14,7 +14,7 @@ public final class Net {
 
     /** SLASH a roll b size c yaw n life. RING a radius n life. SHAKE a. BURST a power n cubes. FRAME a ticks n dark. STOP id n ticks.
      *  SPARK a size n style (0 blow, 1 the late one, 2 dying curse). FLASH a size. */
-    public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7, WEB = 8, BLAST = 9, DOMAIN = 10, RIPPLE = 11, BLINK = 12, VANISH = 13, CHAIN = 14;
+    public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7, WEB = 8, BLAST = 9, DOMAIN = 10, RIPPLE = 11, BLINK = 12, VANISH = 13, CHAIN = 14, DOOR = 15;
     public static final int STRIKE = 0, HEAVY = 1, LAUNCH = 2, DASH = 3, STEP = 4, BLOCK = 5, FLOW = 6, SPEND = 7, TECH = 8;
 
     public record Cue(int kind, int id, double x, double y, double z, float a, float b, float c, int n, int color) implements CustomPacketPayload {
@@ -41,6 +41,8 @@ public final class Net {
         public boolean zone() { return (flags & 1) != 0; }
         public boolean eyes() { return (flags & 2) != 0; }
         public boolean infinity() { return (flags & 4) != 0; }
+        public boolean jackpot() { return (flags & 16) != 0; }
+        public boolean rough() { return (flags & 32) != 0; }
         public boolean empty() { return (flags & 8) != 0; }
 
         public Type<Look> type() { return TYPE; }
@@ -74,14 +76,23 @@ public final class Net {
     }
 
     /** What his technique can do right now. */
-    public record Tech(int kit, int[] left, int[] full, int shut, int burnt, int chant, boolean infinity) implements CustomPacketPayload {
+    public record Tech(int kit, int[] left, int[] full, int shut, int burnt, int chant, boolean infinity, int air, int jackpot) implements CustomPacketPayload {
         public static final Type<Tech> TYPE = new Type<>(CursedFlow.id("tech"));
-        public static final StreamCodec<FriendlyByteBuf, Tech> CODEC = StreamCodec.of((b, q) -> { b.writeByte(q.kit); b.writeVarIntArray(q.left); b.writeVarIntArray(q.full); b.writeByte(q.shut); b.writeVarInt(q.burnt); b.writeVarInt(q.chant); b.writeBoolean(q.infinity); },
-                b -> new Tech(b.readByte(), b.readVarIntArray(), b.readVarIntArray(), b.readByte(), b.readVarInt(), b.readVarInt(), b.readBoolean()));
+        public static final StreamCodec<FriendlyByteBuf, Tech> CODEC = StreamCodec.of((b, q) -> { b.writeByte(q.kit); b.writeVarIntArray(q.left); b.writeVarIntArray(q.full); b.writeByte(q.shut); b.writeVarInt(q.burnt); b.writeVarInt(q.chant); b.writeBoolean(q.infinity); b.writeVarInt(q.air); b.writeVarInt(q.jackpot); },
+                b -> new Tech(b.readByte(), b.readVarIntArray(), b.readVarIntArray(), b.readByte(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt()));
 
         public Kit moves() { return kit < 0 ? null : Kit.values()[kit]; }
 
         public Type<Tech> type() { return TYPE; }
+    }
+
+    /** What the machine shows. Phase 0 only changes the light; see Gamble for the others. */
+    public record Reel(int phase, int[] digits, int ticks, int color, int scene, boolean win, int left, int boost) implements CustomPacketPayload {
+        public static final Type<Reel> TYPE = new Type<>(CursedFlow.id("reel"));
+        public static final StreamCodec<FriendlyByteBuf, Reel> CODEC = StreamCodec.of((b, q) -> { b.writeByte(q.phase); b.writeVarIntArray(q.digits); b.writeVarInt(q.ticks); b.writeByte(q.color); b.writeByte(q.scene); b.writeBoolean(q.win); b.writeByte(q.left); b.writeByte(q.boost); },
+                b -> new Reel(b.readByte(), b.readVarIntArray(), b.readVarInt(), b.readByte(), b.readByte(), b.readBoolean(), b.readByte(), b.readByte()));
+
+        public Type<Reel> type() { return TYPE; }
     }
 
     /** A sphere of Limitless, wherever it is this tick. Kind: 0 Blue, 1 Red, 2 Purple. */
@@ -101,13 +112,14 @@ public final class Net {
     }
 
     static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("3");
+        var r = e.registrar("4");
         r.playToClient(Cue.TYPE, Cue.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.cue(q)));
         r.playToClient(Pose.TYPE, Pose.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.pose(q)));
         r.playToClient(Look.TYPE, Look.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.look(q)));
         r.playToClient(Self.TYPE, Self.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.self(q)));
         r.playToClient(Cut.TYPE, Cut.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.cut(q)));
         r.playToClient(Bolt.TYPE, Bolt.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.bolt(q)));
+        r.playToClient(Reel.TYPE, Reel.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.reel(q)));
         r.playToClient(Orb.TYPE, Orb.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.orb(q)));
         r.playToClient(Tech.TYPE, Tech.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.tech(q)));
         r.playToServer(Act.TYPE, Act.CODEC, (q, c) -> c.enqueueWork(() -> { if (c.player() instanceof ServerPlayer p) Fight.act(p, q.what(), q.arg()); }));
@@ -119,5 +131,5 @@ public final class Net {
 
     static void pose(ServerPlayer p, String move) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Pose(p.getId(), move)); }
 
-    static Look look(ServerPlayer p, Sorcerer s) { return new Look(p.getId(), s.flow, s.color, (s.zone > 0 ? 1 : 0) | (s.eyes ? 2 : 0) | (com.messickmedia.cursed.Tech.state(p).infinity ? 4 : 0) | (Heaven.ID.equals(s.technique) ? 8 : 0)); }
+    static Look look(ServerPlayer p, Sorcerer s) { return new Look(p.getId(), s.flow, s.color, (s.zone > 0 ? 1 : 0) | (s.eyes ? 2 : 0) | (com.messickmedia.cursed.Tech.state(p).infinity ? 4 : 0) | (Heaven.ID.equals(s.technique) ? 8 : 0) | (s.jackpot > 0 ? 16 : 0) | (Gamble.ID.equals(s.technique) ? 32 : 0)); }
 }

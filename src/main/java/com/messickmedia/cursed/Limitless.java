@@ -44,12 +44,14 @@ public final class Limitless {
     public static final int E_RED = 0, E_MAX = 1, E_TELEPORT = 3, E_PURPLE = 4, E_FULL = 5, E_VOID = 6;
     public static final int C_BLUE = 0x3E8BFF, C_RED = 0xFF2B2B, C_PURPLE = 0xB04CFF, C_ICE = 0xBFE6FF;
     /** The clock of the domain: the sign, the opening, the end of the flood, the end. */
+    /** 25 seconds in the air, and then he comes down slowly. */
+    public static final int AIR = 500;
     public static final int V_BURST = 40, V_HUSH = 220, V_FADE = 226, V_END = 250;
     private static final double V_RADIUS = 17;
     private static final ResourceKey<DamageType> ERASED = ResourceKey.create(Registries.DAMAGE_TYPE, CursedFlow.id("erased")), FLOODED = ResourceKey.create(Registries.DAMAGE_TYPE, CursedFlow.id("flooded"));
     private static int nextId = 1;
 
-    private abstract static class Orb {
+    abstract static class Orb {
         final int id = nextId++;
         final ServerPlayer p;
         final ServerLevel l;
@@ -80,7 +82,7 @@ public final class Limitless {
         final Set<LivingEntity> in = new HashSet<>();
     }
 
-    private static final List<Orb> ORBS = new ArrayList<>();
+    static final List<Orb> ORBS = new ArrayList<>();
     private static final Map<UUID, Void> VOIDS = new HashMap<>();
 
     public static boolean inDomain(ServerPlayer p) { return VOIDS.containsKey(p.getUUID()); }
@@ -112,7 +114,7 @@ public final class Limitless {
     static void infinity(ServerPlayer p, State st, boolean on) {
         boolean eyes = Fight.data(p).eyes;
         st.infinity = on;
-        st.infinityLeft = eyes ? Integer.MAX_VALUE : 90;                                   // nobody holds it for long without the eyes
+        if (on) st.infinityLeft = eyes ? Integer.MAX_VALUE : 90;                                   // nobody holds it for long without the eyes
         st.dirty = true;
         if (on) {
             Net.pose(p, "infinity");
@@ -122,18 +124,50 @@ public final class Limitless {
             st.ready[Kit.LIMITLESS.ordinal()][INFINITY] = p.level().getGameTime() + 240;
         }
         Fight.snd(p.serverLevel(), p.position(), on ? "infinity" : "fade", 0.9, on ? 1 : 1.4);
-        fly(p, on && eyes);
+        if (on) {
+            if (st.air > 40) fly(p, st, true);
+        } else if (!eyes && st.infinityLeft <= 0 && st.aloft) {
+            // the wall is gone, but the space under his feet still holds
+        } else fly(p, st, false);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, Net.look(p, Fight.data(p)));
     }
 
-    /** With the eyes he stands on the space under his feet. */
-    private static void fly(ServerPlayer p, boolean on) {
+    /** Standing on the space under his feet. When that ends he does not drop, he glides. */
+    private static void fly(ServerPlayer p, State st, boolean on) {
         var i = p.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         if (i == null) return;
+        if (st.aloft && !on && !p.onGround()) st.gliding = true;
+        if (on) st.gliding = false;
+        st.aloft = on;
+        st.dirty = true;
         i.removeModifier(CursedFlow.id("standing"));
-        if (on) i.addTransientModifier(new AttributeModifier(CursedFlow.id("standing"), 1, AttributeModifier.Operation.ADD_VALUE));
-        else if (!p.isCreative() && !p.isSpectator()) p.getAbilities().flying = false;
+        if (on) {
+            i.addTransientModifier(new AttributeModifier(CursedFlow.id("standing"), 1, AttributeModifier.Operation.ADD_VALUE));
+            if (!p.onGround()) p.getAbilities().flying = true;                                  // caught in mid-fall
+        } else if (!p.isCreative() && !p.isSpectator()) p.getAbilities().flying = false;
         p.onUpdateAbilities();
+    }
+
+    private static void air(ServerPlayer p, State st, Kit k) {
+        boolean his = k == Kit.LIMITLESS || k == Kit.SIX_EYES;
+        if (st.aloft) {
+            if (!his || !p.isAlive() || Fight.data(p).energy <= 0 && !p.isCreative()) fly(p, st, false);
+            else if (p.getAbilities().flying && !p.isCreative()) {
+                if (--st.air <= 0) {
+                    fly(p, st, false);
+                    Fight.snd(p.serverLevel(), p.position(), "fade", 0.7, 1.2);
+                } else if (st.air == 100) Tech.no(p, "air");
+            } else if (p.onGround() && !st.infinity) fly(p, st, false);
+        } else if (his && st.infinity && st.air >= AIR / 2 && p.onGround()) fly(p, st, true);      // rested, and it carries him again
+        if (p.onGround()) {
+            st.air = Math.min(AIR, st.air + 4);
+            st.gliding = false;
+        }
+        if (st.gliding) {
+            p.fallDistance = 0;
+            if (p.isInWater() || !p.isAlive()) st.gliding = false;
+            else p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 8, 0, false, false, false));
+        }
     }
 
     /** Whatever comes at him slows down and never arrives, unless it is one of the few things that do not cross space at all. */
@@ -151,6 +185,7 @@ public final class Limitless {
     }
 
     static void tick(ServerPlayer p, State st, Kit k) {
+        air(p, st, k);
         if (!st.infinity) return;
         Sorcerer s = Fight.data(p);
         if (k != Kit.LIMITLESS && k != Kit.SIX_EYES || !p.isAlive() || --st.infinityLeft <= 0 || s.energy <= 0 && !p.isCreative()) {
@@ -463,6 +498,19 @@ public final class Limitless {
         for (LivingEntity t : Tech.foes(p, v.centre, V_RADIUS, V_RADIUS)) if (!Heaven.unseen(t)) Fight.freeze(t, V_BURST + 4);
     }
 
+    /** The wall of a closed domain holds from both sides. */
+    static void wall(ServerLevel l, Vec3 c, double r, ServerPlayer p, Set<LivingEntity> in) {
+        for (Entity e : l.getEntities((Entity) null, new AABB(c, c).inflate(r + 2), q -> q instanceof LivingEntity && !q.isSpectator())) {
+            Vec3 d = e.position().add(0, 1, 0).subtract(c);
+            if (Heaven.unseen((LivingEntity) e)) continue;                                      // for him there is no wall either
+            boolean inside = e == p || in.contains(e);
+            if (inside ? d.length() > r - 1 : d.length() < r + 1 && d.length() > r - 2) {
+                e.setDeltaMovement(d.normalize().scale(inside ? -0.5 : 0.5));
+                e.hurtMarked = true;
+            }
+        }
+    }
+
     private static boolean tick(Void v) {
         ServerPlayer p = v.caster;
         ServerLevel l = v.level;
@@ -491,16 +539,7 @@ public final class Limitless {
                     Net.cue(l, Net.SPARK, e.getId(), e.getEyePosition(), 0.5 + 0.5 * k, 0, 0, 0, C_ICE);
                 }
             }
-            // the wall holds from both sides
-            for (Entity e : l.getEntities((Entity) null, new AABB(v.centre, v.centre).inflate(V_RADIUS + 2), q -> q instanceof LivingEntity && !q.isSpectator())) {
-                Vec3 d = e.position().add(0, 1, 0).subtract(v.centre);
-                if (Heaven.unseen((LivingEntity) e)) continue;                                  // for him there is no wall either
-                boolean inside = e == p || v.in.contains(e);
-                if (inside ? d.length() > V_RADIUS - 1 : d.length() < V_RADIUS + 1 && d.length() > V_RADIUS - 2) {
-                    e.setDeltaMovement(d.normalize().scale(inside ? -0.5 : 0.5));
-                    e.hurtMarked = true;
-                }
-            }
+            wall(l, v.centre, V_RADIUS, p, v.in);
         }
         if (t == V_HUSH) {
             Fight.snd(l, v.centre, "silence", 1.2, 1.2);

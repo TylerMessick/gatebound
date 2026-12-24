@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+import com.messickmedia.cursed.Gamble;
 import com.messickmedia.cursed.Kit;
 import com.messickmedia.cursed.Limitless;
 import com.messickmedia.cursed.Net;
@@ -62,7 +63,7 @@ public final class Fx {
 
     static final Map<Integer, Orb> ORBS = new HashMap<>();
     static final List<Lens> LENSES = new ArrayList<>();
-    private static final Net.Tech NONE = new Net.Tech(-1, new int[Kit.COUNT], new int[Kit.COUNT], 0, 0, 0, false);
+    private static final Net.Tech NONE = new Net.Tech(-1, new int[Kit.COUNT], new int[Kit.COUNT], 0, 0, 0, false, 0, 0);
     static Net.Tech tech = NONE;
     static float techAt;
     // the domain
@@ -70,13 +71,73 @@ public final class Fx {
     static Vec3 centre = Vec3.ZERO;
     static float yaw;
     static int caster;
-    /** Which one: the shrine, or Unlimited Void. */
-    static boolean hollow;
+    /** Which one: the shrine, Unlimited Void, or Idle Death Gamble, which ends when it wants to. */
+    static boolean hollow, gamble;
+    private static int closing = -1;
 
-    static int burst() { return hollow ? Limitless.V_BURST : Shrine.BURST; }
-    static int fade() { return hollow ? Limitless.V_FADE : Shrine.FADE; }
-    static int end() { return hollow ? Limitless.V_END : Shrine.END; }
+    static int burst() { return gamble ? Gamble.BURST : hollow ? Limitless.V_BURST : Shrine.BURST; }
+    static int fade() { return gamble ? closing < 0 ? 1 << 20 : closing : hollow ? Limitless.V_FADE : Shrine.FADE; }
+    static int end() { return gamble ? fade() + 24 : hollow ? Limitless.V_END : Shrine.END; }
 
+    // ---- the machine
+    static Net.Reel reel;
+    static int reelAt;
+    /** Where the reels are, in symbols, and how fast they go. */
+    static final float[] SPIN = new float[3], SPINO = new float[3], FROM = new float[3], TO = new float[3];
+    private static final int[] STOPS = new int[3];
+    static float heat, heatO;
+
+    public static void reel(Net.Reel q) {
+        if (q.phase() != 0) {
+            reelAt = ticks;
+            for (int i = 0; i < 3; i++) {
+                if (q.phase() == Gamble.SPIN) STOPS[i] = 0;
+                else if (STOPS[i] == 0) {                                                       // from wherever it is, on to where it has to be
+                    STOPS[i] = q.phase() == Gamble.SCENE && i == 2 ? q.ticks() - 2 : 7 + i * 7;
+                    FROM[i] = SPIN[i];
+                    float turns = q.phase() == Gamble.SCENE && i == 2 ? 28 : 7;
+                    TO[i] = (float) Math.floor(SPIN[i] / 7) * 7 + 7 + turns + q.digits()[i];
+                }
+            }
+            reel = q;
+        } else if (reel != null) reel = new Net.Reel(reel.phase(), reel.digits(), reel.ticks(), q.color(), reel.scene(), reel.win(), reel.left(), reel.boost());
+    }
+
+    private static void turn() {
+        heatO = heat;
+        float hot = reel == null ? 0 : switch (reel.phase()) { case Gamble.SCENE -> 0.35F + 0.65F * (ticks - reelAt) / Gamble.RUN; case Gamble.WON -> 1; case Gamble.LOST, Gamble.MISS -> 0; default -> 0.15F; };
+        heat += (hot - heat) * 0.2F;
+        for (int i = 0; i < 3; i++) {
+            SPINO[i] = SPIN[i];
+            if (reel == null) continue;
+            if (STOPS[i] == 0) SPIN[i] += 0.62F + 0.05F * i;
+            else {
+                float k = Mth.clamp((ticks - reelAt) / (float) STOPS[i], 0, 1);
+                k = 1 - (float) Math.pow(1 - k, i == 2 && reel.phase() != Gamble.MISS ? 2.6 : 2);
+                SPIN[i] = Mth.lerp(k, FROM[i], TO[i]);
+            }
+        }
+    }
+
+    /** The color of the chance right now. */
+    static Vec3 lamp() {
+        int c = reel == null || reel.color() == 0 ? 0xA8C4F0 : reel.color() == Gamble.RAINBOW || reel.phase() == Gamble.WON ? Mth.hsvToRgb(now() * 0.018F % 1, 0.72F, 1) : Gamble.LAMP[reel.color()];
+        float dim = reel != null && (reel.phase() == Gamble.LOST || reel.phase() == Gamble.MISS) ? 0.35F : 1;
+        return new Vec3((c >> 16 & 255) / 255F, (c >> 8 & 255) / 255F, (c & 255) / 255F).scale(dim);
+    }
+
+    /** How far the train is, or -1 without one. It gets there or it stops just short. */
+    static float race() {
+        if (reel == null || reel.scene() == 0 || reel.phase() < Gamble.SCENE || reel.phase() == Gamble.MISS) return -1;
+        float k = reel.phase() == Gamble.SCENE ? Mth.clamp((now() - reelAt) / Gamble.RUN, 0, 1) : 1;
+        float e = k < 0.6F ? k / 0.6F * 0.78F : 0.78F + (1 - (float) Math.pow(1 - (k - 0.6F) / 0.4F, 2)) * (reel.win() ? 0.23F : 0.15F);
+        return e;
+    }
+
+    // ---- doors
+    record Door(float start, Vec3 at, float yaw, int mode, float size, int life, int color) {}
+
+    static final List<Door> DOORS = new ArrayList<>();
     private static CameraType before;
     static final Map<Integer, Net.Look> LOOKS = new HashMap<>();
     static Net.Self self = new Net.Self(1, 0, 0, 0, 0, 0, 100, 0, 0x66AAFF, 0);
@@ -91,7 +152,7 @@ public final class Fx {
     /** A little over the shoulder while fighting, so he never hides what he hits. */
     public static float shoulder() { return Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), sideO, side); }
 
-    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || !ORBS.isEmpty() || !LENSES.isEmpty() || !CHAINS.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
+    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || !ORBS.isEmpty() || !LENSES.isEmpty() || !CHAINS.isEmpty() || !DOORS.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
 
     static float domainTime() {
         float t = now() - domainStart;
@@ -106,7 +167,7 @@ public final class Fx {
     /** The opening, seen from in front of him: only he exists. */
     static boolean cutIn() {
         float t = domainTime();
-        return t >= 0 && t < burst() && mine();
+        return t >= 0 && !gamble && t < burst() && mine();
     }
 
     /** Ticks until a move is ready again. */
@@ -182,7 +243,7 @@ public final class Fx {
             case Net.FRAME -> {
                 if (at.distanceTo(mc.player.position()) < 40) {
                     frameUntil = ticks + q.a();
-                    frame = q.n() == 1 ? 3 : q.n() == 2 ? 5 : q.n() == 3 ? 4 : q.n() == 4 ? 6 : 2;
+                    frame = q.n() == 1 ? 3 : q.n() == 2 ? 5 : q.n() == 3 ? 4 : q.n() == 4 ? 6 : q.n() == 5 ? 7 : 2;
                 }
             }
             case Net.WEB -> WEBS.add(new Web(ticks, at, q.a(), q.b(), q.n(), q.color()));
@@ -191,6 +252,10 @@ public final class Fx {
                 BLASTS.add(new Blast(ticks, at, q.a(), q.n(), q.color(), RND.nextInt(50)));
             }
             case Net.DOMAIN -> {
+                if (q.n() == -2) {
+                    if (gamble && caster == q.id() && domainTime() >= 0) closing = (int) (ticks - domainStart);
+                    return;
+                }
                 if (q.n() < 0) {
                     domainStart = -9999;
                     restoreCamera();
@@ -198,10 +263,16 @@ public final class Fx {
                 }
                 domainStart = ticks;
                 hollow = q.n() == 1;
+                gamble = q.n() == 2;
+                closing = -1;
+                if (gamble) {
+                    reel = null;
+                    heat = 0;
+                }
                 centre = at;
                 yaw = q.a();
                 caster = q.id();
-                if (mine()) {
+                if (mine() && !gamble) {
                     before = mc.options.getCameraType();
                     mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                     mc.player.setXRot(-3);
@@ -213,6 +284,7 @@ public final class Fx {
                 if (LENSES.size() < 24) LENSES.add(new Lens(4, ticks, at, new Vec3(q.a(), q.b(), q.c()), 0.55F, q.n(), RND.nextInt(50)));
             }
             case Net.BLINK -> LENSES.add(new Lens(5, ticks, at, null, 0.62F, q.n(), RND.nextInt(50)));
+            case Net.DOOR -> DOORS.add(new Door(ticks, at, q.a(), (int) q.b(), q.c(), q.n(), q.color()));
             case Net.VANISH -> GONE.put(q.id(), ticks + q.n());
             case Net.CHAIN -> CHAINS.put(q.id(), new Chain((int) q.a(), q.b() > 0, ticks + q.n()));
             case Net.STOP -> Poses.stop(q.id(), q.n());
@@ -265,7 +337,7 @@ public final class Fx {
             restoreCamera();
             me.setXRot(-9);
         }
-        if (t >= 0 && !hollow && centre.distanceTo(me.position()) < 90) {
+        if (t >= 0 && !hollow && !gamble && centre.distanceTo(me.position()) < 90) {
             for (float land : Temple.landings()) if ((int) land == (int) t) {                    // each part lands with its own thud
                 trauma = Math.max(trauma, 0.5F * (float) Settings.shake());
                 splash(16);
@@ -273,6 +345,9 @@ public final class Fx {
             if ((int) t == Shrine.RISE + 3) splash(50);
             if (t > Shrine.RISE && t < Shrine.RISE + 40) trauma = Math.max(trauma, 0.26F * (float) Settings.shake());
         }
+        DOORS.removeIf(d -> ticks - d.start() > d.life() + 8);
+        turn();
+        if (ticks % 10 == 0) Song.look();
         GONE.values().removeIf(u -> u <= ticks);
         CHAINS.values().removeIf(c -> c.until() <= ticks || c.until() - ticks < 30 && ticks > c.until() - 4 && Minecraft.getInstance().level.getEntity(c.entity()) == null);
         ORBS.entrySet().removeIf(e -> {
@@ -301,6 +376,9 @@ public final class Fx {
         BLASTS.clear();
         domainStart = -9999;
         before = null;
+        DOORS.clear();
+        reel = null;
+        Song.clear();
         GONE.clear();
         CHAINS.clear();
         ORBS.clear();

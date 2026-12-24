@@ -16,6 +16,8 @@ float tongue(vec2 p, float x0, float w, float top, float s, float t) {
 }
 void main() {
     float id = floor(u.x), kind = floor(id / 100.), seed = mod(id, 100.), x = fract(u.x) * 2. - 1., y = u.y;
+    bool jagged = kind > 2.5;                      // energy with an edge like broken glass
+    if (jagged) kind = 0.;
     float t = GameTime * 1200. + seed * 3.1, f = -1.;
     if (kind > .5 && kind < 1.5) { // burst: one splash torn open from the point of impact; k.a runs from 1 to 0
         // an unbroken ring of fire thrown outward, its tongues all swept the same way
@@ -50,6 +52,10 @@ void main() {
     vec2 at = ring ? q / max(along, .02) * (1.6 + along * .5) + vec2(seed, 0.) : vec2(x * 1.5 + seed, along);
     if (f < -.40) discard;
     f += (fbm(vec2(at.x * 2.3, at.y * 2.4 - t * 2.3)) - .5) * (.10 + .20 * along);      // torn by its own heat
+    if (jagged) {
+        float side = smoothstep(.10, .42, abs(x)), a = fract(y * 4.4 - t * 1.05 - abs(x) * 2.6 + step(0., x) * .5 + seed), b = fract(y * 8.2 - t * 1.6 - abs(x) * 3.4 + step(0., x) * .3);
+        f += (.05 - .21 * a - .06 * b) * side * smoothstep(.05, .20, y) * (1. - .4 * y);             // saw teeth: up slowly, down at once
+    }
     float inside = smoothstep(-.012, .035, f), heart = smoothstep(.05, .27, f), tip = 1. - .75 * smoothstep(.45, 1., along);
     float edge = exp(-abs(f - .012) * 26.), halo = exp(-max(-f, 0.) * 13.) * (1. - inside) * smoothstep(-.40, -.16, f) * smoothstep(1., .80, abs(x)) * smoothstep(.0, .08, y) * smoothstep(1., .90, y);
     float flow = fbm(vec2(at.x * 2.6 + 9., at.y * 1.5 - t * 2.9)), vein = pow(1. - abs(flow * 2. - 1.), 5.);

@@ -17,7 +17,13 @@ uniform vec3 Look;
 uniform float Orb;
 uniform float Eyes;
 uniform float Wake;  // rings spreading from the shrine
-uniform float Kind;   // 0 the shrine, 1 the void
+uniform float Kind;   // 0 the shrine, 1 the void, 2 the gamble
+uniform vec3 Reels;   // where each reel stands, in symbols
+uniform vec3 Blur;
+uniform vec3 Lamp;    // the color of the chance
+uniform float Heat;
+uniform float Race;   // how far the train is, below 0 = none
+uniform float Scene;
 in vec2 uv;
 out vec4 fragColor;
 
@@ -151,6 +157,122 @@ vec3 voidFloor(vec3 w, vec3 d) {
     return mix(c, voidSky(normalize(vec3(d.x, .015, d.z))), smoothstep(50., 220., far));
 }
 
+// ---- Idle Death Gamble: the inside of a machine, as wide as a station at night
+const float FAR = 20.;                                                                       // where the board stands
+const vec2 PT[37] = vec2[37](vec2(-.32,.55),vec2(.05,.9),vec2(.05,-.9), vec2(-.5,.5),vec2(-.1,.9),vec2(.45,.5),vec2(-.5,-.9),vec2(.55,-.9), vec2(-.5,.9),vec2(.5,.9),vec2(-.05,.18),vec2(.5,-.32),vec2(.1,-.9),vec2(-.52,-.68),
+    vec2(.22,-.9),vec2(.22,.9),vec2(-.55,-.35),vec2(.58,-.35), vec2(.5,.9),vec2(-.38,.9),vec2(-.45,.1),vec2(.2,.2),vec2(.5,-.32),vec2(.1,-.9),vec2(-.52,-.72), vec2(.3,.9),vec2(-.45,-.1),vec2(-.42,-.7),vec2(0.,-.9),vec2(.45,-.62),vec2(.4,-.12),vec2(-.4,-.05), vec2(-.55,.62),vec2(-.55,.9),vec2(.52,.9),vec2(-.08,-.1),vec2(-.18,-.9));
+const int AT[8] = int[8](0, 3, 8, 14, 18, 25, 32, 37);
+float seg(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, e = b - a; return length(q - e * clamp(dot(q, e) / dot(e, e), 0., 1.)); }
+float digit(vec2 p, int k) { float d = 9.; for (int i = AT[k]; i < AT[k + 1] - 1; i++) d = min(d, seg(p, PT[i], PT[i + 1])); return d; }
+
+vec3 reel(vec2 p, float pos, float blur, vec3 lamp) {                                          // p: -1..1 over the window
+    float a = asin(clamp(p.y, -.995, .995)), shade = pow(max(0., cos(a)), .75);
+    vec3 c = vec3(0.);
+    float ink = 0., glow = 0., m = 0.;
+    for (int i = 0; i < 9; i++) {
+        if (blur < .03 && i > 0) break;
+        m += 1.;
+        float s = pos + a / 1.25 + (blur < .03 ? 0. : float(i) / 8. - .5) * blur, id = mod(floor(s + .5), 7.);
+        vec2 q = vec2(p.x * 1.05, (fract(s + .5) - .5) * 2.75);
+        float d = digit(q, int(id));
+        ink += smoothstep(.165, .135, d);
+        glow += exp(-max(d - .15, 0.) * 7.);
+        c += mix(vec3(.90, .93, 1.), id == 6. ? vec3(1., .16, .10) : id == 2. ? vec3(1., .62, .14) : vec3(.72, .84, 1.), .75);
+    }
+    ink /= m; glow /= m; c /= m;
+    vec3 back = mix(vec3(.035, .036, .046), vec3(.012, .012, .018), abs(p.y)) + lamp * .035;
+    back += vec3(.05) * smoothstep(.985, 1., abs(p.x) + .02);
+    return (mix(back, c * 1.08, ink) + c * lamp * glow * .16) * shade + lamp * .10 * exp(-abs(p.y) * 30.) * (1. - ink) * .6;
+}
+
+vec3 board(vec2 p, vec3 d) {
+    vec3 lamp = Lamp;
+    float dx = abs(p.x), lit = .5 + .5 * sin(Time * 5. + floor(p.x * .8) * 1.7);
+    vec3 c = mix(vec3(.020, .017, .026), vec3(.004, .004, .009), smoothstep(4., 30., length(p - vec2(0., 8.)))) + lamp * (.20 + .25 * Heat) * exp(-length((p - vec2(0., 8.5)) * vec2(.5, .8)) * .16) * (.75 + .5 * fb(p * .22 + Time * .2));
+    // pins, and steel running down between them
+    vec2 g = p / 2.3; float row = floor(g.y); g.x += mod(row, 2.) * .5;
+    vec2 cell = floor(g), f = (fract(g) - .5) * 2.3;
+    float pin = length(f), clear_ = smoothstep(0., 1.2, max(dx - 13.2, abs(p.y - 8.5) - 6.6));
+    vec3 brass = mix(vec3(.42, .27, .10), vec3(1., .82, .50), smoothstep(.10, -.06, f.x + f.y * -1. + .02));
+    c = mix(c, brass * (.42 + .6 * exp(-length(p - vec2(0., 8.)) * .05) + .25 * Heat), smoothstep(.22, .18, pin) * clear_);
+    c += lamp * exp(-pin * 3.2) * .20 * clear_ * (.4 + Heat);
+    for (int i = 0; i < 2; i++) {
+        float lane = floor(p.x / 2.3 + float(i) * .5), r = h2(vec2(lane, float(i) + 3.)), sp = 3.2 + 3. * r, y = mod(-Time * sp * (1. + Heat) + r * 60., 34.) - 4.;
+        float hop = abs(sin(y * 1.366)) * .62 * sign(r - .5);
+        vec2 q = p - vec2((lane + .5 - float(i) * .5) * 2.3 + hop, y);
+        float b = length(q);
+        vec3 st = mix(vec3(.12, .13, .16), vec3(.95, .98, 1.), pow(max(0., 1. - length(q - vec2(-.16, .19)) / .50), 1.5));
+        c = mix(c, st + lamp * .18 * smoothstep(.2, .5, b), smoothstep(.48, .44, b) * step(r, .5) * clear_);
+    }
+    // the frame round the three reels
+    float fr = max(dx - 12.4, abs(p.y - 8.5) - 5.6), inr = max(dx - 11.7, abs(p.y - 8.5) - 4.9);
+    if (fr < 0.) {
+        float ed = max(fr, -inr), sh = .5 + .5 * sin((p.x + p.y) * .7 + 1.);
+        c = mix(vec3(.10, .055, .020), vec3(.92, .66, .30), pow(sh, 3.) * .7 + .12) * (.55 + .45 * smoothstep(-.7, -.1, fr));
+        // bulbs run round it
+        float run = dx * sign(p.x) + (p.y - 8.5) * sign(p.x * (p.y - 8.5)), bulb = length(vec2(fract(run * 1.0) - .5, max(abs(fr + .35), 0.) * 1.));
+        float on = .35 + .65 * step(.5, fract(floor(run) * .3333 - Time * 1.6));
+        c += (lamp * 1.1 + .35) * smoothstep(.24, .12, bulb) * on * 1.3 + lamp * exp(-bulb * 7.) * on * .5;
+    }
+    if (inr < 0.) {
+        c = vec3(.006, .006, .010);
+        for (int i = 0; i < 3; i++) {
+            vec2 q = vec2(p.x - (float(i) - 1.) * 7.75, p.y - 8.5) / vec2(3.55, 4.6);
+            if (abs(q.x) < 1. && abs(q.y) < 1.) c = reel(q, Reels[i], Blur[i], lamp);
+        }
+    }
+    // above: the line, and the train that has to make it
+    float ty = p.y - 17.4;
+    c += vec3(.55, .60, .70) * exp(-abs(ty + 1.25) * 16.) * .5 * step(dx, 24.) + lamp * exp(-abs(ty + 1.25) * 3.) * .10 * step(dx, 24.);
+    if (Race >= 0.) {
+        float nose = mix(-23., 17.6, Race), len = 9. + 7. * step(3.5, Scene), x = nose - p.x, car = fract(x / 4.6), body = step(0., x) * step(x, len) * smoothstep(1.05, 1.0, abs(ty)) * smoothstep(.012, .03, min(car, 1. - car));
+        vec3 paint = mix(vec3(.10, .11, .14), vec3(.60, .64, .72), smoothstep(-1., 1., ty));
+        paint = mix(paint, lamp * .8, smoothstep(.16, .12, abs(ty + .45)));
+        float win = step(abs(fract(car * 4.) - .5), .33) * smoothstep(.42, .38, abs(ty - .32));
+        paint = mix(paint, vec3(1., .88, .62) * 1.2, win);
+        c = mix(c, paint, body);
+        c += vec3(1., .92, .75) * exp(-length(vec2(max(-x, 0.) * .35, ty * 1.3 + max(-x, 0.) * .04)) * 1.7) * step(x, .3) * .9;
+        float gate = abs(p.x - 19.);
+        c += lamp * (exp(-gate * 6.) * step(abs(ty), 2.3) * 1.2 + exp(-length(vec2(gate, ty)) * .7) * .35) * (.6 + .4 * sin(Time * 9.));
+    }
+    return c;
+}
+
+vec3 hall(vec3 o, vec3 d) {
+    float up = d.y, az = atan(d.x, -d.z);
+    vec3 c = vec3(.006, .006, .012) + Lamp * .016 * smoothstep(.5, .0, abs(up));
+    if (abs(d.z) > .02) {                                                                    // the board ahead; one without reels at his back
+        float s = d.z < 0. ? -1. : 1., t = (s * FAR - o.z) / d.z;
+        vec3 p = o + d * t;
+        if (t > 0. && p.y < 30. && abs(p.x) < 60.) {
+            float edge = smoothstep(60., 26., abs(p.x)) * smoothstep(30., 20., p.y);
+            c = mix(c, board(vec2(p.x * -s, s < 0. ? p.y : p.y + 40.), d), edge);
+        }
+    }
+    // lights of the platform roof, running away on both sides
+    if (up > .02) {
+        float t = (21. - o.y) / up; vec2 q = o.xz + d.xz * t;
+        float tube = smoothstep(.55, .35, abs(abs(q.x) - 24.)) * step(.22, fract(q.y / 9.)), far = exp(-length(q) * .035);
+        c += (vec3(.80, .92, 1.) * .8 + Lamp * .3) * tube * far * 1.3 + vec3(.6, .75, 1.) * exp(-abs(abs(q.x) - 24.) * .5) * far * .12;
+    }
+    return c;
+}
+vec3 platform(vec3 w, vec3 o, vec3 d) {
+    float far = length(w.xz - o.xz);
+    vec2 g = vec2(n(w.xz * 1.3), n(w.xz * 1.3 + 40.)) - .5;
+    vec3 r = reflect(d, normalize(vec3(g.x * .035, 1., g.y * .035)));
+    r.y = abs(r.y);
+    float fr = .22 + .60 * pow(1. - max(0., -d.y), 3.);
+    vec2 tile = abs(fract(w.xz / 2.) - .5);
+    float seam = smoothstep(.490, .498, max(tile.x, tile.y)) * exp(-far * .06);
+    vec3 c = vec3(.016, .017, .024) * (1. - seam * .7) + hall(w, normalize(r)) * fr * (1. - seam * .5);
+    float line = smoothstep(.30, .27, abs(abs(w.x) - 11.));                                      // stand back behind it
+    vec2 dots = fract(vec2(w.x - 11., w.z) / .30) - .5;
+    c = mix(c, vec3(.85, .60, .10) * (.30 + .35 * smoothstep(.36, .20, length(dots))) + hall(w, normalize(r)) * .10, line * .85);
+    c += Lamp * .16 * exp(-length(w.xz) * .09) * (.5 + Heat);
+    return mix(c, vec3(.006, .006, .012), smoothstep(40., 160., far));
+}
+
 void main() {
     float depth = texture(Sampler1, uv).r;
     vec4 src = texture(Sampler0, uv);
@@ -203,8 +325,8 @@ void main() {
                     vec3 hit = dir * t;
                     vec4 cl = Mat * vec4(hit, 1.);
                     outD = clamp(cl.z / cl.w * .5 + .5, 0., .999999);
-                    col = Kind > .5 ? voidFloor(local(hit + Cam), d) : water(local(hit + Cam), d, uv, hit);
-                } else { outD = 1.; col = Kind > .5 ? voidSky(d) : sky(d); }
+                    col = Kind > 1.5 ? platform(local(hit + Cam), local(Cam), d) : Kind > .5 ? voidFloor(local(hit + Cam), d) : water(local(hit + Cam), d, uv, hit);
+                } else { outD = 1.; col = Kind > 1.5 ? hall(local(Cam), d) : Kind > .5 ? voidSky(d) : sky(d); }
             } else {
                 vec3 xa = rayAt(uv + vec2(px.x, 0), texture(Sampler1, uv + vec2(px.x, 0)).r) - rel, xb = rel - rayAt(uv - vec2(px.x, 0), texture(Sampler1, uv - vec2(px.x, 0)).r);
                 vec3 ya = rayAt(uv + vec2(0, px.y), texture(Sampler1, uv + vec2(0, px.y)).r) - rel, yb = rel - rayAt(uv - vec2(0, px.y), texture(Sampler1, uv - vec2(0, px.y)).r);
@@ -217,14 +339,15 @@ void main() {
                 c *= .40 + key * 1.35 + fill * .70;
                 c += vec3(1.000, 0.157, 0.096) * pow(1. - max(0., dot(N, -dir)), 3.) * .62 * smoothstep(.1, .5, ln.y + .6);
                 c += vec3(1., .5, .16) * lum * max(0., -ln.z) * .22 * smoothstep(34., 6., length(lp - vec3(0., 4., -34.)));
-                if (Kind > .5) c = mix(src.rgb * .55, c.bgr, .55) + vec3(.30, .50, .9) * pow(1. - max(0., dot(N, -dir)), 2.5) * .7;
-                if (ln.y > .8 && P.y < .12) c = mix(c, Kind > .5 ? voidFloor(lp, d) : water(lp, d, uv, rel), .9);
+                if (Kind > 1.5) c = src.rgb * (.62 + .5 * key) + (Lamp * .22 + vec3(.10, .12, .15)) * pow(1. - max(0., dot(N, -dir)), 2.5) + Lamp * lum * .25;
+                else if (Kind > .5) c = mix(src.rgb * .55, c.bgr, .55) + vec3(.30, .50, .9) * pow(1. - max(0., dot(N, -dir)), 2.5) * .7;
+                if (ln.y > .8 && P.y < .12) c = mix(c, Kind > 1.5 ? platform(lp, local(Cam), d) : Kind > .5 ? voidFloor(lp, d) : water(lp, d, uv, rel), .9);
                 col = c * (1. - .35 * smoothstep(14., 30., dist));
             }
         }
         float w = exp(-abs(edge) * (edge > 0. ? 2.6 : .8)) * step(Rad, 135.);
         vec3 lit = vec3(1.000, 0.250, 0.181) * w * 1.5 + vec3(1.) * exp(-abs(edge) * 9.) * step(Rad, 135.);
-        col += Kind > .5 ? lit.bgr : lit;
+        col += Kind > 1.5 ? vec3(dot(lit, vec3(.4))) * (Lamp * .7 + .3) : Kind > .5 ? lit.bgr : lit;
     }
     fragColor = vec4(col, 1.);
     gl_FragDepth = outD;

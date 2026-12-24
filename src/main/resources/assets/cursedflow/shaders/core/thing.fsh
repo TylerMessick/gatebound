@@ -13,6 +13,7 @@ void main() {
     if (Mode > 1.5) {
         float l = .55 + .45 * max(0., dot(N, normalize(vec3(.3, .9, .4))));
         vec3 a = Mode > 2.5 ? vec3(0.400, 0.061, 0.041) * (.4 + 2.4 * dot(col.rgb, vec3(.33))) : col.rgb;
+        if (Mode < 2.5 && col.a > .5) l = 1.15;                                // it gives its own light
         fragColor = vec4(a * l, 1.);
         return;
     }

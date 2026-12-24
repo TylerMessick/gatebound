@@ -14,23 +14,32 @@ if what=='orb':
     p['Size'].value=(W,H); p['Time'].value=T; t.use(0); p['Sampler0'].value=0
     c.enable(moderngl.BLEND); c.blend_func=moderngl.ONE,moderngl.ONE_MINUS_SRC_ALPHA
     v=[]
-    for i in range(6):
-        cx=-.83+i*.333; w=.166; h=w*W/H
+    for i in range(7):
+        cx=-.86+i*.286; w=.143; h=w*W/H
         q=[(cx-w,-h,0,0),(cx+w,-h,1,0),(cx+w,h,1,1),(cx-w,-h,0,0),(cx+w,h,1,1),(cx-w,h,0,1)]
-        for a,b,u,w2 in q: v+=[a,b,0,u,w2,i/8,1,.3,.3]
+        for a,b,u,w2 in q: v+=[a,b,0,u,w2,i/8,1,(3 if i==6 else 18)/60,.3]
     vb=c.buffer(np.array(v,'f4').tobytes()); c.vertex_array(p,[(vb,'3f 2f 4f','Position','UV0','Color')]).render()
+elif what=='flame':
+    W,H=900,420; fbo=c.simple_framebuffer((W,H),4); fbo.use(); c.clear(.32,.38,.34)
+    p=c.program(vertex_shader='#version 150\nin vec2 P; in vec2 U; in vec4 C; out vec2 u; out vec4 k; void main(){u=U;k=C;gl_Position=vec4(P,0,1);}',fragment_shader=open(S+'flame.fsh').read()); p['GameTime'].value=T/60
+    c.enable(moderngl.BLEND); c.blend_func=moderngl.ONE,moderngl.ONE_MINUS_SRC_ALPHA; v=[]
+    for i,(s,col) in enumerate(((7,(.3,.65,1)),(307,(.3,.65,1)),(320,(1,.35,.3)),(333,(.4,1,.5)))):
+        x0=-.95+i*.48; x1=x0+.44
+        for a,b,u0,w0 in((x0,-.9,.002,0),(x1,-.9,.998,0),(x1,.9,.998,1),(x0,-.9,.002,0),(x1,.9,.998,1),(x0,.9,.002,1)): v+=[a,b,s+u0,w0,*col,1]
+    c.vertex_array(p,[(c.buffer(np.array(v,'f4').tobytes()),'2f 2f 4f','P','U','C')]).render()
 else:
+    K=2. if what=='gamble' else 1.
     W,H=1100,620; fbo=c.simple_framebuffer((W,H),4); fbo.use()
     src=open(S+'domain.fsh').read(); import re
     i=src.index('void main() {'); src=src[:i]
     src+='''
 in vec2 q; void main(){ vec3 d=normalize(vec3(q.x*1.35*1.77*.55+DX,q.y*.75+.12,-1.)); vec3 c;
- if(d.y<0.){ vec3 w=vec3(0.,2.6,7.)+d*(2.6/-d.y); c=voidFloor(w,d);} else c=voidSky(d); outColor=vec4(c,1.); }'''
+ vec3 o=vec3(0.,2.6,7.); if(d.y<0.){ vec3 w=o+d*(2.6/-d.y); c=Kind>1.5?platform(w,o,d):voidFloor(w,d);} else c=Kind>1.5?hall(o,d):voidSky(d); outColor=vec4(c,1.); }'''
     outname=re.search(r'out vec4 (\w+);',src).group(1); src=src.replace('outColor=',outname+'=').replace('DX','0.')
     src=re.sub(r'^in vec2 (?!q)\w+;.*$','',src,flags=re.M) if False else src
     vs='#version 150\nin vec2 P; out vec2 q; out vec2 uv; out vec2 texCoord; void main(){q=P;uv=P*.5+.5;texCoord=uv;gl_Position=vec4(P,0,1);}'
     p=c.program(vertex_shader=vs,fragment_shader=src)
-    for n,val in(('Time',T),('Cam',(0,2.6,7.)),('Kind',1.)):
+    for n,val in(('Time',T),('Cam',(0,2.6,7.)),('Kind',K),('Reels',(6.,6.,2.3)),('Blur',(0,0,.5)),('Lamp',(1.,.62,.15)),('Heat',.6),('Race',.62),('Scene',4.)):
         if n in p:p[n].value=val
     print([n for n in p])
     vb=c.buffer(np.array([-1,-1,3,-1,-1,3],'f4').tobytes()); c.vertex_array(p,[(vb,'2f','P')]).render()

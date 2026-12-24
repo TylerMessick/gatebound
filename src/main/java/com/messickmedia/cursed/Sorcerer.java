@@ -17,6 +17,8 @@ public final class Sorcerer {
     public boolean eyes;
     /** Not kept: the state after a Black Flash, in ticks left; timed hits in a row that did not spark. */
     public int zone, close;
+    /** Ticks of the jackpot left, and the number it was hit with. */
+    public int jackpot, lucky;
     public boolean dirty = true, forceFlash;
 
     public float max() { return 100 + 2 * level + 9 * reserves; }
@@ -63,6 +65,8 @@ public final class Sorcerer {
             s.energy = t.getFloat("energy");
             s.technique = t.getString("technique");
             s.eyes = t.getBoolean("eyes");
+            s.jackpot = t.getInt("jackpot");
+            s.lucky = t.getInt("lucky");
             return s;
         }
 
@@ -79,6 +83,8 @@ public final class Sorcerer {
             t.putFloat("energy", s.energy);
             t.putString("technique", s.technique);
             t.putBoolean("eyes", s.eyes);
+            t.putInt("jackpot", s.jackpot);
+            t.putInt("lucky", s.lucky);
             return t;
         }
     };

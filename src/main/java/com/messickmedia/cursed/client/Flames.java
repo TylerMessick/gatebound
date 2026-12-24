@@ -54,7 +54,7 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
         if (!open || e.isInvisible() || !(Fx.LOOKS.get(e.getId()) instanceof Net.Look l) || shader == null) return;
         boolean bow = Poses.doing(e.getId(), "arrow") && Poses.progress(e.getId()) < 28.4F;
         hands(ps, e);
-        if (l.flow() == Sorcerer.OFF && !bow || Fx.cutIn() && Fx.caster == e.getId()) return;
+        if (l.flow() == Sorcerer.OFF && !bow && !l.jackpot() || Fx.cutIn() && Fx.caster == e.getId()) return;
         var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
         double far = cam.getPosition().distanceTo(e.position());
         if (far > 64) return;
@@ -65,13 +65,14 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
         UP.sub(new Vector3f(look).mul(look.dot(UP) * 0.75F)).normalize();
         RIGHT.set(look).cross(UP).normalize();
         PlayerModel<AbstractClientPlayer> m = getParentModel();
-        float heat = Poses.heat(e.getId()), more = l.zone() ? 1.25F : 1;
+        float heat = Poses.heat(e.getId()), more = l.jackpot() ? 1.32F : l.zone() ? 1.25F : 1;
+        kind = l.rough() ? 300 : 0;
         String g = Poses.glow(e.getId());
         if (bow) {
             bow(ps, m, Poses.progress(e.getId()));
             return;
         }
-        int f = l.flow(), seed = e.getId() * 13 % 53;
+        int f = l.jackpot() ? Sorcerer.FULL : l.flow(), seed = e.getId() * 13 % 53;
         boolean blade = com.messickmedia.cursed.Fight.blade(e);
         if (f == Sorcerer.FULL && !Poses.inside) spot(ps, m.body, 6, 0.98F * more, 2.75F * more * (1 + heat * 0.12F), 0.36F, l.color(), seed);
         else if (f == Sorcerer.GUARD && !Poses.inside) spot(ps, m.body, 5, 0.74F * more, 1.75F * more, 0.36F, l.color(), seed);
@@ -134,6 +135,9 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
 
     private static void held(Vector3f at, int kind, float size) { if (size > 0.01F) HELD.add(new Held(at, kind, Poses.inside ? size * 0.8F : size)); }
 
+    /** What his energy is like at the edge. */
+    private static int kind;
+
     private static void fist(PoseStack ps, ModelPart p, float k, int color, int seed) { spot(ps, p, 8.6F, 0.36F * k, 0.98F * k, 0.27F, color, seed); }
     private static void leg(PoseStack ps, ModelPart p, float k, int color, int seed) { spot(ps, p, 9.2F, 0.35F * k, 1.02F * k, 0.27F, color, seed); }
 
@@ -195,7 +199,7 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
             w *= k;
             h *= k;
         }
-        LIT.add(new Tongue(new Vector3f(P), new Vector3f(UP), new Vector3f(RIGHT), w, h, root, color, seed, 0));
+        LIT.add(new Tongue(new Vector3f(P), new Vector3f(UP), new Vector3f(RIGHT), w, h, root, color, seed, kind));
     }
 
     /** One flame, w to each side and h high, with that share of it below the place it burns at. Kind: 0 a flame, 100 a burst, 200 along an edge. */

@@ -40,7 +40,53 @@ def growl(f, d, wob=9, rough=.8):
     y = y * (1 - rough * .5 + rough * .5 * np.sin(2 * np.pi * 31 * x)); s = np.fft.rfft(y); fr = np.fft.rfftfreq(len(y), 1 / SR); s *= np.exp(-((fr - 620) / 520) ** 2) + .6 * np.exp(-((fr - 1500) / 380) ** 2)
     return np.fft.irfft(s, len(y)) * env(len(y), .12, 1.1)
 smack = lambda g=1: mix((0, noise(.06, 900, 9000, 3, .001) * g), (0, noise(.13, 180, 1500, 3, .001) * 1.1), (0, boom(210, 55, .22) * 1.5))
+def pluck(f, d, br=.5):                                                 # a bright synth note
+    x = t(d); y = sum(np.sin(2 * np.pi * f * k * x + .3 * k) * np.exp(-x * (3 + k * 2.2)) / k for k in range(1, 7)); return y * np.minimum(1, x / .004) * np.minimum(1, (d - x) / .01) * br
+def lead(f, d):
+    x = t(d); ph = 2 * np.pi * np.cumsum(f * (1 + .004 * np.sin(2 * np.pi * 5.6 * x) * np.minimum(1, x * 4))) / SR
+    y = sum(np.sin(ph * k * det) / k for k in range(1, 8) for det in (1, 1.004)) * .4; return y * np.minimum(1, x / .012) * np.minimum(1, (d - x) / .03) * (.75 + .25 * np.exp(-x * 5))
+def song():
+    """Our own tune: 16 bars, loops without a seam. Four chords, a busy bass, a hook that climbs."""
+    beat = 60 / 152; bar = beat * 4; n = int(SR * bar * 16); out = np.zeros(n); N = lambda m: 440 * 2 ** ((m - 69) / 12)
+    def put(at, s, g):
+        i = int(at * SR); idx = (np.arange(len(s)) + i) % n; np.add.at(out, idx, s * g)
+    ch = [(65, 69, 72), (67, 71, 74), (64, 67, 71), (69, 72, 76), (65, 69, 72), (67, 71, 74), (60, 64, 67), (64, 68, 71)]
+    A = [(0, 76, 1), (1, 79, .5), (1.5, 81, 1), (2.5, 79, .5), (3, 76, 1), (4, 74, 1), (5, 76, .5), (5.5, 79, 1.5), (7, 74, 1), (8, 71, 1), (9, 74, .5), (9.5, 76, 1), (10.5, 74, .5), (11, 71, 1), (12, 72, 1.5), (13.5, 76, .5), (14, 81, 2)]
+    B = [(0, 81, .75), (.75, 81, .75), (1.5, 84, .5), (2, 83, 1), (3, 79, 1), (4, 79, .75), (4.75, 79, .75), (5.5, 83, .5), (6, 81, 1), (7, 78 + 1, 1), (8, 76, .75), (8.75, 79, .75), (9.5, 84, .5), (10, 83, 1), (11, 79, 1), (12, 80, 1.5), (13.5, 83, .5), (14, 88, 1.75)]
+    for b in range(16):
+        c = ch[b % 8]; at = b * bar
+        for i in range(8): put(at + i * beat / 2, sat(tone(N(c[0] - 24 + (12 if i % 2 else 0)), beat * .46, .8, .004), 1.8), .34)
+        for i in (0, 1.5, 2.5, 3.5):
+            for m in c: put(at + i * beat, pluck(N(m), beat * .9), .13)
+        for i in range(16): put(at + i * beat / 4, pluck(N(c[i % 3] + 12 + (12 if i % 8 > 5 else 0)), beat * .3), .055)
+        for i in range(4):
+            put(at + i * beat, boom(150, 44, .20), .62)
+            put(at + (i + .5) * beat, noise(.07, 6000, 15000, 3, .001), .17)
+        for i in (1, 3): put(at + i * beat, mix((0, noise(.16, 900, 9000, 2.6, .001)), (0, tone(210, .12, 3))), .30)
+        if b % 8 == 7:
+            for i in range(8): put(at + (2 + i / 4) * beat, noise(.10, 700, 7000, 2.6, .001), .10 + .03 * i)
+    for k, tune in enumerate((A, B)):
+        for rep in range(2):
+            for a, m, d in tune:
+                put((k * 8 + rep * 4) * bar + a * beat, lead(N(m), d * beat * .94), .135)
+                if k: put((k * 8 + rep * 4) * bar + a * beat, lead(N(m - 12), d * beat * .94), .06)
+    return np.tanh(out / np.abs(out).max() * 1.7)
 SOUNDS = {
+    'song': song(),
+    'ball': verb(mix((0, ring(2650, .22) * .5), (0, noise(.03, 1500, 9000, 3, .0005) * .7), (0, boom(300, 120, .06) * .5)), .25, .15),
+    'ball_hit': verb(sat(mix((0, noise(.05, 600, 9000, 3, .0005)), (0, boom(260, 60, .24) * 1.6), (0, ring(1880, .5) * .32)), 2.1), .5, .18),
+    'ball_shot': verb(mix((0, noise(.05, 1500, 11000, 3, .001)), (0, sweep(420, 1500, .12) * .4), (0, boom(230, 80, .16)), (.01, ring(2200, .35) * .25)), .4, .18),
+    'payout': verb(mix(*[(i * .031 + rng.uniform(0, .012), ring(rng.uniform(2100, 3600), .10) * rng.uniform(.15, .5)) for i in range(34)], (0, sweep(300, 900, .5) * .15)), .7, .25),
+    'scrape': verb(sat(mix((0, noise(.16, 1800, 8000, 1.4, .01) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 74 * t(.16))))), (0, noise(.12, 300, 1500, 2) * .5)), 2.4), .3, .14),
+    'door': verb(mix((0, noise(.34, 180, 2400, 1.2, .06) * .8), (0, sweep(90, 160, .32) * .5), (.30, noise(.05, 300, 4000, 3, .001)), (.30, boom(140, 50, .3) * 1.2)), .6, .22),
+    'door_hit': verb(sat(mix((0, noise(.05, 300, 5000, 3, .001)), (0, boom(170, 60, .3) * 1.4), (0, ring(330, .5) * .4), (0, ring(517, .4) * .25)), 2), .6, .2),
+    'door_slam': verb(sat(mix((0, noise(.06, 400, 9000, 2.6, .0005) * 1.3), (0, boom(190, 28, .9) * 2), (0, ring(240, .9) * .45), (.05, crackle(.4, 12, 900, 7000) * .35), (.09, noise(.06, 500, 5000, 3, .001) * .5)), 2.6), 1.1, .25),
+    'machine': verb(sat(mix((0, boom(220, 34, .9) * 1.5), (.02, sweep(120, 880, .7, .6, .3) * .4), *[(.12 + i * .07, pluck(440 * 2 ** (m / 12), .5)) for i, m in enumerate((0, 4, 7, 12, 16, 19, 24))], (.1, noise(.8, 2500, 11000, 1.4, .2) * .16)), 1.7), 1.4, .3),
+    'reels': mix(*[(i * .062, mix((0, noise(.02, 1500, 8000, 3, .0005) * .5), (0, pluck(880 if i % 4 else 1175, .06) * .3))) for i in range(40)]),
+    'riichi': verb(mix(*[(i * .085, pluck(440 * 2 ** (m / 12), .8) * 1.1) for i, m in enumerate((3, 10, 15, 22, 15, 22, 27))], (0, sweep(200, 1200, .6, .4, .4) * .18), (.0, boom(160, 50, .4) * .8)), 1.2, .3),
+    'tension': verb(mix((0, boom(110, 52, .26) * 1.3), (.02, pluck(622, .3) * .7), (.02, pluck(659, .3) * .5)), .3, .2),
+    'fail': verb(mix((0, pluck(392, .4)), (.16, pluck(370, .4)), (.32, pluck(349, .4)), (.48, lead(294, .7) * .35), (.48, boom(120, 40, .6) * .8)), .9, .25),
+    'jackpot': verb(sat(mix((0, boom(240, 26, 1.4) * 1.7), (0, noise(.08, 1500, 14000, 2, .0005)), *[(i * .06, pluck(523.25 * 2 ** (m / 12), 1.2) * 1.2) for i, m in enumerate((0, 4, 7, 12, 16, 19, 24, 28, 31))], (.54, lead(1046.5, 1.3) * .35), (.54, lead(1318.5, 1.3) * .28), (.54, lead(1568, 1.3) * .25), *[(.5 + i * .04 + rng.uniform(0, .015), ring(rng.uniform(2200, 3800), .10) * rng.uniform(.1, .35)) for i in range(40)]), 1.6), 1.8, .3),
     'whoosh': noise(.20, 500, 4200, 1.6, .07) * .8,
     'whoosh_heavy': mix((0, noise(.36, 200, 2600, 1.6, .13)), (.04, sweep(240, 70, .3) * .5)),
     'hit': verb(sat(smack(), 2.2), .35, .12),
@@ -104,5 +150,5 @@ for name, s in SOUNDS.items():
         f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((s * 32767).astype(np.int16).tobytes())
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-c:a', 'libvorbis', '-q:a', '5', f'{A}/sounds/{name}.ogg'], check=True)
 SUB = {'whoosh_heavy': 'whoosh', 'hit_heavy': 'hit'}
-json.dump({n: {'subtitle': 'subtitles.cursedflow.' + SUB.get(n, n), 'sounds': [f'cursedflow:{n}']} for n in SOUNDS}, open(A + '/sounds.json', 'w'))
+json.dump({n: {'subtitle': 'subtitles.cursedflow.' + SUB.get(n, n), 'sounds': [{'name': 'cursedflow:song', 'stream': True, 'attenuation_distance': 32} if n == 'song' else f'cursedflow:{n}']} for n in SOUNDS}, open(A + '/sounds.json', 'w'))
 print(len(SOUNDS), 'sounds')
