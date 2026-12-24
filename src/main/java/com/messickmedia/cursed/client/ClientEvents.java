@@ -142,8 +142,12 @@ public final class ClientEvents {
 
         @SubscribeEvent
         public static void level(RenderLevelStageEvent e) {
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) Flames.begin();
             if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) inside(e);
-            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) Pipeline.render(e.getModelViewMatrix(), e.getProjectionMatrix(), e.getCamera());
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+                Pipeline.render(e.getModelViewMatrix(), e.getProjectionMatrix(), e.getCamera());
+                Flames.end();
+            }
         }
 
         /** In first person a move is his own body doing it: the arms and legs of the real pose, seen from the eyes. */

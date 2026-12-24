@@ -17,17 +17,16 @@ void main() {
     float id = floor(u.x), kind = floor(id / 100.), seed = mod(id, 100.), x = fract(u.x) * 2. - 1., y = u.y;
     float t = floor(GameTime * 14400. + seed * .37) / 12. + seed * 3.1, f = -1.;
     if (kind > .5 && kind < 1.5) { // burst: one splash torn open from the point of impact; k.a runs from 1 to 0
+        // an unbroken ring of fire thrown outward, its tongues all swept the same way
         vec2 p = vec2(x, y * 2. - 1.);
-        float r = length(p), age = 1. - k.a, grow = mix(.45, 1., 1. - (1. - age) * (1. - age));
-        for (int i = 0; i < 7; i++) {
-            float fi = float(i), a = (fi + h(vec2(seed, fi)) * .75) * .8976 + seed, l = (.55 + .43 * h(vec2(fi, seed + 3.))) * grow;
-            vec2 d = vec2(cos(a), sin(a));
-            float along = dot(p, d), off = abs(dot(p, vec2(-d.y, d.x)) - (h(vec2(seed + fi, 9.)) - .5) * 1.1 * along * along);
-            float q = along / l;
-            if (q > -.1 && q < 1.) f = smax(f, .30 * grow * pow(1. - max(q, 0.), .8) - off, .10);
+        float r = length(p), age = 1. - k.a, open = 1. - (1. - age) * (1. - age), r0 = mix(.10, .56, open), thick = mix(.24, .07, open);
+        float turn = (atan(p.y, p.x) / 6.28318 + .5) * 7. + seed + max(r - r0, 0.) * 2.6;
+        f = thick - abs(r - r0);
+        for (int i = -1; i < 2; i++) {
+            float cell = floor(turn) + float(i), id2 = mod(cell - floor(seed), 7.), len = (.22 + .26 * h(vec2(id2, seed))) * (1. - .35 * open);
+            float q = max(r - r0, 0.) / len, off = abs(turn - cell - .5) / 7. * 6.28318 * max(r, .2);
+            if (q < 1.) f = smax(f, (.24 + .16 * h(vec2(seed, id2 + 4.))) * mix(.8, .7, open) * pow(1. - q, .8) - off - max(r0 - r - thick, 0.) * 4., .10);
         }
-        f = smax(f, .36 * grow - r, .16);
-        f = min(f, (r - mix(-.3, .80, age * age) + (n(p * 2.4 + seed) - .5) * .5 * age) * 1.1) * .85;
     } else if (kind > 1.5) { // a sheet of fire running along an edge
         for (int i = 0; i < 5; i++) {
             float fi = float(i), x0 = -.66 + fi * .33;

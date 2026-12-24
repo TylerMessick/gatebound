@@ -38,7 +38,7 @@ final class Hud {
 
     static void draw(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.player == null || mc.player.isSpectator()) return;
+        if (mc.options.hideGui || mc.player == null || mc.player.isSpectator() || mc.screen instanceof FlowWheel) return;
         Net.Self s = Fx.self;
         int color = 0xFF000000 | s.color(), w = 100, h = 34, x = 4, y = g.guiHeight() - h - 4;
         if (x + w > g.guiWidth() / 2 - 95) y -= 22;                              // narrow window: stay above the hotbar

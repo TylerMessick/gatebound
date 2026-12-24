@@ -65,7 +65,7 @@ final class Pipeline {
     }
 
     static void render(Matrix4f view, Matrix4f proj, Camera camera) {
-        if (!Fx.active() || blade == null || grade == null) return;
+        if (!Fx.active() && !Flames.any() || blade == null || grade == null) return;
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         float now = Fx.now();
         Vec3 cam = camera.getPosition();
@@ -75,9 +75,19 @@ final class Pipeline {
         RenderSystem.applyModelViewMatrix();
         main.bindWrite(true);
         cubes(view, proj, cam, now);
+        if (Flames.any() && Flames.shader != null) {
+            RenderSystem.enableBlend();
+            RenderSystem.blendFuncSeparate(1, 771, 1, 771);
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(false);
+            RenderSystem.disableCull();
+            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            Flames.pour(b);
+            draw(b.build(), view, proj, Flames.shader);
+        }
         blades(view, proj, camera, cam, now);
         boolean frame = now < Fx.frameUntil;
-        if (!Settings.low() && !Settings.pack() && (frame || Fx.kick > 0.06F || Settings.high())) post(main, now, frame);
+        if (!Settings.low() && !Settings.pack() && (frame || Fx.kick > 0.06F || Settings.high() && Fx.active())) post(main, now, frame);
         stack.popMatrix();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.depthMask(true);
@@ -239,12 +249,13 @@ final class Pipeline {
     /** The flame a charged blow leaves at the place it landed. */
     private static void fire(Matrix4f view, Matrix4f proj, Vec3 cam, float now, Vector3f right, Vector3f up, Vector3f to, java.util.Random r) {
         if (Flames.shader == null) return;
+        if (Fx.SPARKS.stream().allMatch(s -> s.color() == 0xFFFFFF || now < s.start() || now > s.start() + 9)) return;
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         for (Fx.Spark s : Fx.SPARKS) {
             float q = now - s.start(), k = q / 9;
             if (q < 0 || k > 1 || s.color() == 0xFFFFFF) continue;
-            float z = s.size() * (s.style() == 0 ? 0.85F : 1.15F);
-            Vector3f p = s.at().subtract(cam).toVector3f().add(new Vector3f(to).mul(0.3F));
+            float z = s.size() * (s.style() == 0 ? 0.80F : 1.05F) * (Minecraft.getInstance().options.getCameraType().isFirstPerson() ? 0.75F : 1);
+            Vector3f p = s.at().subtract(cam).toVector3f().add(new Vector3f(to).mul(-0.1F));
             Flames.tongue(b, p, up, right, z, z * 2, 0.5F, s.color(), s.seed(), 100, 1 - k);
         }
         draw(b.build(), view, proj, Flames.shader);

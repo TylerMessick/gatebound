@@ -11,8 +11,9 @@ import com.messickmedia.cursed.Sorcerer;
 
 /** Who he is: grade, points to spend, his color, his technique, and how much the effects may cost. */
 final class SheetScreen extends Screen {
-    private static final int W = 244, H = 190;
+    private static final int W = 244;
     private static final String[] STAT = {"reserves", "output", "control"};
+    private int H = 190, step = 33;
     private final Button[] plus = new Button[3];
 
     SheetScreen() { super(Component.translatable("cursedflow.sheet")); }
@@ -21,10 +22,12 @@ final class SheetScreen extends Screen {
 
     @Override
     protected void init() {
+        H = Math.min(190, height - 6);                                          // a small window gets tighter rows
+        step = (H - 91) / 3;
         int x = (width - W) / 2, y = (height - H) / 2;
         for (int i = 0; i < 3; i++) {
             int n = i;
-            plus[i] = addRenderableWidget(Button.builder(Component.literal("+"), b -> ClientEvents.send(Net.SPEND, n)).bounds(x + W - 26, y + 43 + i * 33, 16, 16).build());
+            plus[i] = addRenderableWidget(Button.builder(Component.literal("+"), b -> ClientEvents.send(Net.SPEND, n)).bounds(x + W - 26, y + 43 + i * step, 16, 16).build());
         }
         addRenderableWidget(Button.builder(quality(), b -> {
             var q = Settings.Quality.values();
@@ -55,14 +58,14 @@ final class SheetScreen extends Screen {
         Ui.bar(g, x + 10, y + 23, in, 2, s.xp() / (30F + s.level() * 9), Ui.WHITE);
         int row = in - 24;                                                       // the button's column stays free
         for (int i = 0; i < 3; i++) {
-            int v = new int[]{s.reserves(), s.output(), s.control()}[i], q = y + 36 + i * 33;
+            int v = new int[]{s.reserves(), s.output(), s.control()}[i], q = y + 36 + i * step;
             Ui.text(g, Component.translatable("cursedflow.stat." + STAT[i]), x + 10, q, row - 40, 1, 0, Ui.WHITE);
             Ui.text(g, Component.literal(v + " / " + Sorcerer.CAP), x + 10 + row, q, 40, small, 2, Ui.SOFT);
             Ui.bar(g, x + 10, q + 11, row, 4, v / (float) Sorcerer.CAP, c);
             Ui.text(g, Component.translatable("cursedflow.stat." + STAT[i] + ".tip"), x + 10, q + 18, row, small, 0, Ui.SOFT);
         }
-        g.fill(x + 10, y + 137, x + W - 10, y + 138, 0xFF262A36);
-        Ui.text(g, Component.translatable("cursedflow.technique.none"), x + 10, y + 145, in, 1, 0, Ui.DIM);
+        g.fill(x + 10, y + 38 + 3 * step, x + W - 10, y + 39 + 3 * step, 0xFF262A36);
+        Ui.text(g, Component.translatable("cursedflow.technique.none"), x + 10, y + 45 + 3 * step, in, 1, 0, Ui.DIM);
         g.fill(x + W - 28, y + H - 28, x + W - 10, y + H - 10, c);
         Ui.text(g, Component.translatable("cursedflow.color"), x + W - 33, y + H - 22, 88, small, 2, Ui.SOFT);
     }
