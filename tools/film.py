@@ -20,6 +20,6 @@ for seg in sorted({f[0] for f in F}):
 os.makedirs('/tmp/seq', exist_ok=True)
 for i, n in enumerate(names): os.symlink(os.path.abspath(f'{run}/frames/{n:05d}.png'), f'/tmp/seq/{i:05d}.png')
 json.dump({'length': t0, 'marks': marks, 'cues': cues}, open(out + '/cues.json', 'w'))
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', '/tmp/seq/%05d.png', '-c:v', 'libx264', '-crf', '15', '-preset', 'slow', '-pix_fmt', 'yuv420p', out + '/film.mp4'], check=True)
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', '/tmp/seq/%05d.png', '-c:v', 'libx264', '-crf', '15' if len(names) < 2200 else '21', '-preset', 'slow', '-pix_fmt', 'yuv420p', out + '/film.mp4'], check=True)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '/film.mp4', '-vf', "fps=3,scale=426:-1,tile=8x14", '-frames:v', '1', '-q:v', '3', out + '/sheet.jpg'], check=True)
 print(marks, len(names), 'frames')

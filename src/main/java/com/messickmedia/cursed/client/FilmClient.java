@@ -472,7 +472,7 @@ public final class FilmClient {
             charged = (float) lost();
             ok(plain > 0 && charged > plain * 5, "a curse shrugs off plain fists: " + plain + " against " + charged);
             Sorcerer s = Fight.data(p);
-            ok(s.energy < s.max(), "energy spent " + s.energy);
+            ok(s.energy < s.max() || s.zone > 0, "energy spent, or a Black Flash gave it back: " + s.energy);
             int l = s.level;
             s.points = 0;
             LivingEntity t = wave.get(0);
