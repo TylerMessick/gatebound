@@ -28,13 +28,15 @@ final class Pipeline {
     private Pipeline() {}
 
     static ShaderInstance domain, thing, blade, bright, blur, grade, orb;
-    private static TextureTarget copy, a1, a2, b1, b2;
+    private static TextureTarget copy, a1, a2, b1, b2, deep;
     private static TextureTarget ground, seen, mirror;                       // only there while a domain is open
     private static int w, h, dw, dh;
 
     private static void size(RenderTarget main) {
         if (copy != null && w == main.width && h == main.height) return;
         if (copy != null) for (TextureTarget t : new TextureTarget[]{copy, a1, a2, b1, b2}) t.destroyBuffers();
+        if (deep != null) deep.destroyBuffers();
+        deep = null;
         w = main.width;
         h = main.height;
         copy = target(w, h, false);
@@ -444,10 +446,14 @@ final class Pipeline {
         if (bend) {
             size(main);
             copyColor(main, copy);
+            if (deep == null) deep = target(w, h, true);
+            deep.copyDepthFrom(main);                                                    // where things are, so the light can end softly on them
             main.bindWrite(true);
             RenderSystem.setShaderTexture(0, copy.getColorTextureId());
+            RenderSystem.setShaderTexture(1, deep.getDepthTextureId());
         }
         orb.safeGetUniform("Size").set(bend ? main.width : 0F, bend ? main.height : 0F);
+        orb.safeGetUniform("Deep").set(bend ? proj.m22() : 0F, bend ? proj.m32() : 0F);
         orb.safeGetUniform("Time").set(now / 20F % 3600);
         Vector3f right = new Vector3f(camera.getLeftVector()).negate(), up = new Vector3f(camera.getUpVector());
         float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
@@ -491,9 +497,11 @@ final class Pipeline {
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(1, 771, 1, 771);
         RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(bend && !shell ? 519 : 515);
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         draw(b.build(), view, proj, orb);
+        RenderSystem.depthFunc(515);
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
     }
@@ -501,8 +509,9 @@ final class Pipeline {
     /** r is the radius of the sphere itself; the card is four times as wide, for what it does to the air. */
     private static void ball(BufferBuilder b, Vector3f c, Vector3f right, Vector3f up, float r, int kind, float life, int seed, float along) {
         float z = r * 4, d = c.length();
-        if (kind < 3 && d > 0.5F) {                                                      // drawn nearer and smaller, so the floor does not cut it off
-            float k = (d - Math.min(r * 2.6F, d * 0.55F)) / d;
+        if (kind < 3) along = r / 8;                                                      // how thick it is
+        if (kind < 3 && d > 2.5F) {                                                      // drawn nearer and smaller, so the floor does not cut it off
+            float k = (d - Math.min(r * 0.7F, d * 0.5F)) / d;
             c = new Vector3f(c).mul(k);
             z *= k;
         }

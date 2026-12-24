@@ -620,7 +620,6 @@ public final class Heaven {
             busy(p, st, 3);
             Net.pose(p, "swap");
             Fight.snd(p.serverLevel(), p.position(), "swap", 0.9, 1);
-            p.displayClientMessage(inv.items.get(from).getHoverName(), true);
             return;
         }
         Tech.no(p, "tools");

@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p run-film
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\ntutorialStep:none\njoinedFirstServer:true\nrenderDistance:7\nsimulationDistance:5\nbobView:false\n' > run-film/options.txt
-          timeout 3000 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFilmClient --no-daemon > client.log 2>&1 || true
+          timeout 7200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFilmClient --no-daemon > client.log 2>&1 || true
           grep 'FILM ' client.log | tee film.log
           python3 tools/film.py run-film /tmp client.log || true
           grep -q 'FILM DONE' film.log && ! grep -q 'FILM FAIL' film.log

@@ -3,6 +3,8 @@
 uniform sampler2D Sampler0;
 uniform vec2 Size;   // of the screen; 0 = nothing to bend
 uniform float Time;
+uniform sampler2D Sampler1;
+uniform vec2 Deep;   // of the projection; 0 = no soft end
 in vec2 u;
 in vec4 k;           // kind / 8, strength, seed, how far along
 out vec4 fragColor;
@@ -66,11 +68,17 @@ void main() {
         cover = body + (1. - body) * haze * .15;
         edge = 1.;
     }
+    if (kind < 2.5 && Deep.y != 0.) {                                      // it ends softly on the floor and on whoever stands in it
+        float behind = Deep.y / (texelFetch(Sampler1, ivec2(gl_FragCoord.xy), 0).r * 2. - 1. + Deep.x), here = Deep.y / (gl_FragCoord.z * 2. - 1. + Deep.x), thick = max(.05, k.a * 8.);
+        float soft = smoothstep(-.9, .5, (behind - here) / thick);
+        edge *= soft;
+    }
+    if (kind > 3.5 && Deep.y != 0. && gl_FragCoord.z > texelFetch(Sampler1, ivec2(gl_FragCoord.xy), 0).r + .0004) discard;
     light *= s * edge;
     cover *= s * edge;
     vec4 o = vec4(light, cover);
     if (Size.x > 1. && kind != 3.) {
-        float w = smoothstep(REACH * .95, REACH * .45, r) * min(1., s);
+        float w = smoothstep(REACH * .95, REACH * .45, r) * min(1., s) * step(.001, edge);
         vec2 at = clamp(gl_FragCoord.xy / Size - d * bend * w * vec2(Size.y / Size.x, 1.), .001, .999);
         vec3 behind = texture(Sampler0, at).rgb * (1. - cover);
         o = vec4(light + behind * w, cover + (1. - cover) * w);
