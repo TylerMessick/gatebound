@@ -43,7 +43,7 @@
  "cursedflow.stat.control": "Control",
  "cursedflow.stat.reserves.tip": "How much cursed energy you hold.",
  "cursedflow.stat.output.tip": "How hard it hits, and how much it protects.",
- "cursedflow.stat.control.tip": "Less waste, better Black Flash odds. 10: no more delayed impact.",
+ "cursedflow.stat.control.tip": "Less waste, better Black Flash odds. At 10, no late impact.",
  "cursedflow.quality": "Effects: %s",
  "cursedflow.quality.0": "Low",
  "cursedflow.quality.1": "Medium",

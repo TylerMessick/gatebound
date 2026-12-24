@@ -61,22 +61,22 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
         float heat = Poses.heat(e.getId()), zone = l.zone() ? 0.35F : 0;
         String g = Poses.glow(e.getId());
         int f = l.flow(), seed = e.getId() * 13 % 97, n = far > 24 ? 2 : far > 10 ? 3 : 4;
-        float thin = f == Sorcerer.FULL ? 0.74F : 1;
+        float thin = (f == Sorcerer.FULL ? 0.8F : 1) * (Poses.inside ? 0.55F : 1);
         if (f == Sorcerer.FISTS || f == Sorcerer.FULL) {
-            limb(ps, c, m.rightArm, 4.5F, 10.4F, n, 0.34F * thin * (1 + (g.contains("R") ? heat : 0) * 0.65F + zone), l.color(), seed);
-            limb(ps, c, m.leftArm, 4.5F, 10.4F, n, 0.34F * thin * (1 + (g.contains("L") ? heat : 0) * 0.65F + zone), l.color(), seed + 10);
+            limb(ps, c, m.rightArm, 6.4F, 10.6F, n, 0.215F * thin * (1 + (g.contains("R") ? heat : 0) * 0.65F + zone), l.color(), seed);
+            limb(ps, c, m.leftArm, 6.4F, 10.6F, n, 0.215F * thin * (1 + (g.contains("L") ? heat : 0) * 0.65F + zone), l.color(), seed + 10);
         }
-        if ((f == Sorcerer.FISTS || f == Sorcerer.FULL) && com.messickmedia.cursed.Fight.blade(e)) blade(ps, c, m.rightArm, n * 2, 0.23F * thin * (1 + heat * 0.8F + zone), l.color(), seed + 70);
+        if ((f == Sorcerer.FISTS || f == Sorcerer.FULL) && com.messickmedia.cursed.Fight.blade(e)) blade(ps, c, m.rightArm, n * 2, 0.15F * thin * (1 + heat * 0.8F + zone), l.color(), seed + 70);
         if (f == Sorcerer.LEGS || f == Sorcerer.FULL) {
-            limb(ps, c, m.rightLeg, 4F, 12, n, 0.34F * thin * (1 + (g.contains("r") ? heat : 0) * 0.75F + zone), l.color(), seed + 20);
-            limb(ps, c, m.leftLeg, 4F, 12, n, 0.34F * thin * (1 + zone), l.color(), seed + 30);
+            limb(ps, c, m.rightLeg, 5F, 12, n, 0.24F * thin * (1 + (g.contains("r") ? heat : 0) * 0.75F + zone), l.color(), seed + 20);
+            limb(ps, c, m.leftLeg, 5F, 12, n, 0.24F * thin * (1 + zone), l.color(), seed + 30);
         }
         if (f == Sorcerer.GUARD || f == Sorcerer.FULL) {
             boolean in = Poses.inside;
-            if (!in) for (int i = 0; i < n + 2; i++) spot(ps, c, m.body, (i % 2 * 2 - 1) * 3.4F, 1.5F + i * 9F / (n + 1), 0, 0.42F * thin * (1 + zone + heat * 0.2F), l.color(), seed + 40 + i);
+            if (!in) for (int i = 0; i < n + 2; i++) spot(ps, c, m.body, (i % 2 * 2 - 1) * 3.4F, 1.5F + i * 9F / (n + 1), 0, 0.34F * thin * (1 + zone + heat * 0.2F), l.color(), seed + 40 + i);
             if (f == Sorcerer.GUARD) {
-                limb(ps, c, m.rightArm, 1, 9, n - 1, 0.27F, l.color(), seed + 50);
-                limb(ps, c, m.leftArm, 1, 9, n - 1, 0.27F, l.color(), seed + 60);
+                limb(ps, c, m.rightArm, 1, 9, n - 1, 0.20F, l.color(), seed + 50);
+                limb(ps, c, m.leftArm, 1, 9, n - 1, 0.20F, l.color(), seed + 60);
             }
         }
     }

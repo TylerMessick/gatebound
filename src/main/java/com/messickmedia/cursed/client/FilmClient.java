@@ -57,7 +57,7 @@ public final class FilmClient {
     private static final ExecutorService DISK = Executors.newFixedThreadPool(3);
     private static final Semaphore ROOM = new Semaphore(24);
     private static final List<Step> STEPS = new ArrayList<>();
-    private static boolean opened;
+    private static boolean opened, rolling;
     private static int tick, next, frame, segment = -1;
     private static float lastShot = -9;
     private static volatile BlockPos stage;
@@ -184,6 +184,8 @@ public final class FilmClient {
                 place(p);
                 p.setHealth(p.getMaxHealth());
                 p.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                if (!p.isAlive()) log("FAIL dead before " + name);
+                p.getFoodData().eat(20, 1);
                 Sorcerer s = Fight.data(p);
                 s.energy = s.max();
                 s.zone = 0;
@@ -191,13 +193,15 @@ public final class FilmClient {
                 set.up(p, s);
             });
         });
-        step(16, () -> act(Net.FLOW, flow));
+        step(5, () -> act(Net.FLOW, 0));
+        step(8, () -> act(Net.FLOW, flow));
         step(26, () -> {
             Minecraft.getInstance().options.setCameraType(cam == null ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
             rate(SLOW);
         });
         step(3, () -> {
             segment++;
+            rolling = true;
             log("SEGMENT " + segment + " " + name);
         });
         int at = 0;
@@ -207,10 +211,9 @@ public final class FilmClient {
             at = t;
         }
         step(ticks - at, () -> {
-            segment = -segment - 2; // paused
+            rolling = false;
             server(p -> check.accept(p));
         });
-        step(1, () -> segment = -segment - 2);
     }
 
     /** Click, click, click. */
@@ -223,7 +226,7 @@ public final class FilmClient {
         return o.toArray();
     }
 
-    private static final double[] SIDE = {-78, 4.6, 1.5, 0.9}, FRONT = {-38, 3.9, 1.35, 0.5}, CLOSE = {-62, 3.3, 1.45, 0.8}, BACK = {-128, 4.2, 1.7, 1.1};
+    private static final double[] SIDE = {-80, 3.6, 0.5, 1.1}, FRONT = {-32, 2.7, 0.35, 0.1}, CLOSE = {-68, 3.0, 0.45, 1.1}, BACK = {-125, 3.5, 0.9, 1.4};
 
     private static void still(String n) { Screenshot.grab(Minecraft.getInstance().gameDirectory, n + ".png", Minecraft.getInstance().getMainRenderTarget(), c -> {}); }
 
@@ -240,7 +243,7 @@ public final class FilmClient {
                 ok(c != null && Math.abs(c.length() - m.length) < 1.01, "clip " + m.id());
             }
             server(p -> {
-                p.server.overworld().setDayTime(11200);
+                p.server.overworld().setDayTime(12500);
                 for (var r : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_WEATHER_CYCLE)) p.server.getGameRules().getRule(r).set(false, p.server);
                 p.setGameMode(GameType.SURVIVAL);
                 ok(Fight.data(p).color != 0, "got a color of his own: " + Integer.toHexString(Fight.data(p).color));
@@ -262,8 +265,8 @@ public final class FilmClient {
         film("guard", FRONT, 3, (p, s) -> wave(p, CursedFlow.GAUNT.get(), true, 400, new double[]{3, 0}), 60, p -> ok(p.getHealth() < p.getMaxHealth() + 1, "guard: " + p.getHealth()), 6, (Runnable) () -> act(Net.BLOCK, 1), 50, (Runnable) () -> act(Net.BLOCK, 0));
         film("katana", SIDE, 1, (p, s) -> { p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(CursedFlow.KATANA.get())); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.4, 0}); s.color = 0xFF3355; s.dirty = true; }, 58, p -> ok(lost() > 25, "katana: " + lost()), clicks(3, 32));
         film("first_person", null, 1, (p, s) -> { wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.6, 0}); s.color = 0xB04CFF; s.dirty = true; }, 64, p -> ok(lost() > 30, "first person: " + lost()), clicks(3, 46));
-        film("wretch", BACK, 1, (p, s) -> { s.color = 0x35E08A; s.dirty = true; wave(p, CursedFlow.WRETCH.get(), true, 16, new double[]{7, 0}, new double[]{8, 2}); }, 64, p -> ok(p.getHealth() < p.getMaxHealth(), "wretches bite: " + p.getHealth()));
-        film("bellows", new double[]{-150, 6.5, 2.4, 2}, 0, (p, s) -> wave(p, CursedFlow.BELLOWS.get(), true, 110, new double[]{7, 0}), 90, p -> ok(p.getHealth() < p.getMaxHealth(), "bellows hits: " + p.getHealth()));
+        film("wretch", BACK, 1, (p, s) -> { s.color = 0x35E08A; s.dirty = true; wave(p, CursedFlow.WRETCH.get(), true, 16, new double[]{7, 0}, new double[]{8, 2}); }, 64, p -> ok(p.isAlive() && p.getHealth() < p.getMaxHealth(), "wretches bite and he lives: " + p.getHealth()));
+        film("bellows", new double[]{-138, 4.6, 1.3, 2}, 0, (p, s) -> wave(p, CursedFlow.BELLOWS.get(), true, 110, new double[]{7, 0}), 90, p -> ok(p.getHealth() < p.getMaxHealth(), "bellows hits: " + p.getHealth()));
         // ---- what cannot be seen
         step(4, () -> {
             rate(20);
@@ -308,7 +311,7 @@ public final class FilmClient {
             float h = p.getHealth();
             wave(p, EntityType.ZOMBIE, false, 20, new double[]{2, 0});
             p.hurt(p.damageSources().mobAttack(wave.get(0)), 6);
-            ok(p.getHealth() == h, "dodge");
+            ok(p.isAlive() && p.getHealth() == h, "dodge");
         }));
         step(20, () -> {
             Minecraft.getInstance().options.hideGui = false;
@@ -351,7 +354,7 @@ public final class FilmClient {
 
     @SubscribeEvent
     public static void onFrame(RenderFrameEvent.Post e) {
-        if (!ON || segment < 0 || DISK.isShutdown()) return;
+        if (!ON || !rolling || DISK.isShutdown()) return;
         float t = Fx.now();
         if (Math.abs(t - lastShot) < 0.28F) return;
         lastShot = t;

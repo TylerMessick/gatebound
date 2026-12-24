@@ -210,8 +210,8 @@ public final class Fight {
         boolean big = m.stop >= 6;
         snd(l, fist, m.limb == 'B' ? "cut" : big ? "whoosh_heavy" : "whoosh", 0.8, 0.95 + l.random.nextFloat() * 0.15);
         if (m.limb == 'B') {
-            double a = m == Move.CUT1 ? 0.5 : m == Move.CUT2 ? -0.35 : Math.PI / 2 - 0.05;
-            Net.cue(l, Net.SLASH, 0, fist.add(f.scale(1.1)), a, m == Move.CUT3 ? 8.5 : 6.6, lit ? 0.52 : 0.2, 11, lit ? s.color : 0xDDE6F0);
+            double a = m == Move.CUT1 ? Math.PI - 0.5 : m == Move.CUT2 ? -0.35 : Math.PI / 2;
+            Net.cue(l, Net.SLASH, 0, p.position().add(f.scale(1.1)).add(0, 1.25, 0), a, (m == Move.CUT3 ? 2.9 : 2.4) * (lit ? 1.15 : 0.9), p.getYRot(), lit ? 9 : 6, lit ? s.color : 0xDDE6F0);
         }
         if (m == Move.SLAM || m == Move.AXE) {
             Vec3 g = p.position().add(f.scale(1.7));
@@ -342,7 +342,9 @@ public final class Fight {
         if (st.move != null) {
             st.t++;
             Move m = st.move;
-            if (st.t == m.hit - 2 && m.lunge > 0) {
+            if (m.lunge > 0 && (st.t == m.hit - 2 || m == Move.DASH && st.t >= 2 && st.t < m.hit - 1)) {
+                LivingEntity t = m == Move.DASH ? best(p, 9, 50) : null;
+                if (t != null) st.aim = t.position().subtract(p.position()).multiply(1, 0, 1);
                 Vec3 f = p.getLookAngle().multiply(1, 0, 1).normalize();
                 double room = st.aim.lengthSqr() > 0 ? st.aim.length() - 1.7 : 9, v = Math.min(m.lunge, Math.max(0, room * 0.42));
                 push(p, (st.aim.lengthSqr() > 0 ? st.aim.normalize() : f).scale(v).add(0, Math.min(0, p.getDeltaMovement().y), 0));

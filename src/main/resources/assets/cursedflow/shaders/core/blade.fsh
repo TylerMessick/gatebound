@@ -22,11 +22,11 @@ void main() {
         float a = smoothstep(w, w * .35, y) * k.g;
         fragColor = vec4(mix(tint, vec3(1.), smoothstep(.5, .0, y)) * a * 1.25, a * .5);
     } else {
-        if (u.x > k.r) discard;
-        float x = u.x * 2. - 1., w = pow(max(0., 1. - abs(x)), .5);
-        float jag = (sin(u.x * 61.) * .5 + sin(u.x * 143. + 2.) * .3 + sin(u.x * 311.) * .2) * .045;
-        float y = abs(u.y * 2. - 1.) / max(w, .001) + jag;
-        float core = smoothstep(.30, .22, y), edge = smoothstep(.52, .34, y) * (1. - core), glow = exp(-y * 3.) * (1. - core) * .6;
-        fragColor = vec4((mix(tint, vec3(1.), .7) * edge * 1.45 + tint * glow) * k.g, (core * .97 + edge) * k.g);
+        if (u.x > k.r) discard; // a crescent, bowed the way the blade went
+        float x = u.x * 2. - 1., w = .34 * pow(max(0., 1. - abs(x)), .75) * k.a;
+        float d = (u.y * 2. - 1.) - (.62 - 1.35 * x * x), tail = smoothstep(.0, .5, u.x);
+        float y = (d > 0. ? d * 2.1 : -d * .62) / max(w, .001) + sin(u.x * 61.) * .03 + sin(u.x * 143. + 2.) * .02;
+        float core = smoothstep(.34, .24, y), edge = smoothstep(.62, .36, y) * (1. - core), glow = exp(-y * 1.9) * (1. - core) * .55 * smoothstep(1.9, 1.2, y);
+        fragColor = vec4((mix(tint, vec3(1.), .7) * edge * 1.45 + tint * glow) * k.g, (core * .9 + edge * .9) * k.g) * tail;
     }
 }

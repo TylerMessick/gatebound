@@ -147,12 +147,14 @@ final class Pipeline {
         }
     }
 
-    private static void quad(BufferBuilder b, Vector3f c, Vector3f right, Vector3f up, float hx, float hy, float r, float g, float kind, int color) {
+    private static void quad(BufferBuilder b, Vector3f c, Vector3f right, Vector3f up, float hx, float hy, float r, float g, float kind, int color) { quad(b, c, right, up, hx, hy, r, g, kind, color, 1); }
+
+    private static void quad(BufferBuilder b, Vector3f c, Vector3f right, Vector3f up, float hx, float hy, float r, float g, float kind, int color, float alpha) {
         float cr = (color >> 16 & 255) / 255F, cg = (color >> 8 & 255) / 255F, cb = (color & 255) / 255F;
         for (int i = 0; i < 4; i++) {
             float u = i == 1 || i == 2 ? 1 : -1, v = i >= 2 ? 1 : -1;
             b.addVertex(c.x + right.x * u * hx + up.x * v * hy, c.y + right.y * u * hx + up.y * v * hy, c.z + right.z * u * hx + up.z * v * hy)
-                    .setUv(u * 0.5F + 0.5F, v * 0.5F + 0.5F).setColor(Mth.clamp(r, 0, 1), Mth.clamp(g, 0, 1), kind, 1F).setNormal(cr, cg, cb);
+                    .setUv(u * 0.5F + 0.5F, v * 0.5F + 0.5F).setColor(Mth.clamp(r, 0, 1), Mth.clamp(g, 0, 1), kind, alpha).setNormal(cr, cg, cb);
         }
     }
 
@@ -168,12 +170,13 @@ final class Pipeline {
         RenderSystem.disableCull();
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
         for (Fx.Slash s : Fx.SLASHES) {
-            float q = now - s.start();
-            if (q < 0) continue;
-            float k = q / s.life();
-            Vector3f c = s.at().subtract(cam).toVector3f(), x = turn(right, up, s.angle()), y = turn(right, up, s.angle() + Mth.HALF_PI);
-            float open = q < 1.2F ? 0.55F + 0.75F * q / 1.2F : k < 1 ? 1.3F * (float) Math.pow(1 - k, 1.5) + 0.08F : 0.08F, life = k < 1 ? 1 : 1 - (q - s.life()) / 6F;
-            if (life > 0) quad(b, c, x, y, s.len() / 2, s.width() * open, q / 1.2F, life, 0, s.color());
+            float q = now - s.start(), k = q / s.life();
+            if (q < 0 || k > 1) continue;
+            Vector3f f = Vec3.directionFromRotation(0, s.yaw()).toVector3f(), r0 = new Vector3f(-f.z, 0, f.x);
+            Vector3f x = r0.mul(Mth.cos(s.angle())).add(0, Mth.sin(s.angle()), 0);
+            if (s.angle() > 1.4F && s.angle() < 1.8F) x = new Vector3f(0, -1, 0);
+            Vector3f c = s.at().subtract(cam).toVector3f().add(new Vector3f(f).mul(s.len() * 0.12F * k));
+            quad(b, c, x, f, s.len(), s.len() * 0.8F, Math.min(1, 0.35F + q / 1.6F), 1 - k * k, 0, s.color(), 1 - 0.75F * k);
         }
         for (Fx.Ring s : Fx.RINGS) {
             float k = (now - s.start()) / s.life();
@@ -196,7 +199,7 @@ final class Pipeline {
             }
             float g = Mth.clamp(1 - q / 4, 0, 1);
             if (g > 0) quad(b, c, right, up, z * 1.3F * Mth.sin(g * 3.1F) + 0.01F, z * 1.3F * Mth.sin(g * 3.1F) + 0.01F, 1, g, 0.5F, s.color());
-            quad(b, c, right, up, z * (0.3F + 1.0F * out), z * (0.3F + 1.0F * out), 1, (1 - k) * 0.55F, 1, s.color());
+            quad(b, c, right, up, z * (0.3F + 1.0F * out), z * (0.3F + 1.0F * out), 1, (1 - k) * 0.28F, 1, s.color());
         }
         for (Fx.Flash s : Fx.FLASHES) flash(b, s, cam, now, right, up, to, r);
         draw(b.build(), view, proj, blade);
@@ -232,7 +235,7 @@ final class Pipeline {
         }
         float g = Mth.clamp(1 - q / 7, 0, 1);
         if (g > 0) quad(b, c, right, up, 2.6F * g, 2.6F * g, 1, g, 0.5F, red);
-        quad(b, c, right, up, 0.5F + 3.6F * grow, 0.5F + 3.6F * grow, 1, life * 0.8F, 1, red);
+        quad(b, c, right, up, 0.4F + 2.6F * grow, 0.4F + 2.6F * grow, 1, life * 0.45F, 1, red);
     }
 
     /** The flame a charged blow leaves at the place it landed. */
@@ -243,10 +246,10 @@ final class Pipeline {
             float q = now - s.start(), k = q / 9;
             if (q < 0 || k > 1 || s.color() == 0xFFFFFF) continue;
             r.setSeed(s.seed());
-            int n = s.style() == 0 ? 4 : 9;
-            float z = s.size() * (s.style() == 0 ? 0.42F : 0.52F);
+            int n = s.style() == 0 ? 3 : 8;
+            float z = s.size() * (s.style() == 0 ? 0.20F : 0.27F);
             for (int i = 0; i < n; i++) {
-                float a = (i + r.nextFloat()) / n * Mth.TWO_PI, out = z * (0.4F + 2.0F * (1 - (1 - k) * (1 - k))) * (0.6F + 0.6F * r.nextFloat());
+                float a = (i + r.nextFloat()) / n * Mth.TWO_PI, out = z * (0.6F + 3.2F * (1 - (1 - k) * (1 - k))) * (0.6F + 0.6F * r.nextFloat());
                 Vector3f d = turn(right, up, a), p = s.at().subtract(cam).toVector3f().add(new Vector3f(to).mul(0.2F)).add(new Vector3f(d).mul(out));
                 Vector3f u = new Vector3f(d).mul(s.style() == 0 ? 0.5F : 1.2F).add(new Vector3f(up).mul(0.6F)).normalize();
                 Flames.tongue(b, p, u, new Vector3f(to).cross(u).normalize(), z * (1 - k * 0.8F), z * 2.6F * (1 - k * 0.6F), s.color(), s.seed() + i, 1 - k * k);

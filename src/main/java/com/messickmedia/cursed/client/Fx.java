@@ -16,7 +16,7 @@ import com.messickmedia.cursed.Net;
 public final class Fx {
     private Fx() {}
 
-    record Slash(float start, Vec3 at, float angle, float len, float width, int life, int color) {}
+    record Slash(float start, Vec3 at, float angle, float len, float yaw, int life, int color) {}
     record Ring(float start, Vec3 at, float size, int life, int color) {}
     record Cube(float start, Vec3 at, Vec3 v, float size, int color, float floor, float spin, float life) {}
     record Spark(float start, Vec3 at, float size, Vec3 dir, int style, int color, int seed) {}

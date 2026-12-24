@@ -63,7 +63,7 @@ public final class CursedFlow {
         ITEMS.register(bus);
         bus.addListener(Net::register);
         bus.addListener((EntityAttributeCreationEvent e) -> {
-            e.put(WRETCH.get(), Curse.attributes(16, 0.34, 4, 0).build());
+            e.put(WRETCH.get(), Curse.attributes(16, 0.34, 3, 0).build());
             e.put(GAUNT.get(), Curse.attributes(38, 0.25, 8, 0.4).build());
             e.put(BELLOWS.get(), Curse.attributes(110, 0.22, 11, 0.9).build());
         });

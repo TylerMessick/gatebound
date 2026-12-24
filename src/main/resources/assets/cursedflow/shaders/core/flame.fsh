@@ -14,13 +14,13 @@ void main() {
     float body = .62 * pow(max(0., 1. - y), .62) * smoothstep(-.02, .20, y);
     float lick = (n(vec2(x * 2.6 + seed * 9.1, y * 2.6 - t * 3.4)) - .5) * .62 + (n(vec2(x * 5.8 + seed, y * 5.2 - t * 5.2)) - .5) * .26;
     float f = body - abs(x) + lick * (.25 + .95 * y) * smoothstep(0., .18, y);
-    f *= smoothstep(1., .80, abs(fract(u.x) * 2. - 1.)) * smoothstep(1., .90, y);
-    if (f < -.09) discard;
+    f -= smoothstep(.72, 1., abs(fract(u.x) * 2. - 1.)) * .6 + smoothstep(.86, 1., y) * .6 + smoothstep(.10, .0, y) * .5;
+    if (f < -.075) discard;
     vec3 c = k.rgb, hot = mix(c, vec3(1.), .55), deep = c * c * .30;
     vec4 o;
     if (f < .0) o = vec4(deep * .15, .62);                        // ink
     else if (f < .085) o = vec4(hot, .80);                        // rim
     else if (f < .24) o = vec4(c * .92, .66);                     // body
-    else o = vec4(deep, .50);                                     // the dark inside
+    else o = vec4(deep * .8, .60);                                     // the dark inside
     fragColor = vec4(o.rgb * o.a + (f > .0 && f < .085 ? c * .25 : vec3(0.)), o.a) * k.a;
 }

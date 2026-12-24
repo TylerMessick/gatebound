@@ -49,7 +49,7 @@ final class Hud {
         g.fillGradient(bx, by, bx + (int) (w * k), by + 5, 0xFF000000 | mix(s.color(), 0xFFFFFF, 0.25F), 0xFF000000 | mix(s.color(), 0, 0.45F));
         if (s.zone() > 0) {
             g.fill(bx, by + 6, bx + (int) (w * Math.min(1, s.zone() / 600F)), by + 8, 0xFFFF2A3A);
-            g.drawString(mc.font, Component.translatable("cursedflow.zone"), bx + w + 5, by - 1, 0xFFFF5A64);
+            right(g, Component.translatable("cursedflow.zone"), bx + w, y - 2, 0xFFFF5A64);
         }
         g.drawString(mc.font, Component.translatable("cursedflow.flow." + s.flow()), bx, y - 2, s.flow() == 0 ? 0xFF9AA0AE : c);
         g.pose().pushPose();
@@ -59,7 +59,12 @@ final class Hud {
         g.pose().popPose();
         g.fill(bx, by + 19, bx + w, by + 20, 0x80FFFFFF);
         g.fill(bx, by + 19, bx + (int) (w * Mth.clamp(s.xp() / (30F + s.level() * 9), 0, 1)), by + 20, 0xFFFFFFFF);
-        if (s.points() > 0) g.drawString(mc.font, "+" + s.points(), bx + w + 5, by + 9, 0xFFFFE08A);
+        if (s.points() > 0 && s.zone() == 0) right(g, Component.literal("+" + s.points()), bx + w, y - 2, 0xFFFFE08A);
+    }
+
+    private static void right(GuiGraphics g, Component c, int x, int y, int color) {
+        var font = Minecraft.getInstance().font;
+        g.drawString(font, c, x - font.width(c), y, color);
     }
 
     static int grade(int l) { return l >= 85 ? 0 : l >= 60 ? 1 : l >= 40 ? 2 : l >= 20 ? 3 : 4; }

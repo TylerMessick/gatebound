@@ -94,7 +94,7 @@ public final class Curse extends Monster {
         if (actAge == lands()) strike(f);
         if (actAge >= ends()) {
             entityData.set(ACT, (byte) 0);
-            wait = kind() == 0 ? 18 : kind() == 1 ? 24 : 30;
+            wait = kind() == 0 ? 26 + random.nextInt(14) : kind() == 1 ? 24 : 30;
         }
     }
 

@@ -37,10 +37,10 @@ final class FlowWheel extends Screen {
         float open = 1 - (float) Math.pow(1 - Mth.clamp((age + p) / 4, 0, 1), 3);
         int on = pick(mx, my), cx = width / 2, cy = height / 2;
         for (int i = 0; i < 4; i++) {
-            int x = cx + (int) ((i == 1 ? 58 : i == 3 ? -58 : 0) * open), y = cy + (int) ((i == 0 ? -58 : i == 2 ? 58 : 0) * open);
+            int x = cx + (int) ((i == 1 ? 62 : i == 3 ? -62 : 0) * open), y = cy + (int) ((i == 0 ? -52 : i == 2 ? 52 : 0) * open);
             boolean lit = i == on;
-            g.fill(x - 27, y - 32, x + 27, y + 32, lit ? 0xD0141824 : 0xA00A0C12);
-            if (lit) g.renderOutline(x - 27, y - 32, 54, 64, 0xFF000000 | Fx.self.color());
+            g.fill(x - 27, y - 32, x + 27, y + 34, lit ? 0xD0141824 : 0xA00A0C12);
+            if (lit) g.renderOutline(x - 27, y - 32, 54, 66, 0xFF000000 | Fx.self.color());
             Hud.man(g, x - 7, y - 26, AT[i], lit ? Fx.self.color() : Hud.mix(Fx.self.color(), 0x505560, 0.5F), 1);
             g.pose().pushPose();
             g.pose().translate(x, y + 5, 0);
