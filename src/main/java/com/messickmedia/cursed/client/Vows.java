@@ -220,7 +220,9 @@ final class Vows {
             int n = i + 30 * (int) q;
             Vec3 d = Vec3.directionFromRotation(h(n + 1) * 100 - 72, h(n + 2) * 360);
             float r = 4.4F * (1 - u) * (1 - u) + 0.15F, len = 1.7F * (1 - u) * Math.min(1, u * 5) * (0.4F + 0.6F * g), z = 0.028F + 0.03F * g;
-            if (len > 0.05F) light(ps, b, cam, k, "core", c.add(d.scale(r + len / 2)), yaw(d), pitch(d), 0, z, z, len, i % 3 == 0 ? 0xFFFF2A20 : 0xFFD8D8DC);
+            Vec3 p = c.add(d.scale(r + len / 2));
+            z *= ss(1.6F, 4.2F, (float) p.distanceTo(cam)) * 0.75F;                                // none in the face of whoever looks
+            if (len > 0.05F && z > 0.004F) light(ps, b, cam, k, "core", p, yaw(d), pitch(d), 0, z, z, len, i % 3 == 0 ? 0xFFFF2A20 : 0xFFD8D8DC);
         }
         float wide = 0.6F + 11 * g * g, beat = 1 + 0.25F * Mth.sin(t * 1.1F);
         light(ps, b, cam, k, "core", c.add(f.scale(0.4)), y, 0, -5.7F, wide, 0.022F * beat, 0.022F, 0xFFFF2018);
@@ -266,7 +268,7 @@ final class Vows {
             Vec3 m = a.add(d.scale(lead + body / 2));
             float w = wide * beat;
             piece(ps, b, cam, k, "core", m, yaw, pitch, 45, w * 0.32F, w * 0.32F, body, 15728880, -1, false);
-            for (int i = 0; i < 4; i++) piece(ps, b, cam, k, skin, m, yaw, pitch, 45 + i * 22.5F, w * (0.46F + 0.18F * i), w * (0.46F + 0.18F * i), body, 15728880, -1, true);
+            for (int i = 0; i < 4; i++) light(ps, b, cam, k, skin, m, yaw, pitch, 45 + i * 22.5F, w * (0.46F + 0.20F * i), w * (0.46F + 0.20F * i), body, dim(0.95F - 0.24F * i));       // fainter outwards
         }
         int n = Math.max(1, Mth.ceil(far / (Settings.low() ? 3.2 : 1.1)));
         float step = (float) far / n;
@@ -371,7 +373,6 @@ final class Vows {
             light(ps, b, cam, k, "core", p, i * 40, 0, 0, z, 0.35F + 0.5F * h(i + 4), z, i % 2 == 0 ? -1 : 0xFFB07CFF);
             if (i % 3 == 0) light(ps, b, cam, k, "pink", p, i * 40, 0, 0, z * 4, 0.45F + 0.4F * h(i + 4), z * 4, -1);
         }
-        light(ps, b, cam, k, "pink", c.add(0, 1.05, 0), t * 2, 0, 0, 0.95F, 2.1F, 0.95F, dim(0.35F * on));
     }
 
     private static int dim(float k) { int c = (int) (255 * Mth.clamp(k, 0, 1)); return 0xFF000000 | c << 16 | c << 8 | c; }

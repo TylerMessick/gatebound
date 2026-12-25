@@ -552,7 +552,7 @@ public final class FilmClient {
         step(5, () -> act(Net.TECH, Gamble.DOMAIN));
         step(40, () -> { Minecraft.getInstance().options.hideGui = false; });
         step(6, () -> { still("machine"); Minecraft.getInstance().options.hideGui = true; });
-        step(250, () -> server(p -> { ok(Fight.data(p).jackpot > 0 || !Gamble.inDomain(p) && Tech.film(p, 3), "it ends with a jackpot or burnt out: " + Fight.data(p).jackpot); ok(lost() == 0, "the domain itself hurts nobody"); bet.up(p, Fight.data(p)); Fight.data(p).jackpot = 30; Fight.data(p).lucky = 7; }));
+        step(420, () -> server(p -> { ok(Fight.data(p).jackpot > 0 || !Gamble.inDomain(p) && Tech.film(p, 3), "it ends with a jackpot or burnt out: " + Fight.data(p).jackpot); ok(lost() == 0, "the domain itself hurts nobody"); bet.up(p, Fight.data(p)); Fight.data(p).jackpot = 30; Fight.data(p).lucky = 7; }));
         step(20, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
         step(3, () -> { still("jackpot"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
         step(20, () -> server(p -> {
