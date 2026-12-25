@@ -16,29 +16,29 @@ import com.messickmedia.cursed.curse.Shade;
 
 /** The shadows that stay with him. They come up through the floor and go back down through it. */
 final class ShadeRenderer extends MobRenderer<Shade, ShadeRenderer.Body> {
-    static final String[] KINDS = {"houndw", "houndk", "totality", "tiger", "general"};
-    private static final float[] SIZE = {1.12F, 1.12F, 1.18F, 1.08F, 1.45F}, SHADOW = {0.45F, 0.45F, 0.8F, 0.6F, 1.3F};
-    private static final ResourceLocation[] SKIN = new ResourceLocation[5];
-    private static final RenderType[] GLOW = new RenderType[5];
+    static final String[] KINDS = {"houndw", "houndk", "totality", "tiger", "general", "rika"};
+    private static final float[] SIZE = {1.12F, 1.12F, 1.18F, 1.08F, 1.45F, 1.12F}, SHADOW = {0.45F, 0.45F, 0.8F, 0.6F, 1.3F, 0.9F};
+    private static final ResourceLocation[] SKIN = new ResourceLocation[6];
+    private static final RenderType[] GLOW = new RenderType[6];
     static {
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             SKIN[i] = CursedFlow.id("textures/entity/" + KINDS[i] + ".png");
             GLOW[i] = RenderType.eyes(CursedFlow.id("textures/entity/" + KINDS[i] + "_glow.png"));
         }
     }
-    private final Body[] bodies = new Body[5];
+    private final Body[] bodies = new Body[6];
 
     ShadeRenderer(EntityRendererProvider.Context c) {
         super(c, new Body(c.bakeLayer(BoxModel.layer(KINDS[0])), 0), 0.5F);
         bodies[0] = model;
-        for (int i = 1; i < 5; i++) bodies[i] = new Body(c.bakeLayer(BoxModel.layer(KINDS[i])), i);
+        for (int i = 1; i < 6; i++) bodies[i] = new Body(c.bakeLayer(BoxModel.layer(KINDS[i])), i);
         addLayer(new RenderLayer<>(this) {
             @Override
             public void render(PoseStack ps, MultiBufferSource b, int light, Shade e, float swing, float amount, float pt, float age, float yaw, float pitch) { getParentModel().renderToBuffer(ps, b.getBuffer(GLOW[kind(e)]), 15728640, OverlayTexture.NO_OVERLAY, -1); }
         });
     }
 
-    private static int kind(Shade e) { return Mth.clamp(e.kind(), 0, 4); }
+    private static int kind(Shade e) { return Mth.clamp(e.kind(), 0, 5); }
     @Override public ResourceLocation getTextureLocation(Shade e) { return SKIN[kind(e)]; }
     @Override protected float getFlipDegrees(Shade e) { return 0; }
 
@@ -46,11 +46,11 @@ final class ShadeRenderer extends MobRenderer<Shade, ShadeRenderer.Body> {
     public void render(Shade e, float yaw, float pt, PoseStack ps, MultiBufferSource b, int light) {
         int k = kind(e);
         model = bodies[k];
-        float up = Mth.clamp((e.growth + pt) / e.rise(), 0, 1), down = e.sinking() > 0 ? 1 - Mth.clamp((e.sinking() - pt) / (k == 4 ? 30F : 10F), 0, 1) : 0;
+        float up = Mth.clamp((e.growth + pt) / e.rise(), 0, 1), down = e.sinking() > 0 ? 1 - Mth.clamp((e.sinking() - pt) / (k == 4 ? 30F : k == 5 ? 16F : 10F), 0, 1) : 0;
         up = k == 4 ? up * up * (3 - 2 * up) : 1 - (1 - up) * (1 - up);
         shadowRadius = SHADOW[k] * up * (1 - down);
         ps.pushPose();
-        ps.translate(0, -(1 - up + down * down) * (k == 4 ? 6.4 : 2.4), 0);
+        ps.translate(0, -(1 - up + down * down) * (k == 4 ? 6.4 : k == 5 ? 5.0 : 2.4), 0);
         super.render(e, yaw, pt, ps, b, light);
         ps.popPose();
     }
@@ -75,7 +75,8 @@ final class ShadeRenderer extends MobRenderer<Shade, ShadeRenderer.Body> {
         @Override
         public void setupAnim(Shade e, float swing, float amount, float age, float yaw, float pitch) {
             root.getAllParts().forEach(ModelPart::resetPose);
-            if (kind == 4) general(e, swing, amount, age, yaw, pitch);
+            if (kind == 5) rika(e, swing, amount, age, yaw, pitch);
+            else if (kind == 4) general(e, swing, amount, age, yaw, pitch);
             else hunter(e, swing, amount, age, yaw, pitch);
         }
 
@@ -99,6 +100,42 @@ final class ShadeRenderer extends MobRenderer<Shade, ShadeRenderer.Body> {
             add("jaw", breath * 3 + 3 + back * 34 + go * 6 + run * 5, 0, 0);
             add("tail", breath * 3 - run * 10, Mth.sin(age * 0.23F + odd) * (14 - 6 * run), 0);
             add("tail2", Mth.sin(age * 0.17F + odd) * 5, Mth.sin(age * 0.23F + odd - 0.9F) * 18, 0);
+        }
+
+        /** She does not walk. She hangs in the air behind whoever she likes, and then she is somewhere else. */
+        private void rika(Shade e, float swing, float amount, float age, float yaw, float pitch) {
+            int a = e.act();
+            float t = e.actAge + (age - e.tickCount), lands = Shade.LANDS[a], ends = Shade.ENDS[a], run = Math.min(1, amount * 1.4F), bob = Mth.sin(age * 0.09F), breath = Mth.sin(age * 0.13F + 1);
+            float back = 0, go = 0, right = 0, left = 0, bite = 0;
+            if (a == Shade.RUSH) {                                                                  // one hand after the other, and the teeth at the end
+                for (int i = 0; i < Shade.BLOWS.length; i++) {
+                    float q = t - Shade.BLOWS[i], w = in(q, -4, 0) * (1 - in(q, 0.5F, 4));
+                    if (i == Shade.BLOWS.length - 1) { go = Math.max(go, w); bite = w; }
+                    else if (i % 2 == 0) right = Math.max(right, w);
+                    else left = Math.max(left, w);
+                }
+                back = in(t, 26, 31) * (1 - in(t, 32, 34));
+            } else if (a != 0) {
+                back = in(t, 0, lands - 5) * (1 - in(t, lands - 4, lands));
+                go = in(t, lands - 4, lands) * (1 - in(t, lands + 5, ends));
+            }
+            float one = a == Shade.CUT ? 1 : 0, both = a == Shade.CUT ? 0 : 1, up = 1 - in(age, 2, 22), hurt = e.hurtTime > 0 ? Mth.sin(e.hurtTime * 2.2F) * 5 : 0;
+            p.get("body").y += -5 + bob * 1.4F + go * 6 + up * 4;
+            add("body", 18 * run + 7 + go * 34 - back * 18 + 16 * Math.max(right, left) + hurt - up * 30, (right - left) * 34 + one * (go * 40 - back * 34), bob * 2);
+            add("head", pitch * 0.5F - 12 * run - 6 - go * 22 + back * 14 + up * 40, Mth.clamp(yaw, -60, 60) * 0.8F - (right - left) * 26, Mth.sin(age * 0.05F) * 5 + (go > 0.4F ? Mth.sin(age * 2) * 4 : 0));
+            add("jaw", 4 + breath * 3 + 46 * back + 20 * Math.max(right, left) + (a == Shade.RUSH ? 40 * in(t, 27, 32) * (1 - bite) : 0) + 40 * up, 0, 0);
+            float swayR = breath * 5, swayL = -breath * 5;
+            add("armR", swayR - 8 * run + -118 * right - 150 * back * both - 62 * go * both - one * (70 * back + 88 * go), 0, 10 + 14 * right + one * (62 * back - 30 * go) + 10 * back);
+            add("armL", swayL - 8 * run + -118 * left - 150 * back * both - 62 * go * both, 0, -10 - 14 * left - 10 * back);
+            add("foreR", -14 - 16 * breath * 0.3F + 22 * right - 24 * back + 16 * go, 0, 0);
+            add("foreL", -14 + 16 * breath * 0.3F + 22 * left - 24 * back + 16 * go, 0, 0);
+            add("handR", 10 + 6 * bob - 24 * go, 0, 0);
+            add("handL", 10 - 6 * bob - 24 * go, 0, 0);
+            add("limR", breath * 5 - 40 * go, 0, 0);
+            add("limL", -breath * 5 - 40 * go, 0, 0);
+            add("tail", 20 * run + bob * 5, 0, Mth.sin(age * 0.11F) * 7);
+            add("tail2", 16 * run + Mth.sin(age * 0.09F - 0.8F) * 9, 0, Mth.sin(age * 0.11F - 0.8F) * 11);
+            add("tail3", 12 * run + Mth.sin(age * 0.09F - 1.6F) * 13, 0, Mth.sin(age * 0.11F - 1.6F) * 16);
         }
 
         /** Every step weighs something. The wheel turns an eighth at a time, and only when it has learnt. */

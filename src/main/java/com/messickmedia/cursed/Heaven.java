@@ -171,7 +171,7 @@ public final class Heaven {
     private static void sonic(ServerPlayer p, Vec3 at, Vec3 d, int life) { Net.cue(p.serverLevel(), Net.RIPPLE, p.getId(), at, d.x, d.y, d.z, life, 0xFFFFFF); }
 
     /** A cut in the air: black, with white lips. */
-    private static void line(ServerLevel l, Vec3 at, float yaw, double roll, double len, double width, int life) {
+    static void line(ServerLevel l, Vec3 at, float yaw, double roll, double len, double width, int life) {
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(l, null, at.x, at.y, at.z, 96, new Net.Cut(at.x, at.y, at.z, yaw, 0, (float) roll, (float) len, (float) width, 0, life, 0xD8E2F0));
     }
 

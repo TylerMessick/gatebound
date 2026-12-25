@@ -68,6 +68,8 @@ final class Pipeline {
         b2 = target(w / 12, h / 12, false);
     }
 
+    private static TextureTarget small;
+
     private static TextureTarget target(int w, int h, boolean depth) {
         TextureTarget t = new TextureTarget(Math.max(2, w), Math.max(2, h), depth, Minecraft.ON_OSX);
         t.setFilterMode(9729);
@@ -92,6 +94,24 @@ final class Pipeline {
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 
+    private static boolean warm;
+
+    /** Everything the driver would otherwise put together in the middle of the first fight. */
+    static void warm() {
+        if (warm || domain == null || Minecraft.getInstance().player == null) return;
+        warm = true;
+        noise();
+        Settings.look();
+        TextureTarget t = target(4, 4, true);
+        t.bindWrite(true);
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableBlend();
+        for (ShaderInstance s : new ShaderInstance[]{domain, bright, blur, grade}) if (s != null) full(s);
+        RenderSystem.enableDepthTest();
+        t.destroyBuffers();
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+    }
+
     static float ss(float a, float b, float x) {
         x = Mth.clamp((x - a) / (b - a), 0, 1);
         return x * x * (3 - 2 * x);
@@ -114,9 +134,12 @@ final class Pipeline {
 
     /** Remembers where the ground was before anything living is drawn, so the flood takes the one and spares the other. */
     static void ground() {
+        warm();
         if (!realm()) {
             if (ground != null) for (TextureTarget t : new TextureTarget[]{ground, seen, mirror}) t.destroyBuffers();
             ground = seen = mirror = null;
+            if (small != null) small.destroyBuffers();
+            small = null;
             return;
         }
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
@@ -181,7 +204,7 @@ final class Pipeline {
             domain.safeGetUniform("Cam").set((float) (cam.x - Fx.centre.x), (float) (cam.y - Fx.centre.y), (float) (cam.z - Fx.centre.z));
             domain.safeGetUniform("Fwd").set(fwd.x, fwd.z);
             domain.safeGetUniform("Rad").set(r);
-            domain.safeGetUniform("Kind").set(Fx.garden ? 5F : Fx.beach ? 4F : Fx.palms ? 3F : Fx.gamble ? 2F : Fx.hollow ? 1F : 0F);
+            domain.safeGetUniform("Kind").set(Fx.flowers ? 7F : Fx.swords ? 6F : Fx.garden ? 5F : Fx.beach ? 4F : Fx.palms ? 3F : Fx.gamble ? 2F : Fx.hollow ? 1F : 0F);
             if (Fx.gamble) {
                 float pt = mc.getTimer().getGameTimeDeltaPartialTick(false);
                 Vec3 lamp = Fx.lamp();
@@ -210,6 +233,22 @@ final class Pipeline {
             RenderSystem.setShaderTexture(1, seen.getDepthTextureId());
             RenderSystem.setShaderTexture(2, mirror.getColorTextureId());
             RenderSystem.setShaderTexture(3, ground.getDepthTextureId());
+            int less = r < 0.02F ? 1 : Settings.high() ? 1 : Settings.low() ? 3 : 2;                    // the place itself is the dear part: draw it small, then look it up
+            if (less > 1) {
+                if (small != null && (small.width != Math.max(2, dw / less) || small.height != Math.max(2, dh / less))) {
+                    small.destroyBuffers();
+                    small = null;
+                }
+                if (small == null) small = target(dw / less, dh / less, false);
+                domain.safeGetUniform("Small").set(1F);
+                small.bindWrite(true);
+                RenderSystem.disableDepthTest();
+                RenderSystem.depthMask(false);
+                full(domain);
+                main.bindWrite(true);
+                RenderSystem.setShaderTexture(4, small.getColorTextureId());
+            }
+            domain.safeGetUniform("Small").set(less > 1 ? 2F : 0F);
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(519);
             RenderSystem.depthMask(true);
@@ -235,7 +274,7 @@ final class Pipeline {
             orbs(main, view, proj, camera, cam, now);
         }
         boolean frame = now < Fx.frameUntil;
-        if (!Settings.low() && !Settings.pack() && (frame || realm || Fx.kick > 0.06F || Settings.high() && (Fx.active() || !Flames.HELD.isEmpty()))) post(main, now, frame, t, cut, realm);
+        if (!Settings.low() && !Settings.pack() && (frame || realm || Fx.kick > 0.06F || Settings.high() && (!Fx.ORBS.isEmpty() || !Flames.HELD.isEmpty()))) post(main, now, frame, t, cut, realm);
         stack.popMatrix();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.depthMask(true);
@@ -639,7 +678,7 @@ final class Pipeline {
         if (glow) {
             a2.bindWrite(true);
             RenderSystem.setShaderTexture(0, copy.getColorTextureId());
-            bright.safeGetUniform("Cut").set(cut ? 0.35F : full ? Fx.beach ? 0.985F : Fx.closed() ? 0.72F : 0.60F : 0.93F);
+            bright.safeGetUniform("Cut").set(cut ? 0.35F : full ? Fx.beach || Fx.flowers ? 0.985F : Fx.swords ? 0.95F : Fx.closed() ? 0.72F : 0.60F : 0.93F);
             full(bright);
             blurInto(a2, a1, a2, 2);
             blurInto(a1, b1, b2, 1);

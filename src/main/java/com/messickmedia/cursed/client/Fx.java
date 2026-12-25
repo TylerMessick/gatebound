@@ -72,16 +72,18 @@ public final class Fx {
     static float yaw;
     static int caster;
     /** Which one: the shrine, Unlimited Void, or Idle Death Gamble, which ends when it wants to. */
-    static boolean hollow, gamble, palms, beach, garden;
+    static boolean hollow, gamble, palms, beach, garden, swords, flowers;
 
     /** All but the shrine have a wall round them. */
-    static boolean closed() { return hollow || gamble || palms || beach || garden; }
+    static boolean closed() { return hollow || gamble || palms || beach || garden || swords || flowers; }
+    /** One of those that open with him alone in the dark for a moment. */
+    static boolean sealed() { return palms || beach || garden || swords || flowers; }
 
     private static int closing = -1;
 
-    static int burst() { return garden ? com.messickmedia.cursed.Shadows.BURST : beach ? com.messickmedia.cursed.Tides.BURST : palms ? com.messickmedia.cursed.Idle.P_BURST : gamble ? Gamble.BURST : hollow ? Limitless.V_BURST : Shrine.BURST; }
-    static int fade() { return garden ? com.messickmedia.cursed.Shadows.FADE : beach ? com.messickmedia.cursed.Tides.FADE : palms ? com.messickmedia.cursed.Idle.P_FADE : gamble ? closing < 0 ? 1 << 20 : closing : hollow ? Limitless.V_FADE : Shrine.FADE; }
-    static int end() { return garden ? com.messickmedia.cursed.Shadows.END : beach ? com.messickmedia.cursed.Tides.END : palms ? com.messickmedia.cursed.Idle.P_END : gamble ? fade() + 24 : hollow ? Limitless.V_END : Shrine.END; }
+    static int burst() { return swords || flowers ? com.messickmedia.cursed.Realm.BURST : garden ? com.messickmedia.cursed.Shadows.BURST : beach ? com.messickmedia.cursed.Tides.BURST : palms ? com.messickmedia.cursed.Idle.P_BURST : gamble ? Gamble.BURST : hollow ? Limitless.V_BURST : Shrine.BURST; }
+    static int fade() { return swords || flowers ? com.messickmedia.cursed.Realm.FADE : garden ? com.messickmedia.cursed.Shadows.FADE : beach ? com.messickmedia.cursed.Tides.FADE : palms ? com.messickmedia.cursed.Idle.P_FADE : gamble ? closing < 0 ? 1 << 20 : closing : hollow ? Limitless.V_FADE : Shrine.FADE; }
+    static int end() { return swords || flowers ? com.messickmedia.cursed.Realm.END : garden ? com.messickmedia.cursed.Shadows.END : beach ? com.messickmedia.cursed.Tides.END : palms ? com.messickmedia.cursed.Idle.P_END : gamble ? fade() + 24 : hollow ? Limitless.V_END : Shrine.END; }
 
     // ---- the machine
     static Net.Reel reel;
@@ -283,6 +285,8 @@ public final class Fx {
                 palms = q.n() == 3;
                 beach = q.n() == 4;
                 garden = q.n() == 5;
+                swords = q.n() == 6;
+                flowers = q.n() == 7;
                 closing = -1;
                 if (gamble) {
                     reel = null;

@@ -105,11 +105,23 @@ abstract class BoxModel<E extends Entity> extends HierarchicalModel<E> {
         private Kit(String n) {
             p = parts(build(n).bakeRoot(), n);
             ResourceLocation t = CursedFlow.id("textures/entity/" + n + ".png");
-            skin = n.equals("tide") ? RenderType.entityTranslucentCull(t) : RenderType.entityCutoutNoCull(t);
+            skin = n.equals("tide") || n.equals("light") ? RenderType.entityTranslucentCull(t) : RenderType.entityCutoutNoCull(t);
             glow = RenderType.eyes(CursedFlow.id("textures/entity/" + n + "_glow.png"));
         }
 
         static Kit of(String n) { return ALL.computeIfAbsent(n, Kit::new); }
+
+        private static final String[] NAMES = {"plant", "bloom", "vow", "light", "rika", "shade", "tide", "relic", "worm", "dragon", "eel", "snake", "flyer", "fish", "shark", "horde", "souls", "armblade", "plates", "owl", "ox", "elephant", "toad", "deer", "rabbit"};
+        private static int warmed;
+
+        /** One at a time while nothing is happening, so the first use of a move does not stop to read files. */
+        static void warm() {
+            if (warmed >= NAMES.length) return;
+            String n = NAMES[warmed++];
+            of(n);
+            var t = net.minecraft.client.Minecraft.getInstance().getTextureManager();
+            for (String s : new String[]{"", "_glow"}) t.getTexture(CursedFlow.id("textures/entity/" + n + s + ".png"));
+        }
 
         void rest() { p.values().forEach(ModelPart::resetPose); }
 

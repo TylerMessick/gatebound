@@ -103,6 +103,7 @@ final class Hud {
         Ui.text(g, Component.translatable("cursedflow.kit." + k.id()), x, y - 13, w - 62, 1, 0, soft);
         if (k == Kit.MANIPULATION) for (int i = 0; i < 3; i++) Ui.text(g, Component.translatable("cursedflow.kept", Component.translatable("cursedflow.curse." + i), t.souls() >> i * 8 & 255), x + 5 + i * (w - 5) / 3, y + Kit.COUNT * (h + 2) + 2, w / 3 - 4, small, 0, (t.souls() >> i * 8 & 255) > 0 ? soft : Ui.DIM);
         if (k == Kit.IDLE && t.burnt() <= 0) Ui.text(g, Component.translatable("cursedflow.souls", t.souls()), x + w, y - 13, 60, small, 2, soft);
+        if ((k == Kit.COPY_WHOLE || k == Kit.COPY) && t.burnt() <= 0 && (t.souls() >> 12 & 1023) > 0) Ui.text(g, Component.translatable("cursedflow.stays", t.souls() >> 12 & 1023), x + w, y - 13, 60, small, 2, soft);
         if (t.burnt() > 0) Ui.text(g, Component.translatable("cursedflow.burnt", (int) Math.ceil(Math.max(0, t.burnt() - (Fx.now() - Fx.techAt)) / 20)), x + w, y - 13, 60, small, 2, Ui.SOFT);
         for (int i = 0; i < Kit.COUNT; i++) {
             float left = Fx.left(i);
@@ -114,10 +115,18 @@ final class Hud {
             g.fill(x, q, x + 1, q + h, no && !held ? 0xFF3A3D48 : on);
             Component key = i == 0 ? Component.translatable("cursedflow.tap", keys[i].getTranslatedKeyMessage()) : i == 1 ? Component.translatable("cursedflow.left") : i == 2 ? Component.translatable("cursedflow.right") : keys[i].getTranslatedKeyMessage();
             Ui.text(g, key, x + 5, q + 4 + low_, 30, small, 0, no ? Ui.DIM : soft);
-            Ui.text(g, Component.translatable("cursedflow.move." + k.id() + "." + i + (k == Kit.IDLE && i == com.messickmedia.cursed.Idle.RESHAPE && Fx.self.zone() > 0 ? ".form" : k == Kit.MANIPULATION && i == 0 && (t.souls() >> 24 & 1) != 0 ? ".drawn" : k == Kit.TIDES && i == 0 && t.souls() == 1 ? ".swarm" : "")), x + 38, q + 4, w - 82, 1, 0, no && !held ? Ui.DIM : Ui.WHITE);
+            Ui.text(g, Component.translatable("cursedflow.move." + k.id() + "." + i + (k == Kit.IDLE && i == com.messickmedia.cursed.Idle.RESHAPE && Fx.self.zone() > 0 ? ".form" : k == Kit.MANIPULATION && i == 0 && (t.souls() >> 24 & 1) != 0 ? ".drawn" : k == Kit.TIDES && i == 0 && t.souls() == 1 ? ".swarm" : k == Kit.COPY_WHOLE && i == 0 ? "." + (t.souls() >> 8 & 15) : "")).append(k == Kit.COPY_WHOLE && i == com.messickmedia.cursed.Vow.COPIED ? lent(t.souls()) : Component.empty()), x + 38, q + 4, w - 82, 1, 0, no && !held ? Ui.DIM : Ui.WHITE);
             Component why = held && t.air() > 0 ? Component.translatable("cursedflow.air", (int) Math.ceil(t.air() / 20F)) : held ? Component.translatable("cursedflow.held") : low ? Component.translatable("cursedflow.need.level", k.level[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? k == Kit.MANIPULATION ? Component.translatable("cursedflow.need.curses", i == com.messickmedia.cursed.Manipulation.UZUMAKI ? com.messickmedia.cursed.Manipulation.NEEDS : 1) : Component.translatable(k == Kit.IDLE ? "cursedflow.need.souls" : "cursedflow.need.both", k == Kit.IDLE ? com.messickmedia.cursed.Idle.NEEDS[i] : 0) : null;
             if (why != null) Ui.text(g, why, x + w - 4, q + 4 + low_, 38, small, 2, Ui.SOFT);
         }
+    }
+
+    private static final String[] LENT = {"shrine.0", "limitless.1", "love_train.3", "idle.1", "manipulation.1", "tides.3", "ten_shadows.1", "plants.2"};
+
+    /** Which of the copied ones is ready. */
+    private static Component lent(int bits) {
+        int i = bits & 15;
+        return Component.literal(": ").append((bits >> 24 & 1) != 0 ? Component.translatable("cursedflow.anysword") : i == 0 ? Component.translatable("cursedflow.nothing") : Component.translatable("cursedflow.move." + LENT[Math.min(LENT.length, i) - 1]));
     }
 
     static int grade(int l) { return l >= 85 ? 0 : l >= 60 ? 1 : l >= 40 ? 2 : l >= 20 ? 3 : 4; }

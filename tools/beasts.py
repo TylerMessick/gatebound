@@ -6,11 +6,14 @@ C = lambda s: [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in s.split()]
 RAMP = dict(skin=C('4a3f57 6d5d74 92808f b5a2a6 d3c3bb'), skinb=C('39404f 56606f 77838d 9aa6a8 bcc6bf'), sore=C('4b2438 72364a 9c5060 c0767a dba096'), bone=C('6f6358 978a74 bcae90 d9cda9 f0e8c8'), nail=C('1d1a22 332e38 504852 776c70 a59a94'),
             plate=C('1f2233 343a50 505a74 76839b a4b1c0'), plateb=C('2b1f33 4a3450 6d4f70 957592 bda0b2'), black=C('07060c 0f0c18 1a1527 2a2140 43345f'), shell=C('14171c 232a2c 37433d 526252 7a8a66'), rust=C('28130f 47201a 6d3426 965038 c07c50'),
             hide=C('101a24 1b2c39 2a4552 40666f 65908f'), pale=C('6b7470 8d9890 b0b9a9 cdd2bd e8ead6'), scale=C('78828c 9aa6ac bcc7c8 dae2de f6faf2'), belly=C('8c8478 b0a690 cfc6a8 e6dfc2 f8f4de'), mane=C('5e6a7c 8290a0 a9b7c0 cddadb f2fafa'), wing=C('30404a 4b6068 6d858a 97b0b0 c2d6d0'),
-            flesh=C('3a0a16 5c1220 86202e b03a40 d4625a'), hand=C('3a3046 564a60 766879 968791 b5a6a6'), fish=C('1c3340 2f5563 4d7f88 7faea8 c2ddcf'), eel=C('16241c 263c2a 3f5c38 647f4a 9aa862'), shark=C('26333f 3c4e5e 586e80 7c92a2 a9bac4'), white=C('8f9a9c b2bcba d0d6d0 e6e9e2 f8f8f2'), sea=C('1d5c9c 2674b4 3190c8 49aed8 8fdcec'), foam=C('9fd4e6 c4e6f0 dcf2f6 eefafc ffffff'), ink=C('0a0c14 141826 20283c 2f3b58 47587c'), chalk=C('878d9c a9afba c9ced3 e3e6e6 f8f8f4'), stone=C('23262b 363b42 50575e 6f777c 979d9c'), brass=C('3f2b12 6b4a1c 99702a c79c42 eccf78'), rope=C('5e4a2c 84693f ac8e58 cfb27c ebd7a6'), toadg=C('1d2a20 2f4632 4a6a48 6f9264 a3bd8a'), storm=C('2a2233 43374f 64546f 8f7d92 c0afba'), tigerc=C('3a1d12 6a3318 9c5322 c97c34 e8b06a'), oxc=C('1b1214 31201f 4b3230 6b4a42 8f6b5c'), eleph=C('2b3038 434b56 626d79 87949e b3bdc2'), deerc=C('4a3426 6e503a 947356 bb9a78 dcc3a2'), snakew=C('6d7470 909890 b4bbaf d5d9cb f0f1e4'), ivory=C('b4b4b8 d0d0d3 e6e6e8 f6f6f7 ffffff'), coal=C('050506 0d0d0f 18181b 27272b 3e3e44'), sun=C('c88f08 eab30c ffd21a ffe440 fff48c'), horn=C('2a201c 48382c 6c573e 957d56 c4ad7a'), violet=C('150c26 28174a 432a74 6a47a4 9c78d8'))
+            flesh=C('3a0a16 5c1220 86202e b03a40 d4625a'), hand=C('3a3046 564a60 766879 968791 b5a6a6'), fish=C('1c3340 2f5563 4d7f88 7faea8 c2ddcf'), eel=C('16241c 263c2a 3f5c38 647f4a 9aa862'), shark=C('26333f 3c4e5e 586e80 7c92a2 a9bac4'), white=C('8f9a9c b2bcba d0d6d0 e6e9e2 f8f8f2'), sea=C('1d5c9c 2674b4 3190c8 49aed8 8fdcec'), foam=C('9fd4e6 c4e6f0 dcf2f6 eefafc ffffff'), ink=C('0a0c14 141826 20283c 2f3b58 47587c'), chalk=C('878d9c a9afba c9ced3 e3e6e6 f8f8f4'), stone=C('23262b 363b42 50575e 6f777c 979d9c'), brass=C('3f2b12 6b4a1c 99702a c79c42 eccf78'), rope=C('5e4a2c 84693f ac8e58 cfb27c ebd7a6'), toadg=C('1d2a20 2f4632 4a6a48 6f9264 a3bd8a'), storm=C('2a2233 43374f 64546f 8f7d92 c0afba'), tigerc=C('3a1d12 6a3318 9c5322 c97c34 e8b06a'), oxc=C('1b1214 31201f 4b3230 6b4a42 8f6b5c'), eleph=C('2b3038 434b56 626d79 87949e b3bdc2'), deerc=C('4a3426 6e503a 947356 bb9a78 dcc3a2'), snakew=C('6d7470 909890 b4bbaf d5d9cb f0f1e4'), ivory=C('b4b4b8 d0d0d3 e6e6e8 f6f6f7 ffffff'), coal=C('050506 0d0d0f 18181b 27272b 3e3e44'), sun=C('c88f08 eab30c ffd21a ffe440 fff48c'), horn=C('2a201c 48382c 6c573e 957d56 c4ad7a'), bark=C('2a1c14 412c1e 5c412b 7a593a 9a7650'), barkl=C('5a4530 7a6143 9b8059 baa076 d8c49a'), thorn=C('6a5a44 8f7d5e b5a27c d6c6a0 f0e6ca'), leaf=C('20401c 2f5c27 437c34 5f9e45 88c062'), petal=C('b04a78 d06a94 e88fb2 f6b6cd ffdfe8'), petalb=C('b8b4c8 d2cede e6e3ee f6f4fa ffffff'), pollen=C('c07a10 dc9a1c f2ba2e ffd658 fff0a0'), steel=C('5a6270 818a98 a9b2be cfd6de f6f9fc'), fang=C('c4c0ca dedbe4 f0eef4 fafafc ffffff'), porc=C('aaa6b2 cbc7d2 e4e1ea f4f2f7 ffffff'), cordr=C('6a0e1c 941626 bc2434 da4450 f07a80'), wine=C('0c0814 171022 2a1b40 46306c 6c4da0'), violet=C('150c26 28174a 432a74 6a47a4 9c78d8'))
 KEY = {'#': (13, 9, 17), 'o': (238, 230, 208), 'w': (250, 247, 236), 't': (222, 208, 172), 'T': (176, 156, 122), 'm': (70, 10, 24), 'M': (116, 24, 38), 'r': (206, 40, 46), 'y': (255, 204, 84), 'v': (150, 96, 255), 'b': (134, 170, 255), 'g': (160, 255, 150), 'k': (34, 24, 40)}
-LIT = 'yvbgRS'; KEY['S'] = (255, 255, 255); KEY['R'] = (255, 64, 58)
+LIT = 'yvbgRS'; KEY['K'] = (10, 7, 16); KEY['S'] = (255, 255, 255); KEY['R'] = (255, 64, 58)
 # faces, drawn. A dot leaves the skin as it is, a digit is a tone of it.
+SPR = dict(flwa='...rRr....|..rRwRr...|..RwyyRr..|..rRyywR..|...rwRr...|....gR....|....g.....|..ggg.g...|...gggg...|....gg....|....g.....|....g.....', flwb='..........|...w.w....|..wwoww...|...oyo.w..|..wwoww.w.|...w.wwow.|....g..wy.|....g..g..|.gg.g.g...|..ggggg...|....gg....|....g.....', flwc='..b.......|.bbb..v...|.bvb.vvv..|..b...vbv.|..g..b.v..|..g.bbbg..|..g..bg...|.gggg.g...|..g.ggg.g.|..gg.gg.g.|...gggg...|....gg....')
+SPK = dict(r=(216, 92, 138), R=(246, 160, 190), w=(255, 246, 248), y=(255, 214, 88), o=(255, 176, 60), g=(74, 132, 58), b=(120, 150, 246), v=(170, 120, 236))
 ART = {
+ ('budf', 'n'): '23332|3y3y3|3#3#3|kkkkk|tMkMt', ('maskr', 'n'): '23333333333332|33333333333333|33333333333333|3333#v33v#3333|33333333333333|3kkkkkkkkkkkk3|kkkkkkkkkkkkkk|kkkkkkkkkkkkkk|kkkkkkkkkkkkkk|kkkkkkkkkkkkkk|kkkkkkkkkkkkkk|kkkkkkkkkkkkkk',
  ('face', 'n'): '3333333.|3##33333|3#b#3##3|3b#b3#b#|33#33.#3|1kkkkkk1|kmMMMMmk|tktkttkt',
  ('faceb', 'n'): '1kk1kk|tMtMtM|kmMMmk|1kkkk1|3#33##|3b33#b',
  ('facec', 'n'): '33333333|3###3333|3#bb#3##|3#bb#3b#|33##3333|1kkkkkk1|kTkTkTkT|mMMMMMMm',
@@ -34,7 +37,7 @@ ART = {
 }
 ART['dragface', 'w'] = '|'.join(r[::-1] for r in ART['dragface', 'e'].split('|'))
 for k in ('snout', 'djaw'): ART[k, 'w'] = '|'.join(r[::-1] for r in ART[k, 'e'].split('|'))
-BASE = dict(face='skin', faceb='skinb', facec='skin', faced='skinb', gash='skinb', jaw='skin', eyeball='hide', mask='bone', snap='shell', bug='shell', wormface='rust', dragface='scale', snout='scale', djaw='scale', rayface='hide', houndw='chalk', houndk='ink', totalw='chalk', muzzle='chalk', muzzleb='ink', owlface='storm', toadface='toadg', toadeye='toadg', snakeface='snakew', bunny='chalk', elephf='eleph', deerf='deerc', oxf='oxc', tigerf='tigerc', genface='ivory', ivtile='ivory', stripes='tigerc', feather='storm', warts='toadg', tile='stone', shadefur='ink', whitefur='chalk', fishface='fish', sharkface='shark', eelface='eel', spots='eel', seam='skin', seamb='skinb', ridge='plate', ridgeb='plateb', chitin='rust', fur='mane', back='hide', scaleb='scale')
+BASE = dict(budf='leaf', maskr='porc', weave='barkl', grain='bark', face='skin', faceb='skinb', facec='skin', faced='skinb', gash='skinb', jaw='skin', eyeball='hide', mask='bone', snap='shell', bug='shell', wormface='rust', dragface='scale', snout='scale', djaw='scale', rayface='hide', houndw='chalk', houndk='ink', totalw='chalk', muzzle='chalk', muzzleb='ink', owlface='storm', toadface='toadg', toadeye='toadg', snakeface='snakew', bunny='chalk', elephf='eleph', deerf='deerc', oxf='oxc', tigerf='tigerc', genface='ivory', ivtile='ivory', stripes='tigerc', feather='storm', warts='toadg', tile='stone', shadefur='ink', whitefur='chalk', fishface='fish', sharkface='shark', eelface='eel', spots='eel', seam='skin', seamb='skinb', ridge='plate', ridgeb='plateb', chitin='rust', fur='mane', back='hide', scaleb='scale')
 def smooth(rng, h, w, k):
     a = rng.random((h // k + 2, w // k + 2)).astype(np.float32); return cv2.resize(a, (w + k, h + k), interpolation=cv2.INTER_LINEAR)[:h, :w]
 def paint(mat, side, w, h, rng):
@@ -58,6 +61,28 @@ def paint(mat, side, w, h, rng):
             if ln > 3: img[ln - 2, x, :3] = RAMP['brass'][3]
         return img, glow
     if mat == 'bolt': img[:] = (*KEY['b'], 255); img[h // 2:, :, :3] = (225, 235, 255); return img, img.copy()
+    if mat in SPR:
+        for y, r in enumerate(SPR[mat].split('|')[:h]):
+            for x, k in enumerate(r[:w]):
+                if k != '.': img[y, x] = (*[min(255, int(c * (.92 + .16 * rng.random()))) for c in SPK[k]], 255)
+        return img, glow
+    if mat in ('lightw', 'lightp', 'lightg', 'ice'):                         # light, and the sky when it breaks
+        a, b, al = dict(lightw=((255, 250, 252), (255, 236, 244), 235), lightp=((255, 120, 178), (226, 70, 150), 120), lightg=((255, 226, 120), (240, 180, 60), 120), ice=((214, 240, 255), (150, 196, 236), 150))[mat]; v = rng.random((h, w))
+        for y in range(h):
+            for x in range(w):
+                e = mat == 'ice' and (x in (0, w - 1) or y in (0, h - 1) or x == y or x + y == w); img[y, x] = (*(a if e or v[y, x] < .55 else b), 235 if e else al); glow[y, x] = (*[int(c * (.9 if mat == 'lightw' else .30)) for c in (a if e else b)], 255)
+        return img, glow
+    if mat == 'veil':                                                       # lace: thin, patterned, torn along the hem
+        for x in range(w):
+            ln = h - int(rng.integers(0, max(2, h // 4)))
+            for y in range(ln):
+                if y > 3 and (x + y) % 4 == 0 and (x - y) % 4 == 2: continue
+                img[y, x] = (*RAMP['porc'][4 if (x + y) % 4 == 1 or y >= ln - 1 else 3 if rng.random() < .7 else 2], 255)
+        return img, glow
+    if mat == 'cord':
+        for y in range(h):
+            for x in range(w): img[y, x] = (*(RAMP['cordr'] if ((x if w > h else y) // 3) % 2 else RAMP['porc'])[int(rng.integers(2, 5))], 255)
+        return img, glow
     if mat == 'dusk':                                                       # a shadow with nothing to cast it
         c = (w - 1) / 2; yy, xx = np.mgrid[0:h, 0:w]; a = np.arctan2(yy - c, xx - c); d = np.hypot(xx - c, yy - c) / (w / 2) / (.84 + .10 * np.sin(a * 6 + 2) + .05 * np.sin(a * 13) + rng.normal(0, .02, (h, w)))
         for y in range(h):
@@ -100,6 +125,13 @@ def paint(mat, side, w, h, rng):
     if mat == 'feather':
         for y in range(h):
             for x in range(w): v[y, x] += (-.26 if (y + (x % 4 < 2) * 2) % 4 == 3 else .06)
+    if mat in ('grain', 'bark', 'barkl') and side not in 'tb':
+        for y in range(h):
+            for x in range(w): k = (y if w >= h else x); v[y, x] += (-.24, .06, .14, -.02)[(k + int((x if w >= h else y) * .2)) % 4]
+    if mat == 'weave':
+        for y in range(h):
+            for x in range(w): v[y, x] += -.42 if (x + y) % 6 == 0 or (x - y) % 6 == 0 else .10
+    if mat in ('petal', 'petalb') and h > 3: v += np.linspace(.22, -.30, h)[:, None]
     if mat == 'warts':
         for _ in range(w * h // 12): v[int(rng.integers(0, h)), int(rng.integers(0, w))] += .5
     if mat in ('tile', 'ivtile') and side not in 'tb':
@@ -237,6 +269,26 @@ M['general'] = [('body', '', (0, 0, 0), (0, 0, 0), [B('ivory', -8, -18, -5, 16, 
  ('wheel', '', (0, -33, 5), (0, 0, 0), [B('sun', -2, -2, -1.5, 4, 4, 3), B('sun', -1, -13, -.5, 2, 26, 1), B('sun', -13, -1, -.5, 26, 2, 1), *[B('sun', x - 1, y - 1, -1, 3 if x else 2, 3 if y else 2, 2) for x, y in ((0, -15), (0, 13), (-15, 0), (13, 0))]]), ('wheelb', 'wheel', (0, 0, 0), (0, 0, 45), [B('sun', -1, -13, -.5, 2, 26, 1), B('sun', -13, -1, -.5, 26, 2, 1), B('sun', -1, -16, -1, 2, 3, 2), B('sun', -1, 13, -1, 2, 3, 2), B('sun', -16, -1, -1, 3, 2, 2), B('sun', 13, -1, -1, 3, 2, 2)]),
  *[(f'rim{i}', 'wheel', (0, 0, 0), (0, 0, i * 45), [B('sun', -5, -12, -1, 10, 2, 2)]) for i in range(8)]]
 M['shade'] = [('pool', '', (0, 0, 0), (0, 0, 0), [B('dusk', -16, -16, 0, 32, 32, 0)]), ('drop', '', (0, 0, 0), (0, 0, 0), [B('ink', -2, -2, -2, 4, 4, 4)]), ('spark', '', (0, 0, 0), (0, 0, 0), [B('bolt', -1, -1, -8, 2, 2, 16)])]
+# ---- what grows for Hanami
+Z = (0, 0, 0)
+def plane(n, m, w=10, h=12): return [(n, '', Z, Z, [B(m, -w / 2, -h, 0, w, h, 0)]), (n + '2', n, Z, (0, 90, 0), [B(m, -w / 2, -h, 0, w, h, 0)])]
+M['plant'] = [('root', '', Z, Z, [B('bark', -3, -3, -8, 6, 6, 16), B('barkl', -4, -1, -5, 2, 3, 8), B('bark', 2, -4, -1, 2, 3, 8), B('barkl', -1, 2, -7, 3, 2, 10)]), ('thorn', '', Z, Z, [B('bark', -2, -2, -8, 4, 4, 16), B('thorn', -1, -5, -3, 1, 3, 1), B('thorn', 1, -4, 3, 1, 2, 1), B('thorn', 2, -1, -5, 3, 1, 1), B('barkl', -3, 0, 0, 1, 2, 6)]),
+ ('tip', '', Z, Z, [B('bark', -2.5, -2.5, -2, 5, 5, 10), B('barkl', -1.5, -1.5, -9, 3, 3, 7), B('thorn', -.5, -.5, -15, 1, 1, 6), B('thorn', -4, -.5, 1, 2, 1, 1), B('thorn', 2, 0, 3, 2, 1, 1)]), ('ball', '', Z, Z, [B('weave', -6, -6, -6, 12, 12, 12), B('grain', -8, -4, -4, 16, 8, 8), B('grain', -4, -8, -4, 8, 16, 8), B('grain', -4, -4, -8, 8, 8, 16), B('weave', -7, -7, -3, 14, 14, 6), B('leaf', 3, -9, 1, 4, 2, 3), B('leaf', -8, 4, -2, 2, 3, 4)]),
+ ('spike', '', Z, Z, [B('barkl', -1.5, -1.5, -7, 3, 3, 8), B('thorn', -.5, -.5, -15, 1, 1, 8)]), ('bud', '', Z, Z, [B('budf', -2.5, -2.5, -3, 5, 5, 5), B('leaf', -3.5, -1, -1, 7, 2, 4), B('petal', -1.5, -4, -1, 3, 2, 3), B('leaf', -.5, -.5, 2, 1, 1, 5)]), ('fleck', '', Z, Z, [B('petal', -1.5, -.5, -1.5, 3, 1, 3)]), ('fleckw', '', Z, Z, [B('petalb', -1.5, -.5, -1.5, 3, 1, 3)]), ('leafb', '', Z, Z, [B('leaf', -3, -.5, -6, 6, 1, 12), B('leaf', -1, -1, -8, 2, 1, 14)]),
+ *plane('flwa', 'flwa'), *plane('flwb', 'flwb'), *plane('flwc', 'flwc')]
+# the flower on his arm. y runs out of the hand
+M['bloom'] = [('wrap', '', Z, Z, [B('bark', -3, 1, -3, 6, 2, 6), B('barkl', -2.6, 4, -2.6, 5, 2, 5), B('bark', -3, 7, -3, 6, 3, 6), B('thorn', 3, 2, -1, 2, 1, 1), B('leaf', -5, 5, -1, 3, 1, 3)]), ('cup', '', (0, 10, 0), Z, [B('barkl', -3, 0, -3, 6, 2, 6), B('leaf', -4, 1, -4, 8, 1, 8), B('pollen', -2, 2, -2, 4, 3, 4)]), *[q for i in range(8) for q in ((f'hub{i}', 'cup', (0, 2, 0), (0, i * 45, 0), []), (f'pet{i}', f'hub{i}', (0, 0, 2 + i % 2), Z, [B('petal' if i % 2 else 'petalb', -2, 0, 0, 4, 9, 1), B('petal', -1, 8, 0, 2, 2, 1)]))]]
+# ---- Rika, as she is here: a mask of porcelain, a veil, four arms, and a knot nobody can undo
+M['rika'] = [('body', '', (0, -1, 0), Z, [B('wine', -7, -16, -5, 14, 12, 10), B('porc', -7.5, -14, -5.5, 15, 2, 11), B('porc', -7.5, -10, -5.5, 15, 2, 11), B('wine', -5, -4, -4, 10, 8, 8), B('porc', -5.5, -2, -4.5, 11, 2, 9), B('violet', -6, 2, -5, 12, 2, 10), *[B('porc', -1, -15 + 4 * q, 4.5, 2, 2, 3) for q in range(4)], B('veil', -7, 4, -4.6, 14, 14, 0), B('veil', -7, 4, 4.6, 14, 18, 0), B('veil', -6.6, 4, -4, 0, 16, 8), B('veil', 6.6, 4, -4, 0, 16, 8)]),
+ ('tail', 'body', (0, 4, 0), Z, [B('wine', -4, 0, -3, 8, 9, 6)]), ('tail2', 'tail', (0, 9, 0), Z, [B('wine', -3, 0, -2, 6, 8, 4), B('veil', -4, 0, 2.2, 8, 12, 0)]), ('tail3', 'tail2', (0, 8, 0), Z, [B('wine', -1.5, 0, -1, 3, 8, 2)]),
+ ('head', 'body', (0, -17, -1), Z, [B('wine', -6, -10, -3, 12, 9, 8), B('maskr', -7, -12, -7, 14, 12, 4), B('porc', -7.5, -13, -6, 15, 2, 11), B('porc', -8, -11, -5, 1, 5, 7), B('porc', 7, -11, -5, 1, 5, 7), *[b for q, x in enumerate((-7, -4, -1, 2, 5)) for b in (B('fang', x, -7, -8, 2, 3 if q % 2 else 2, 1), B('fang', x + (q < 2), -4 if q % 2 else -5, -8, 1, 2 + (q % 2) * 2 + (q == 2), 1))], *[b for x in (-8, 7) for z, l in ((-6, 4), (-3, 3), (0, 2)) for b in (B('fang', x, -6, z, 1, 1, 2), B('fang', x, -5, z, 1, l, 1))], B('veil', -8, -13, 5.6, 16, 25, 0), B('veil', -8.2, -12, 0, 0, 18, 6), B('veil', 8.2, -12, 0, 0, 18, 6)]),
+ ('jaw', 'head', (0, 0, 1), Z, [B('porc', -7, 0, -9, 14, 3, 10), B('black', -6, -1, -7, 12, 1, 7), *[b for q, x in enumerate((-5.5, -2.5, .5, 3.5)) for b in (B('fang', x, -2, -9.4, 2, 2, 1), B('fang', x + (q < 2), -5 + q % 2, -9.4, 1, 3 - q % 2, 1))], *[B('fang', x, -3, z, 1, 3, 1) for x in (-7.4, 6.4) for z in (-6, -3)], B('porc', -4, 2, -9.6, 8, 2, 2)]),
+ *two(lambda s, n: [('arm' + n, 'body', (s * 9, -13, 0), (0, 0, s * -10), [B('wine', -2.5, -2, -2.5, 5, 13, 5), B('porc', -4 + s * .5, -4, -3.5, 7, 5, 7), B('porc', -3, 7, -3, 6, 2, 6)]), ('fore' + n, 'arm' + n, (0, 11, 0), (-26, 0, 0), [B('wine', -2.5, 0, -2.5, 5, 4, 5), B('porc', -3, 3, -3, 6, 10, 6), B('violet', -3.4, 4, -3.4, 7, 1, 7)]), ('hand' + n, 'fore' + n, (0, 13, 0), Z, [B('porc', -3.5, 0, -2.5, 7, 5, 5), *[B('nail', -3 + q * 2, 5, -2.5, 1, 7, 2) for q in range(4)], B('nail', s * -4 - .5, 2, -2, 1, 6, 2), *([B('violet', .8, 5, -2.8, 2, 1, 3)] if s > 0 else [])]),
+  ('lim' + n, 'body', (s * 7, -6, 0), (-30, 0, s * -30), [B('wine', -1.5, 0, -1.5, 3, 9, 3)]), ('lom' + n, 'lim' + n, (0, 9, 0), (-70, 0, s * 40), [B('porc', -1.5, 0, -1.5, 3, 8, 3), B('porc', -2, 8, -2, 4, 3, 4), B('nail', -1.5, 11, -2, 1, 4, 1), B('nail', .5, 11, -2, 1, 4, 1)])])]
+# what comes out of her side without the rest of her, the sword, the knots; fingers point toward -z and close downward
+M['vow'] = [('hand', '', Z, Z, [B('porc', -6, -2, -6, 12, 5, 11), B('porc', -4, -3, 3, 8, 6, 5), B('violet', -4.5, -3.5, 6, 9, 7, 2), B('porc', -5, -3, -5, 10, 1, 8)]), *[q for i in range(4) for q in ((f'f{i}', 'hand', (-4.5 + 3 * i, 0, -6), (0, (1.5 - i) * 5, 0), [B('porc', -1.5, -1.5, -7, 3, 3, 7)]), (f'g{i}', f'f{i}', (0, 0, -7), Z, [B('porc', -1, -1.5, -6, 2, 3, 6), *([B('violet', -1.5, -2, -2, 3, 4, 1)] if i == 1 else [])]), (f'h{i}', f'g{i}', (0, 0, -6), Z, [B('nail', -1, -1, -7, 2, 2, 7), B('nail', -.5, 0, -9, 1, 1, 2)]))], ('th', 'hand', (6, 1, 0), (0, -50, 0), [B('porc', -1.5, -1.5, -7, 3, 3, 7)]), ('ti', 'th', (0, 0, -7), (0, 34, 0), [B('nail', -1, -1, -7, 2, 2, 7)]),
+ ('seg', '', Z, Z, [B('wine', -3.5, -3.5, -8, 7, 7, 16), B('porc', -4, -4, -2, 8, 8, 3), B('porc', -4, -4, 4, 8, 8, 1)]), ('grave', '', Z, Z, [B('steel', -1, -15, -.5, 2, 17, 1), B('sun', -2, -16, -2, 4, 1, 4), B('ink', -1, -23, -1, 2, 7, 2), B('cordr', -1, -24, -1, 2, 1, 2), B('cordr', 1, -23, -.5, 1, 5, 1)]), ('sword', '', Z, Z, [B('ink', -1, -1, -3, 2, 2, 8), B('cordr', -1, -1, 5, 2, 2, 1), B('sun', -2, -2, -4, 4, 4, 1), B('steel', -.5, -1.5, -20, 1, 3, 16), B('steel', -.5, -1, -26, 1, 2, 6)]), ('cord', '', Z, Z, [B('cord', -1.5, -1.5, -8, 3, 3, 16)])]
+M['light'] = [('core', '', Z, Z, [B('lightw', -8, -8, -8, 16, 16, 16)]), ('pink', '', Z, Z, [B('lightp', -8, -8, -8, 16, 16, 16)]), ('gold', '', Z, Z, [B('lightg', -8, -8, -8, 16, 16, 16)]), ('ice', '', Z, Z, [B('ice', -8, -8, -1, 16, 16, 2)])]
 def pack(parts):
     boxes = sorted(((int(2 * (np.ceil(b[4]) + np.ceil(b[6]))), int(b[5] + np.ceil(b[6])), pi, bi) for pi, p in enumerate(parts) for bi, b in enumerate(p[4])), key=lambda q: -q[1])
     for S in (64, 128, 256):

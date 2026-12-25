@@ -80,7 +80,7 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { for (String s : new String[]{"wretch", "gaunt", "bellows", "stoop", "lank", "isomer", "ray", "houndw", "houndk", "totality", "tiger", "general"}) e.registerLayerDefinition(CurseModel.layer(s), () -> CurseModel.build(s)); }
+    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { for (String s : new String[]{"wretch", "gaunt", "bellows", "stoop", "lank", "isomer", "ray", "houndw", "houndk", "totality", "tiger", "general", "rika"}) e.registerLayerDefinition(CurseModel.layer(s), () -> CurseModel.build(s)); }
 
     @SubscribeEvent
     public static void players(EntityRenderersEvent.AddLayers e) { for (var s : e.getSkins()) if (e.getSkin(s) instanceof PlayerRenderer r) r.addLayer(new Flames(r)); }
@@ -109,6 +109,8 @@ public final class ClientEvents {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null || mc.player == null || mc.isPaused() || !mc.level.tickRateManager().runsNormally()) return;
             Fx.tick();
+            BoxModel.Kit.warm();
+            if (mc.player.tickCount == 60) Temple.load();
             LocalPlayer p = mc.player;
             boolean free = mc.screen == null && !p.isSpectator(), hands = free && p.getVehicle() == null && (p.getMainHandItem().isEmpty() || Fight.blade(p));
             if (free && FLOW.isDown() && !Hud.empty()) {
@@ -278,7 +280,7 @@ public final class ClientEvents {
             float t = Fx.domainTime();
             double f = e.getFOV() * (1 - Fx.kick * 0.07);
             if (Fx.cutIn()) f = 31 - 5 * Mth.clamp(t / 40F, 0, 1);
-            else if (t >= 0 && Fx.mine() && (Fx.hollow || Fx.palms || Fx.beach || Fx.garden)) f *= 1 + 0.5 * Math.pow(1 - Mth.clamp((t - Fx.burst()) / 18F, 0, 1), 3);
+            else if (t >= 0 && Fx.mine() && (Fx.hollow || Fx.sealed())) f *= 1 + 0.5 * Math.pow(1 - Mth.clamp((t - Fx.burst()) / 18F, 0, 1), 3);
             else if (t >= 0 && Fx.mine()) {
                 float open = Mth.clamp((t - Shrine.BURST) / 22F, 0, 1), hush = Mth.clamp((t - Shrine.HUSH) / 15F, 0, 1) * Mth.clamp((Shrine.LAST + 1 - t) / 1.5F, 0, 1);
                 f *= 1 + 0.38 * Math.pow(1 - open, 3);
@@ -291,7 +293,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void move(net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) {
             float t = Fx.domainTime();
-            boolean opening = t >= 0 && t < (Fx.palms || Fx.beach || Fx.garden ? Fx.burst() + 6 : Fx.hollow ? Limitless.V_BURST + 8 : Shrine.TOLL - 6) && Fx.mine();
+            boolean opening = t >= 0 && t < (Fx.sealed() ? Fx.burst() + 6 : Fx.hollow ? Limitless.V_BURST + 8 : Shrine.TOLL - 6) && Fx.mine();
             if (!opening && Fx.tech.chant() == 0 && !Poses.doing(e.getEntity().getId(), "arrow") && !Poses.doing(e.getEntity().getId(), "web") && !Poses.doing(e.getEntity().getId(), "purple")) return;
             var i = e.getInput();
             i.forwardImpulse = i.leftImpulse = 0;

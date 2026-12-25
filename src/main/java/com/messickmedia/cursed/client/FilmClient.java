@@ -46,7 +46,10 @@ import com.messickmedia.cursed.Manipulation;
 import com.messickmedia.cursed.Net;
 import com.messickmedia.cursed.Fight;
 import com.messickmedia.cursed.Move;
+import com.messickmedia.cursed.Plants;
+import com.messickmedia.cursed.Realm;
 import com.messickmedia.cursed.Shadows;
+import com.messickmedia.cursed.Vow;
 import com.messickmedia.cursed.Shrine;
 import com.messickmedia.cursed.Gamble;
 import com.messickmedia.cursed.Heaven;
@@ -362,6 +365,11 @@ public final class FilmClient {
         perf("void", 1, false, (p, s) -> { as.apply(Limitless.ID).up(p, s); s.eyes = true; }, 6);
         perf("gamble", 1, false, as.apply(Gamble.ID), 6);
         perf("palms", 1, false, as.apply(Idle.ID), 6);
+        perf("roots", 0, false, as.apply(Plants.ID), 2);
+        perf("flowers", 0, false, as.apply(Plants.ID), 3);
+        perf("sea", 1, false, as.apply(Plants.ID), 6);
+        perf("rika", 0, false, as.apply(Vow.ID), 5);
+        perf("swords", 1, false, as.apply(Vow.ID), 6);
         part = "shrine";
         Set shrine = (p, s) -> { s.technique = Shrine.ID; s.eyes = false; s.level = 70; s.output = 20; s.energy = s.max(); s.color = 0x3FA2FF; s.dirty = true; Tech.film(p); };
         double[] far = {-70, 5.2, 0.9, 3.4}, high = {-140, 5.6, 2.6, 2.6};
@@ -676,6 +684,54 @@ public final class FilmClient {
         step(6, () -> { still("shadows"); server(p -> p.setShiftKeyDown(true)); });
         step(8, () -> { still("shadows_deep"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
         step(2, () -> server(p -> { p.setShiftKeyDown(false); place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
+        // ---- Copy
+        part = "yuta";
+        Set vow = (p, s) -> { p.setShiftKeyDown(false); p.serverLevel().getEntitiesOfClass(Shade.class, new AABB(stage).inflate(80)).forEach(net.minecraft.world.entity.Entity::discard); s.technique = Vow.ID; s.eyes = false; s.jackpot = 0; s.copied.clear(); s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0xB08CFF; s.dirty = true; Fight.film(p); Tech.film(p); };
+        Runnable again = () -> server(p -> Tech.film(p));
+        film("vow_sword", new double[]{-118, 5.6, 1.1, 2}, 0, (p, s) -> { vow.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{3.0, 0}, new double[]{3.4, 1.3}); }, 38, p -> ok(hurt() == 2 && lost() > 30, "three cuts: " + lost()), 3, (Runnable) () -> act(Net.TECH, Vow.SWORD));
+        film("vow_grasp", new double[]{-112, 9, 2.2, 3.4}, 0, (p, s) -> { vow.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0}); }, 50, p -> ok(lost() > 30, "lifted and put down: " + lost()), 3, (Runnable) () -> act(Net.TECH, Vow.GRASP));
+        film("vow_devour", new double[]{-116, 8, 2.0, 2}, 0, (p, s) -> { vow.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{5, 0}); }, 42, p -> ok(lost() > 20 && Fight.data(p).copied.size() == 1, "bitten and copied: " + Fight.data(p).copied), 3, (Runnable) () -> act(Net.TECH, Vow.DEVOUR));
+        film("vow_mend", new double[]{-34, 5, 1.0, 0.2}, 0, (p, s) -> { vow.up(p, s); p.setHealth(9); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{30, 0}); }, 48, p -> ok(p.getHealth() > 13, "mended: " + p.getHealth()), 3, (Runnable) () -> act(Net.TECH, Vow.MEND));
+        float[] through = new float[1];
+        film("vow_shelter", new double[]{-36, 6, 1.2, 0.2}, 0, (p, s) -> { vow.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{30, 0}); }, 74, p -> ok(through[0] < 1.6F, "ten points of harm came through as " + through[0]), 3, (Runnable) () -> act(Net.TECH, Vow.SHELTER), 24, (Runnable) () -> server(p -> { p.setHealth(p.getMaxHealth()); p.invulnerableTime = 0; float h = p.getHealth(); p.hurt(p.damageSources().magic(), 10); through[0] = h - p.getHealth(); }));
+        film("vow_rika", new double[]{-28, 8.6, 1.6, -1}, 0, (p, s) -> { vow.up(p, s); s.energy = 40; wave(p, CursedFlow.BELLOWS.get(), false, 1200, new double[]{7, 0}); }, 170, p -> ok(Vow.film(p) != null && lost() > 20 && Fight.data(p).energy > 60, "all of her, and she fights: " + lost()), 3, (Runnable) () -> act(Net.TECH, Vow.MANIFEST));
+        Set all = (p, s) -> { vow.up(p, s); s.copied.addAll(Vow.film()); s.pick = 0; };
+        film("vow_speech", new double[]{-118, 8, 1.6, 3.4}, 0, (p, s) -> { all.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{7, 0}, new double[]{8, 1.6}); }, 190, p -> ok(hurt() == 2 && lost() > 60, "stop, down, away: " + lost()),
+                2, (Runnable) () -> act(Net.TECH, Vow.MANIFEST), 60, again, 62, (Runnable) () -> act(Net.TECH, Vow.SPEECH), 100, again, 102, (Runnable) () -> act(Net.TECH, Vow.SPEECH), 144, again, 146, (Runnable) () -> act(Net.TECH, Vow.SPEECH));
+        film("vow_ice", new double[]{-116, 7, 1.4, 3}, 0, (p, s) -> { all.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{4.2, 0}, new double[]{4.8, 1.2}); }, 96, p -> ok(hurt() == 2 && lost() > 40, "the sky breaks: " + lost()), 2, (Runnable) () -> act(Net.TECH, Vow.MANIFEST), 56, again, 58, (Runnable) () -> act(Net.TECH, Vow.ICE));
+        film("vow_copied", new double[]{-114, 9, 1.8, 4}, 0, (p, s) -> { all.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 1500, new double[]{6, 0}); }, 420, p -> ok(lost() > 100, "every copied technique works in his hands: " + lost()), 2, (Runnable) () -> act(Net.TECH, Vow.MANIFEST),
+                50, (Runnable) () -> server(p -> Vow.film(p, Shrine.ID)), 90, (Runnable) () -> server(p -> Vow.film(p, Limitless.ID)), 140, (Runnable) () -> server(p -> Vow.film(p, Gamble.ID)), 190, (Runnable) () -> server(p -> Vow.film(p, Idle.ID)), 230, (Runnable) () -> server(p -> Vow.film(p, Manipulation.ID)), 275, (Runnable) () -> server(p -> Vow.film(p, Tides.ID)), 320, (Runnable) () -> server(p -> Vow.film(p, Shadows.ID)), 370, (Runnable) () -> server(p -> Vow.film(p, Plants.ID)));
+        film("vow_rampage", new double[]{-112, 10, 2.2, 4}, 0, (p, s) -> { all.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 1500, new double[]{12, 0}); }, 130, p -> ok(lost() > 60, "let loose: " + lost()), 2, (Runnable) () -> act(Net.TECH, Vow.MANIFEST), 58, again, 60, (Runnable) () -> act(Net.TECH, Vow.RUSH));
+        film("vow_love", new double[]{-122, 11, 2.2, 6}, 0, (p, s) -> { all.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 1500, new double[]{11, 0}, new double[]{16, 0.6}); }, 130, p -> ok(hurt() == 2 && lost() > 90, "through both of them: " + lost()), 2, (Runnable) () -> act(Net.TECH, Vow.MANIFEST), 56, again, 58, (Runnable) () -> act(Net.TECH, Vow.BEAM));
+        film("vow_domain", OWN, 0, (p, s) -> { vow.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{6, -2.2}, new double[]{7, 2.4}, new double[]{10, 0.4}, new double[]{60, 0}); }, Realm.END + 10, p -> {
+            ok(wave.stream().filter(e -> e.getMaxHealth() - e.getHealth() > 60).count() == 3 && wave.get(3).getHealth() == wave.get(3).getMaxHealth(), "nobody among the swords is missed: " + lost());
+            ok(!Realm.in(p) && Tech.film(p, 3), "the domain closes, burnt out");
+            Fight.data(p).copied.add(Shrine.ID);
+            ok(Sorcerer.film(Fight.data(p), p.registryAccess()).copied.contains(Shrine.ID), "what he copied is saved with him");
+        }, 3, (Runnable) () -> act(Net.TECH, Vow.DOMAIN), 90, (Runnable) () -> act(Net.TECH, Vow.COPIED), 140, (Runnable) () -> act(Net.TECH, Vow.COPIED));
+        step(4, () -> { if (PLAY.isEmpty() || PLAY.equals("yuta")) { rate(20); view = null; Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK); server(p -> { place(p); all.up(p, Fight.data(p)); wave(p, CursedFlow.GAUNT.get(), false, 100, new double[]{30, 0}); }); } });
+        step(12, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
+        step(6, () -> { still("yuta"); act(Net.TECH, Vow.MANIFEST); });
+        step(50, () -> ClientEvents.Game.techHeld = 20);
+        step(6, () -> { still("yuta_rika"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
+        step(2, () -> server(p -> { p.serverLevel().getEntitiesOfClass(Shade.class, new AABB(stage).inflate(80)).forEach(net.minecraft.world.entity.Entity::discard); place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.copied.clear(); s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
+        // ---- Disaster Plants
+        part = "hanami";
+        Set wood = (p, s) -> { p.setShiftKeyDown(false); s.technique = Plants.ID; s.eyes = false; s.jackpot = 0; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x8FD66A; s.dirty = true; Fight.film(p); Tech.film(p); };
+        film("wood_ball", new double[]{-112, 9, 1.8, 4.6}, 0, (p, s) -> { wood.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{10, 0}, new double[]{11, 1.6}); }, 46, p -> ok(hurt() == 2 && lost() > 20, "on the thorns: " + lost()), 3, (Runnable) () -> act(Net.TECH, Plants.BALL));
+        film("wood_buds", new double[]{-114, 7, 1.4, 4}, 0, (p, s) -> { wood.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0}); }, 110, p -> ok(Plants.film(wave.get(0)) && lost() > 12, "they stay and feed: " + lost()), 3, (Runnable) () -> act(Net.TECH, Plants.BUDS));
+        film("wood_roots", new double[]{-114, 12, 2.6, 7}, 0, (p, s) -> { wood.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{5, 0}, new double[]{10, 0.8}, new double[]{15, -0.6}); }, 56, p -> ok(hurt() == 3 && lost() > 50, "wherever they stand: " + lost()), 3, (Runnable) () -> act(Net.TECH, Plants.ROOTS));
+        film("wood_field", new double[]{-138, 9, 3.0, 4}, 0, (p, s) -> { wood.up(p, s); wave(p, CursedFlow.GAUNT.get(), true, 100, new double[]{8, 0}, new double[]{9, 1.6}); }, 90, p -> ok(wave.stream().allMatch(e -> ((Mob) e).getTarget() == null) && p.getHealth() == p.getMaxHealth(), "nobody wants to fight: " + p.getHealth()), 3, (Runnable) () -> act(Net.TECH, Plants.FIELD));
+        film("wood_ride", new double[]{-110, 11, 2.2, 2}, 0, (p, s) -> { wood.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{13.5, 0}); }, 48, p -> ok(p.position().distanceTo(Vec3.atBottomCenterOf(stage)) > 9 && lost() > 8, "carried " + p.position().distanceTo(Vec3.atBottomCenterOf(stage)) + ", " + lost()), 3, (Runnable) () -> act(Net.TECH, Plants.RIDE));
+        film("wood_bloom", new double[]{-40, 7.4, 1.4, 2.6}, 0, (p, s) -> { wood.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{9, 0}, new double[]{13, 0.4}); }, 62, p -> ok(hurt() == 2 && lost() > 50, "what the grass gave: " + lost()), 3, (Runnable) () -> act(Net.TECH, Plants.BLOOM));
+        film("wood_domain", OWN, 0, (p, s) -> { wood.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{6, -2.2}, new double[]{7, 2.4}, new double[]{10, 0.4}, new double[]{60, 0}); }, Realm.END + 10, p -> {
+            ok(wave.stream().filter(e -> e.getMaxHealth() - e.getHealth() > 60).count() == 3 && wave.get(3).getHealth() == wave.get(3).getMaxHealth(), "nobody in the meadow is missed: " + lost());
+            ok(!Realm.in(p) && Tech.film(p, 3), "the light goes out, burnt out");
+        }, 3, (Runnable) () -> act(Net.TECH, Plants.DOMAIN), 110, (Runnable) () -> act(Net.TECH, Plants.ROOTS));
+        step(4, () -> { if (PLAY.isEmpty() || PLAY.equals("hanami")) { rate(20); view = null; Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK); server(p -> { place(p); wood.up(p, Fight.data(p)); wave(p, CursedFlow.GAUNT.get(), false, 100, new double[]{30, 0}); }); } });
+        step(12, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
+        step(6, () -> { still("hanami"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
+        step(2, () -> server(p -> { place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
         // ---- what cannot be seen
         step(4, () -> {
             rate(20);

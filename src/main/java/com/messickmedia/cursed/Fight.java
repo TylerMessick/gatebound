@@ -374,6 +374,7 @@ public final class Fight {
         HELD.get(t).still = true;
     }
 
+    public static void freezeFor(LivingEntity t, int ticks) { freeze(t, ticks); }
     public static boolean held(net.minecraft.world.entity.Entity t) { return HELD.containsKey(t); }
 
     /** A curse comes apart into what it was made of. */
@@ -487,6 +488,7 @@ public final class Fight {
             e.setCanceled(true);
             return;
         }
+        if (e.getSource().getEntity() instanceof LivingEntity a && a != t && !(a instanceof ServerPlayer w && Tech.busy(w))) Plants.used(a);
         if (t instanceof Curse && !cursed && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setAmount(e.getAmount() * 0.25F);
         if (!(t instanceof ServerPlayer p) || e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         Sorcerer s = data(p);
@@ -503,7 +505,7 @@ public final class Fight {
             e.setCanceled(true);
             return;
         }
-        float open = Tech.hurt(p, e.getAmount()) * Idle.feels(p, e.getSource());
+        float open = Tech.hurt(p, e.getAmount()) * Idle.feels(p, e.getSource()) * Plants.feels(p, e.getSource());
         float k = open * switch (s.flow) { case Sorcerer.GUARD -> 0.55F - 0.004F * s.output; case Sorcerer.FULL -> 0.78F - 0.002F * s.output; case Sorcerer.FISTS, Sorcerer.LEGS -> 1.12F; default -> Heaven.has(p) ? 0.68F - 0.002F * s.output : 1; };
         if (e.getSource().is(DamageTypeTags.IS_FALL)) k = s.flow == Sorcerer.FISTS ? open : k;
         if (st.blocking && e.getSource().getSourcePosition() instanceof Vec3 from && from.subtract(p.position()).multiply(1, 0, 1).normalize().dot(p.getLookAngle()) > 0.1) {
@@ -525,7 +527,10 @@ public final class Fight {
 
     @SubscribeEvent
     public void onDeath(LivingDeathEvent e) {
-        if (e.getSource().getEntity() instanceof ServerPlayer q) Shadows.died(q, e.getEntity());
+        if (e.getSource().getEntity() instanceof ServerPlayer q) {
+            Shadows.died(q, e.getEntity());
+            Vow.died(q, e.getEntity());
+        }
         if (!(e.getSource().getEntity() instanceof ServerPlayer p) || !(e.getEntity() instanceof Enemy)) return;
         LivingEntity t = e.getEntity();
         Idle.took(p, t);

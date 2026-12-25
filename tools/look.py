@@ -29,13 +29,13 @@ elif what=='flame':
         for a,b,u0,w0 in((x0,-.9,.002,0),(x1,-.9,.998,0),(x1,.9,.998,1),(x0,-.9,.002,0),(x1,.9,.998,1),(x0,.9,.002,1)): v+=[a,b,s+u0,w0,*col,1]
     c.vertex_array(p,[(c.buffer(np.array(v,'f4').tobytes()),'2f 2f 4f','P','U','C')]).render()
 else:
-    K=2. if what=='gamble' else 3. if what=='hands' else 5. if what=='garden' else 4. if what=='beach' else 1.
+    K=6. if what=='vow' else 7. if what=='sea' else 2. if what=='gamble' else 3. if what=='hands' else 5. if what=='garden' else 4. if what=='beach' else 1.
     W,H=1100,620; fbo=c.simple_framebuffer((W,H),4); fbo.use()
     src=open(S+'domain.fsh').read(); import re
     i=src.index('void main() {'); src=src[:i]
     src+='''
 in vec2 q; void main(){ vec3 d=normalize(vec3(q.x*1.35*1.77*.55+DX,q.y*.75+.12,-1.)); vec3 c;
- vec3 o=vec3(0.,2.6,7.); if(d.y<0.){ vec3 w=o+d*(2.6/-d.y); c=Kind>4.5?gardenFloor(w,o,d):Kind>3.5?beachFloor(w,o,d):Kind>2.5?palmFloor(w,o,d):Kind>1.5?platform(w,o,d):voidFloor(w,d);} else c=Kind>4.5?gardenSky(o,d):Kind>3.5?beachSky(o,d):Kind>2.5?palmSky(o,d):Kind>1.5?hall(o,d):voidSky(d); outColor=vec4(c,1.); }'''
+ vec3 o=vec3(0.,2.6,7.); if(d.y<0.){ vec3 w=o+d*(2.6/-d.y); c=floorOf(w,o,d,q,w);} else c=skyOf(o,d); outColor=vec4(c,1.); }'''
     outname=re.search(r'out vec4 (\w+);',src).group(1); src=src.replace('outColor=',outname+'=').replace('DX',(sys.argv[4] if len(sys.argv)>4 else '0.'))
     src=re.sub(r'^in vec2 (?!q)\w+;.*$','',src,flags=re.M) if False else src
     vs='#version 150\nin vec2 P; out vec2 q; out vec2 uv; out vec2 texCoord; void main(){q=P;uv=P*.5+.5;texCoord=uv;gl_Position=vec4(P,0,1);}'

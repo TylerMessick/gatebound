@@ -29,6 +29,14 @@ public final class Settings {
     static boolean shoulder() { return SHOULDER; }
 
     private static int level() { return Math.max(0, QUALITY.get().ordinal() - down); }
+    /** A chip that shares its memory with everything else starts one step lower; if it turns out to be fast, it goes up by itself. */
+    static void look() {
+        String card = com.mojang.blaze3d.platform.GlUtil.getRenderer();
+        boolean weak = card != null && (card.contains("Intel") || card.contains("Radeon(TM) Graphics") || card.contains("Radeon Graphics") || card.contains("Vega 8"));
+        if (weak && !FilmClient.ON) down = 1;
+        System.out.println("Cursed Flow draws on " + card + ", quality " + QUALITY.get() + (weak ? ", one step down to begin with" : ""));
+    }
+
     static boolean low() { return level() == 0; }
     static boolean high() { return level() == 2; }
 

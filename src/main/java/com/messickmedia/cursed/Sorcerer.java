@@ -27,6 +27,9 @@ public final class Sorcerer {
     /** Ten Shadows: the General has been beaten once; and what lies in his shadow. */
     public boolean tamed;
     public final net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> shadow = net.minecraft.core.NonNullList.withSize(27, net.minecraft.world.item.ItemStack.EMPTY);
+    /** Copy: the techniques Rika has eaten a piece of, and which one is ready. */
+    public final java.util.List<String> copied = new java.util.ArrayList<>();
+    public int pick;
     public boolean dirty = true, forceFlash;
 
     public float max() { return 100 + 2 * level + 9 * reserves; }
@@ -83,6 +86,8 @@ public final class Sorcerer {
             if (c.length == 3) System.arraycopy(c, 0, s.curses, 0, 3);
             s.drawn = t.getBoolean("drawn");
             s.tamed = t.getBoolean("tamed");
+            for (String q : t.getString("copied").split(" ")) if (Vow.LENT.containsKey(q)) s.copied.add(q);
+            s.pick = t.getInt("pick");
             if (t.contains("shadow")) net.minecraft.world.ContainerHelper.loadAllItems(t.getCompound("shadow"), s.shadow, p);
             return s;
         }
@@ -106,6 +111,8 @@ public final class Sorcerer {
             t.putIntArray("curses", s.curses.clone());
             t.putBoolean("drawn", s.drawn);
             t.putBoolean("tamed", s.tamed);
+            t.putString("copied", String.join(" ", s.copied));
+            t.putInt("pick", s.pick);
             t.put("shadow", net.minecraft.world.ContainerHelper.saveAllItems(new CompoundTag(), s.shadow, p));
             return t;
         }

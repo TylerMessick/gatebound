@@ -30,18 +30,20 @@ import com.messickmedia.cursed.Fight;
 
 /** The shadows that stay: two dogs, the one they become, the tiger, and the Divine General with the wheel that learns. Never saved. */
 public final class Shade extends PathfinderMob {
-    public static final int WHITE = 0, BLACK = 1, TOTALITY = 2, TIGER = 3, GENERAL = 4;
+    public static final int WHITE = 0, BLACK = 1, TOTALITY = 2, TIGER = 3, GENERAL = 4, RIKA = 5;
     /** The General's blows: a cut across, the blade from above, the fist into the ground, and a leap. */
-    public static final int CUT = 1, CLEAVE = 2, FIST = 3, LEAP = 4;
-    public static final int[] LANDS = {0, 13, 18, 17, 24}, ENDS = {0, 26, 34, 32, 40};
+    public static final int CUT = 1, CLEAVE = 2, FIST = 3, LEAP = 4, RUSH = 5;
+    public static final int[] LANDS = {0, 13, 18, 17, 24, 9}, ENDS = {0, 26, 34, 32, 40, 46};
+    /** When her blows fall, once she is let loose. */
+    public static final int[] BLOWS = {9, 14, 19, 24, 34};
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(Shade.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SWING = SynchedEntityData.defineId(Shade.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ACT = SynchedEntityData.defineId(Shade.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> WHEEL = SynchedEntityData.defineId(Shade.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> WILD = SynchedEntityData.defineId(Shade.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SINK = SynchedEntityData.defineId(Shade.class, EntityDataSerializers.INT);
-    private static final float[] HP = {30, 30, 90, 70, 340}, SPEED = {0.44F, 0.44F, 0.46F, 0.42F, 0.34F}, BITE = {2.2F, 2.2F, 5.4F, 4.6F, 8.6F}, REACH = {1.6F, 1.6F, 2.3F, 2.1F, 4.0F};
-    private static final int[] WAIT = {17, 17, 17, 19, 24};
+    private static final float[] HP = {30, 30, 90, 70, 340, 170}, SPEED = {0.44F, 0.44F, 0.46F, 0.42F, 0.34F, 0.42F}, BITE = {2.2F, 2.2F, 5.4F, 4.6F, 8.6F, 5.6F}, REACH = {1.6F, 1.6F, 2.3F, 2.1F, 4.0F, 3.2F};
+    private static final int[] WAIT = {17, 17, 17, 19, 24, 26};
     /** What it still feels of a kind of harm after the wheel has turned for it once, twice, three times. */
     private static final float[] FEELS = {1, 0.55F, 0.22F, 0.04F};
 
@@ -51,6 +53,7 @@ public final class Shade extends PathfinderMob {
     private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.cursedflow.general"), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_10);
     private ServerPlayer owner;
     private int left = 200, wait, alone;
+    private LivingEntity prize;
     public int growth, swingAt = -99, actAge = 99, wheelAt = -99;
 
     public Shade(EntityType<? extends Shade> t, Level l) { super(t, l); }
@@ -64,9 +67,24 @@ public final class Shade extends PathfinderMob {
         entityData.set(WILD, wild);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(HP[kind] + (kind == GENERAL ? 0 : Fight.data(p).level * 0.5));
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(SPEED[kind]);
-        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(kind == GENERAL ? 1 : kind >= TOTALITY ? 0.6 : 0.1);
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(kind >= GENERAL ? 1 : kind >= TOTALITY ? 0.6 : 0.1);
         setHealth(getMaxHealth());
         refreshDimensions();
+    }
+
+    /** The two that are as tall as a house, and swing like it. */
+    private boolean tall() { return kind() >= GENERAL; }
+    public int left() { return left; }
+    public void spend(int ticks) { left = Math.max(40, left - ticks); }
+
+    /** At this one, with everything. */
+    public void rush(LivingEntity t) {
+        prize = t;
+        setTarget(t);
+        entityData.set(ACT, (byte) 0);
+        entityData.set(ACT, (byte) RUSH);
+        actAge = 0;
+        getNavigation().stop();
     }
 
     /** Whose it is; nobody's while it is wild. */
@@ -79,7 +97,7 @@ public final class Shade extends PathfinderMob {
     public int wheel() { return entityData.get(WHEEL); }
     public int sinking() { return entityData.get(SINK); }
     /** Ticks it takes to come up out of the shadow. */
-    public int rise() { return kind() == GENERAL ? 44 : 10; }
+    public int rise() { return kind() == GENERAL ? 44 : kind() == RIKA ? 22 : 10; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
@@ -101,12 +119,16 @@ public final class Shade extends PathfinderMob {
         if (k.equals(WHEEL) && entityData.get(WHEEL) != 0) wheelAt = tickCount;
     }
 
-    @Override protected EntityDimensions getDefaultDimensions(Pose p) { return switch (kind()) { case TOTALITY -> EntityDimensions.scalable(1.3F, 1.7F); case TIGER -> EntityDimensions.scalable(1.1F, 1.3F); case GENERAL -> EntityDimensions.scalable(1.7F, 4.6F); default -> EntityDimensions.scalable(0.8F, 1.1F); }; }
+    @Override protected EntityDimensions getDefaultDimensions(Pose p) { return switch (kind()) { case TOTALITY -> EntityDimensions.scalable(1.3F, 1.7F); case TIGER -> EntityDimensions.scalable(1.1F, 1.3F); case GENERAL -> EntityDimensions.scalable(1.7F, 4.6F); case RIKA -> EntityDimensions.scalable(1.5F, 3.6F); default -> EntityDimensions.scalable(0.8F, 1.1F); }; }
 
     /** Back into the shadow. */
     public void sink() {
         if (level().isClientSide || isRemoved() || sinking() > 0) return;
-        entityData.set(SINK, kind() == GENERAL ? 30 : 10);
+        entityData.set(SINK, kind() == GENERAL ? 30 : kind() == RIKA ? 16 : 10);
+        if (kind() == RIKA) {
+            playSound(CursedFlow.sound("vow"), 1.2F, 0.7F);
+            return;
+        }
         playSound(CursedFlow.sound("shade"), 1, kind() == GENERAL ? 0.6F : 1.3F);
         Fight.shadow((ServerLevel) level(), position(), kind() == GENERAL ? 8 : 2.6, kind() == GENERAL ? 40 : 18);
     }
@@ -153,7 +175,7 @@ public final class Shade extends PathfinderMob {
         double far = distanceTo(t) - t.getBbWidth() / 2 - (getBbWidth() - 0.8) / 2, reach = REACH[kind()];
         if (far > reach * 0.8) {
             if (tickCount % 4 == 0) getNavigation().moveTo(t, 1.1);
-            if (kind() != GENERAL && far > 3 && far < 8 && onGround() && random.nextInt(kind() == TIGER ? 8 : 14) == 0) {       // a pounce
+            if (!tall() && far > 3 && far < 8 && onGround() && random.nextInt(kind() == TIGER ? 8 : 14) == 0) {       // a pounce
                 Vec3 d = t.position().subtract(position()).multiply(1, 0, 1).normalize();
                 setDeltaMovement(d.scale(kind() >= TOTALITY ? 1.05 : 0.8).add(0, 0.36, 0));
             }
@@ -162,7 +184,7 @@ public final class Shade extends PathfinderMob {
             lookAt(t, 40, 40);
         }
         if (wait > 0) return;
-        if (kind() == GENERAL) {
+        if (tall()) {
             int a = far > 7 && far < 18 && random.nextInt(12) == 0 ? LEAP : far <= reach ? 1 + random.nextInt(3) : 0;
             if (a == 0) return;
             entityData.set(ACT, (byte) a);
@@ -181,7 +203,7 @@ public final class Shade extends PathfinderMob {
     }
 
     private LivingEntity find() {
-        AABB b = getBoundingBox().inflate(kind() == GENERAL ? 32 : 18, 10, kind() == GENERAL ? 32 : 18);
+        AABB b = getBoundingBox().inflate(tall() ? 32 : 18, 10, tall() ? 32 : 18);
         return level().getEntitiesOfClass(LivingEntity.class, b, q -> prey(q)).stream().min(java.util.Comparator.comparingDouble(q -> distanceToSqr(q) * (q == getTarget() ? 0.6 : 1))).orElse(null);
     }
 
@@ -194,6 +216,30 @@ public final class Shade extends PathfinderMob {
     /** The big ones are slow to start, and then there is no arguing with them. */
     private void go(LivingEntity t) {
         int a = act(), lands = LANDS[a];
+        if (a == RUSH) {
+            LivingEntity q = prize != null && prize.isAlive() ? prize : t;
+            if (q != null) {
+                lookAt(q, 60, 60);
+                Vec3 d = q.position().subtract(position());
+                double far = d.horizontalDistance() - 1.8;
+                if (far > 0.3) setDeltaMovement(d.multiply(1, 0, 1).normalize().scale(Math.min(far, 1.6)).add(0, Mth.clamp(d.y * 0.3, -0.5, 0.6), 0));
+                for (int b : BLOWS) if (actAge == b && distanceTo(q) < 6.5) {
+                    boolean last = b == BLOWS[BLOWS.length - 1];
+                    Fight.byRemade(owner, this, q, last ? 7.6F : 2.7F, last);
+                    if (!last) Fight.freezeFor(q, 7);
+                    if (last) {
+                        Fight.ground((ServerLevel) level(), q.position(), 46, 1.8);
+                        Fight.shake((ServerLevel) level(), q.position(), 0.9);
+                        playSound(CursedFlow.sound("slam"), 2, 0.7F);
+                    }
+                }
+            }
+            if (actAge >= ENDS[a]) {
+                entityData.set(ACT, (byte) 0);
+                wait = 16;
+            }
+            return;
+        }
         if (t != null && actAge < lands - 4) lookAt(t, 24, 24);
         Vec3 f = Vec3.directionFromRotation(0, getYRot());
         ServerLevel l = (ServerLevel) level();
@@ -216,7 +262,7 @@ public final class Shade extends PathfinderMob {
                         q.setDeltaMovement(out.scale(a == CUT ? 1.1 : 0.7).add(0, down ? 0.7 : 0.35, 0));
                         q.hurtMarked = true;
                     }
-                } else Fight.byRemade(owner, this, q, BITE[GENERAL] * learnt * (a == CLEAVE ? 1.35F : 1) * (q instanceof Curse || q instanceof net.minecraft.world.entity.monster.Enemy ? 1.15F : 1), true);
+                } else Fight.byRemade(owner, this, q, BITE[kind()] * learnt * (a == CLEAVE ? 1.35F : 1) * (q instanceof Curse || q instanceof net.minecraft.world.entity.monster.Enemy ? 1.15F : 1), true);
             }
             if (down || a == CLEAVE) {
                 Fight.ground(l, c, a == LEAP ? 60 : 34, 1.8);
@@ -226,7 +272,7 @@ public final class Shade extends PathfinderMob {
         }
         if (actAge < ENDS[a]) return;
         entityData.set(ACT, (byte) 0);
-        wait = wild() ? 14 + random.nextInt(10) : WAIT[GENERAL] / 2;
+        wait = wild() ? 14 + random.nextInt(10) : WAIT[kind()] / 2;
     }
 
     @Override
@@ -267,12 +313,12 @@ public final class Shade extends PathfinderMob {
     }
 
     @Override public void onRemovedFromLevel() { super.onRemovedFromLevel(); bar.removeAllPlayers(); }
-    @Override public Component getTypeName() { return Component.translatable("entity.cursedflow." + switch (kind()) { case WHITE, BLACK -> "dog"; case TOTALITY -> "totality"; case TIGER -> "tiger"; default -> "general"; }); }
+    @Override public Component getTypeName() { return Component.translatable("entity.cursedflow." + switch (kind()) { case WHITE, BLACK -> "dog"; case TOTALITY -> "totality"; case TIGER -> "tiger"; case RIKA -> "rika"; default -> "general"; }); }
     @Override public boolean shouldBeSaved() { return false; }
     @Override protected boolean shouldDespawnInPeaceful() { return false; }
     @Override public boolean removeWhenFarAway(double d) { return false; }
-    @Override public boolean isPushable() { return kind() != GENERAL && growth > 10; }
-    @Override public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance e) { return kind() != GENERAL && super.canBeAffected(e); }
+    @Override public boolean isPushable() { return !tall() && growth > 10; }
+    @Override public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance e) { return !tall() && super.canBeAffected(e); }
     @Override protected int getBaseExperienceReward() { return kind() == GENERAL && wild() ? 200 : 0; }
     @Override public boolean causeFallDamage(float d, float m, DamageSource s) { return false; }
     @Override protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource s) { return CursedFlow.sound(kind() == GENERAL ? "block" : "curse_hurt"); }

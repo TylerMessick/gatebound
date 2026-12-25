@@ -48,7 +48,8 @@ final class Beasts {
             case Net.EAT -> EATS.computeIfAbsent(q.id(), k -> new ArrayList<>()).add(new Eat(now + (int) q.a(), at, q.b() > 0, q.n()));
             case Net.WAVE, Net.JET, Net.SHELL, Net.TOW -> Water.cue(q, at, now);
             case Net.SURGE -> Water.cue(q, at, now);
-            case Net.BEAST, Net.BOLTS, Net.SPIKES -> Menagerie.cue(q, at, now);
+            case Net.BEAST -> { if (q.id() >= com.messickmedia.cursed.Plants.B_BALL) Grove.cue(q, at, now); else if (q.id() >= com.messickmedia.cursed.Vow.B_HAND) Vows.cue(q, at, now); else Menagerie.cue(q, at, now); }
+            case Net.BOLTS, Net.SPIKES -> Menagerie.cue(q, at, now);
             default -> VORTEX.put(q.id(), now);
         }
     }
@@ -56,6 +57,8 @@ final class Beasts {
     static void tick(int now) {
         Water.tick(now);
         Menagerie.tick(now);
+        Vows.tick(now);
+        Grove.tick(now);
         SERPENTS.removeIf(s -> now - s.start > s.life);
         FLIES.removeIf(s -> now - s.start > s.life);
         GATES.removeIf(s -> now - s.start > s.life);
@@ -67,6 +70,8 @@ final class Beasts {
     static void clear() {
         Water.clear();
         Menagerie.clear();
+        Vows.clear();
+        Grove.clear();
         SERPENTS.clear();
         FLIES.clear();
         GATES.clear();
@@ -99,7 +104,7 @@ final class Beasts {
 
     // ---------------------------------------------------------------- in the world
     static void world(Vec3 cam, float now) {
-        if (Water.none() && Menagerie.none() && SERPENTS.isEmpty() && FLIES.isEmpty() && GATES.isEmpty() && RELICS.isEmpty() && Fx.RIVERS.isEmpty()) return;
+        if (Water.none() && Menagerie.none() && Vows.none() && Grove.none() && SERPENTS.isEmpty() && FLIES.isEmpty() && GATES.isEmpty() && RELICS.isEmpty() && Fx.RIVERS.isEmpty()) return;
         MultiBufferSource.BufferSource b = Minecraft.getInstance().renderBuffers().bufferSource();
         PoseStack ps = new PoseStack();
         BoxModel.Kit relic = BoxModel.Kit.of("relic");
@@ -129,6 +134,8 @@ final class Beasts {
         for (Fx.River r : Fx.RIVERS) river(ps, b, cam, r, now);
         Water.world(ps, b, cam, now);
         Menagerie.world(ps, b, cam, now);
+        Grove.world(ps, b, cam, now);
+        Vows.world(ps, b, cam, now);
         BoxModel.Kit.of("shade").flush(b);
         BoxModel.Kit.of("tide").flush(b);
     }
@@ -138,13 +145,19 @@ final class Beasts {
         for (Fly f : FLIES) {
             int sort = f.seed / 1000;                                                                // 0 what Geto sends, 1 fish, 2 sharks
             BoxModel.Kit was = k;
-            k = BoxModel.Kit.of(sort == 0 ? "flyer" : sort == 1 ? "fish" : "shark");
+            k = BoxModel.Kit.of(sort == 0 ? "flyer" : sort == 1 ? "fish" : sort == 3 ? "plant" : "shark");
             if (was != null && was != k) was.flush(b);
             float t = now - f.start, u = Mth.clamp(t / f.life, 0, 1);
             var e = f.target == 0 ? null : Minecraft.getInstance().level.getEntity(f.target);
             Vec3 to = e != null ? e.getBoundingBox().getCenter() : f.to;
             Vec3 at = along(f, to, u), d = along(f, to, Math.min(1, u + 0.05F)).subtract(along(f, to, Math.max(0, u - 0.05F))), q = at.subtract(cam);
             k.rest();
+            if (sort == 3) {                                                                         // a seed, spinning
+                stand(ps, q.x, q.y, q.z, yaw(d), pitch(d), t * 34, 1.0F * Math.min(1, 0.5F + t * 0.2F));
+                k.draw("bud", ps, b, light(at), -1, true);
+                ps.popPose();
+                continue;
+            }
             if (sort > 0) {
                 BoxModel.turn(k.p.get("tail"), 0, Mth.sin(t * 1.9F + f.seed) * 30, 0);
                 if (sort == 2) BoxModel.turn(k.p.get("tail2"), 0, Mth.sin(t * 1.9F + f.seed - 0.9F) * 26, 0);
@@ -290,6 +303,27 @@ final class Beasts {
                 k.draw("b" + i % 3, q, b, light, -1, true);
                 q.popPose();
             }
+        }
+        if (move.equals("vowcut")) {
+            float g = Pipeline.ss(0, 2, t) * (1 - Pipeline.ss(26, 30, t));
+            if (g > 0.05F) on(ps, m.rightArm, true, () -> {
+                BoxModel.Kit k = BoxModel.Kit.of("vow");
+                k.rest();
+                ps.translate(-1 / 16F, 10 / 16F, 0);
+                ps.scale(g, g, 1.05F * g);
+                k.draw("sword", ps, b, light, -1, false);
+            });
+        } else if (move.equals("bloombeam")) {
+            float g = Pipeline.ss(1, 9, t) * (1 - Pipeline.ss(46, 52, t)), open = Pipeline.ss(10, 26, t);
+            if (g > 0.05F) on(ps, m.leftArm, true, () -> {
+                BoxModel.Kit k = BoxModel.Kit.of("bloom");
+                k.rest();
+                for (int i = 0; i < 8; i++) BoxModel.turn(k.p.get("pet" + i), -(Mth.lerp(open, 4, 58) + (i % 2) * 8 + 3 * Mth.sin(t * 0.5F + i)), 0, 0);
+                ps.translate(1 / 16F, 1 / 16F, 0);
+                ps.scale(0.9F + 0.15F * g, g, 0.9F + 0.15F * g);
+                k.draw("wrap", ps, b, light, -1, false);
+                k.draw("cup", ps, b, Math.max(light, open > 0.6F ? 15728880 : light), -1, false);
+            });
         }
         if (move.equals("reef") && t > 5 && t < 30) {                                           // the first drops of a sea
             float g = Pipeline.ss(5, 24, t);

@@ -13,7 +13,10 @@ public enum Kit {
     MANIPULATION(0x7A4BD8, "1 4 1 2 10 25 45",          "30 90 30 70 200 420 1300",            "9 18 6 12 22 58 95"),
     TIDES       (0x3FA9E0, "1 4 8 12 18 26 45",          "28 70 180 110 170 400 1700",          "9 15 20 20 24 55 125"),
     TEN_SHADOWS (0x6C82D8, "1 3 6 10 14 24 45",         "120 80 90 150 280 400 1700",         "10 16 13 21 20 50 125"),
-    TEN_SHADOWS_DEEP(0x9AA6E8, "20 16 5 28 2 30 60",    "420 210 90 300 10 420 2600",         "34 26 11 34 0 48 150");
+    TEN_SHADOWS_DEEP(0x9AA6E8, "20 16 5 28 2 30 60",    "420 210 90 300 10 420 2600",         "34 26 11 34 0 48 150"),
+    COPY        (0xF4A6D8, "1 4 8 6 3 15 45",            "40 100 200 260 200 2400 1800",       "9 17 22 26 15 30 130"),
+    COPY_WHOLE  (0xFFC2E6, "1 6 8 6 1 20 45",            "90 120 90 260 170 480 1800",         "14 22 22 26 20 58 130"),
+    PLANTS      (0xA8D672, "1 3 6 8 12 22 45",           "36 80 95 280 130 420 1700",          "9 14 18 22 14 48 125");
 
     public static final int COUNT = 7;
     public final int color;
@@ -39,6 +42,8 @@ public enum Kit {
             case Idle.ID -> IDLE;
             case Shadows.ID -> p.isShiftKeyDown() ? TEN_SHADOWS_DEEP : TEN_SHADOWS;
             case Tides.ID -> TIDES;
+            case Plants.ID -> PLANTS;
+            case Vow.ID -> p instanceof net.minecraft.server.level.ServerPlayer q && Vow.whole(q) ? COPY_WHOLE : COPY;
             case Manipulation.ID -> MANIPULATION;
             default -> null;
         };
