@@ -74,6 +74,14 @@ def song():
 def wet(d, k, lo=180, hi=2600):                                         # something soft being moved
     return mix((0, np.zeros(int(SR * d))), *[(rng.uniform(0, d * .8), sweep(rng.uniform(160, 420), rng.uniform(60, 150), rng.uniform(.05, .14), 1.6, .01) * rng.uniform(.4, 1)) for _ in range(k)], *[(rng.uniform(0, d * .8), noise(rng.uniform(.04, .12), lo, hi, 1.8, .012) * rng.uniform(.2, .7)) for _ in range(k)])
 SOUNDS = {
+    'gate': verb(mix((0, rev(noise(.35, 120, 2600, 1.4)) * .8), (0, sweep(210, 60, .5, 1.2, .08)), (.12, growl(52, .5, 8, 1) * .5)), 1.0, .4),
+    'swarm': verb(mix(*[(i * .045, growl(rng.uniform(190, 330), .34, rng.uniform(24, 40), 1) * .4) for i in range(7)], (0, noise(.4, 1200, 6000, 1.4, .08) * .35)), .5, .2),
+    'bite': verb(sat(mix((0, noise(.03, 1200, 9000, 2, .001)), (.05, noise(.04, 700, 7000, 2, .001) * 1.1), (.05, boom(170, 50, .25) * 1.2), (.06, wet(.25, 8) * .5)), 2), .4, .18),
+    'gulp': verb(mix((0, sweep(260, 95, .16, .8, .02)), (.13, sweep(120, 210, .12, 1.0, .02) * .8), (.02, wet(.3, 7) * .5), (.24, boom(70, 32, .5) * .9)), .5, .2),
+    'dragon': verb(sat(mix((0, growl(58, 2.0, 4, 1) * 1.3), (.05, growl(117, 1.8, 6, .9) * .8), (.1, sweep(420, 190, 1.5, 1.2, .2) * .4), (.1, sweep(633, 281, 1.4, 1.3, .2) * .25), (0, noise(1.7, 90, 1500, 1.2, .1) * .5)), 2), 2.0, .38),
+    'wings': verb(mix(*[(i * .34, noise(.32, 60, 700, 1.2, .1)) for i in range(3)], (0, sweep(70, 48, .9) * .5)), .5, .2),
+    'uzumaki': verb(mix((0, rev(noise(1.6, 80, 2200, 1.2))), (0, sweep(38, 150, 1.6, .25, .6) * 1.1), *[(i * .10, growl(70 + 14 * i, .5, 9 + i, 1) * (.08 + .035 * i)) for i in range(14)]), .8, .3),
+    'uzumaki_go': verb(sat(mix((0, boom(240, 14, 2.6) * 2.2), (0, noise(.08, 400, 10000, 2, .001)), (0, noise(1.9, 40, 1000, 1.2, .02) * 1.2), *[(.02 + i * .05, growl(rng.uniform(50, 210), rng.uniform(.6, 1.3), rng.uniform(5, 15), 1) * .32) for i in range(18)]), 2.6), 2.2, .3),
     'soul_touch': verb(mix((0, noise(.05, 300, 4000, 3, .001) * .8), (0, boom(150, 46, .4) * 1.2), (.03, sweep(660, 1320, .5, 1.6, .06) * .25), (.03, sweep(664, 1290, .5, 1.6, .06) * .25), (.05, wet(.4, 8) * .7)), 1.2, .4),
     'soul_break': verb(sat(mix((0, boom(210, 22, 1.2) * 1.8), (0, wet(.7, 20) * 1.1), (.04, sweep(1500, 180, .8, 1.3) * .30), (.04, sweep(1423, 170, .8, 1.3) * .30), (0, rev(noise(.3, 500, 7000, 1.6)) * .5), (.1, growl(96, .7, 12, 1) * .35)), 2.0), 1.6, .35),
     'flesh': verb(sat(mix((0, wet(.55, 22)), (0, sweep(90, 210, .4, .8, .1) * .6), (.3, noise(.08, 1500, 9000, 2.6, .004) * .3)), 1.8), .5, .18),

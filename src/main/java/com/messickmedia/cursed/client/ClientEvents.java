@@ -59,7 +59,6 @@ public final class ClientEvents {
         reg(e, "blade", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, s -> Pipeline.blade = s);
         reg(e, "flame", DefaultVertexFormat.POSITION_TEX_COLOR, s -> Flames.shader = s);
         reg(e, "orb", DefaultVertexFormat.POSITION_TEX_COLOR, s -> Pipeline.orb = s);
-        reg(e, "flesh", DefaultVertexFormat.POSITION, s -> Flesh.shader = s);
         reg(e, "bright", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.bright = s);
         reg(e, "blur", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.blur = s);
         reg(e, "grade", DefaultVertexFormat.POSITION_TEX, s -> Pipeline.grade = s);
@@ -72,14 +71,15 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
-        e.registerEntityRenderer(CursedFlow.REMADE.get(), Flesh.Renderer::new);
+        e.registerEntityRenderer(CursedFlow.REMADE.get(), RemadeRenderer::new);
+        e.registerEntityRenderer(CursedFlow.RAY.get(), RayRenderer::new);
         e.registerEntityRenderer(CursedFlow.WRETCH.get(), c -> new CurseRenderer(c, "wretch", 0.5F));
         e.registerEntityRenderer(CursedFlow.GAUNT.get(), c -> new CurseRenderer(c, "gaunt", 0.5F));
         e.registerEntityRenderer(CursedFlow.BELLOWS.get(), c -> new CurseRenderer(c, "bellows", 1.0F));
     }
 
     @SubscribeEvent
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { for (String s : new String[]{"wretch", "gaunt", "bellows"}) e.registerLayerDefinition(CurseModel.layer(s), () -> CurseModel.build(s)); }
+    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { for (String s : new String[]{"wretch", "gaunt", "bellows", "stoop", "lank", "isomer", "ray"}) e.registerLayerDefinition(CurseModel.layer(s), () -> CurseModel.build(s)); }
 
     @SubscribeEvent
     public static void players(EntityRenderersEvent.AddLayers e) { for (var s : e.getSkins()) if (e.getSkin(s) instanceof PlayerRenderer r) r.addLayer(new Flames(r)); }
@@ -183,7 +183,10 @@ public final class ClientEvents {
         public static void level(RenderLevelStageEvent e) {
             if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) Flames.begin();
             if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) Pipeline.ground();
-            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) inside(e);
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+                if (!Fx.cutIn()) Beasts.world(e.getCamera().getPosition(), Fx.now());
+                inside(e);
+            }
             if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
                 Pipeline.render(e.getModelViewMatrix(), e.getProjectionMatrix(), e.getCamera());
                 Flames.end();

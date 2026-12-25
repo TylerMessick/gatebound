@@ -57,7 +57,7 @@ public final class Tech {
     static void say(ServerPlayer p, String what, int color) { p.displayClientMessage(Component.translatable("cursedflow.say." + what).withColor(color), true); }
 
     /** Bit by bit: moves that wait for something other than time and level. */
-    private static int shut(ServerPlayer p, Kit k) { return k == Kit.IDLE ? p.isCreative() ? 0 : Idle.shut(Fight.data(p)) : k == Kit.SHRINE && !Shrine.open(p) ? 1 << Shrine.ARROW : 0; }
+    private static int shut(ServerPlayer p, Kit k) { return k == Kit.MANIPULATION ? Manipulation.shut(p) : k == Kit.IDLE ? p.isCreative() ? 0 : Idle.shut(Fight.data(p)) : k == Kit.SHRINE && !Shrine.open(p) ? 1 << Shrine.ARROW : 0; }
 
     static Net.Tech view(ServerPlayer p) {
         State st = state(p);
@@ -66,7 +66,7 @@ public final class Tech {
         long now = p.level().getGameTime();
         int[] left = new int[Kit.COUNT];
         for (int i = 0; i < Kit.COUNT; i++) left[i] = (int) Math.max(0, st.ready[k.ordinal()][i] - now);
-        return new Net.Tech(k.ordinal(), left, st.full[k.ordinal()].clone(), shut(p, k), (int) Math.max(0, Math.max(st.burnt, st.sealed) - now), st.chant, st.infinity, st.gliding ? -1 : st.aloft ? st.air : 0, Fight.data(p).jackpot, k == Kit.IDLE ? Fight.data(p).souls : 0);
+        return new Net.Tech(k.ordinal(), left, st.full[k.ordinal()].clone(), shut(p, k), (int) Math.max(0, Math.max(st.burnt, st.sealed) - now), st.chant, st.infinity, st.gliding ? -1 : st.aloft ? st.air : 0, Fight.data(p).jackpot, k == Kit.IDLE ? Fight.data(p).souls : k == Kit.MANIPULATION ? Manipulation.packed(Fight.data(p)) : 0);
     }
 
     static void cast(ServerPlayer p, int slot) {
@@ -84,7 +84,7 @@ public final class Tech {
         if (st.sealed > now) { no(p, "sealed", (st.sealed - now + 19) / 20); return; }
         if (!all && st.burnt > now) { no(p, "burnt", (st.burnt - now + 19) / 20); return; }
         if (!all && s.level < k.level[slot]) { no(p, "level", k.level[slot]); return; }
-        if ((shut(p, k) >> slot & 1) != 0) { no(p, k == Kit.IDLE ? "souls" : "arrow"); return; }
+        if ((shut(p, k) >> slot & 1) != 0) { no(p, k == Kit.IDLE ? "souls" : k == Kit.MANIPULATION ? "curses" : "arrow"); return; }
         if (slot == 6 && (Shrine.inDomain(p) || Limitless.inDomain(p) || Gamble.inDomain(p) || Idle.inDomain(p) || Fight.data(p).jackpot > 0)) return;
         float cost = k.cost[slot] * s.waste();
         if (!all && s.energy < cost) { no(p, Heaven.has(p) ? "breath" : "energy"); return; }
@@ -97,6 +97,7 @@ public final class Tech {
         if (k == Kit.SHRINE) Shrine.cast(p, st, slot);
         else if (k == Kit.HEAVENLY || k == Kit.HEAVENLY_ARMED) Heaven.cast(p, st, k, slot);
         else if (k == Kit.IDLE) Idle.cast(p, st, slot);
+        else if (k == Kit.MANIPULATION) Manipulation.cast(p, st, slot);
         else if (k == Kit.LOVE_TRAIN) Gamble.cast(p, st, slot);
         else Limitless.cast(p, st, k, slot);
     }
@@ -152,6 +153,7 @@ public final class Tech {
         Heaven.tick();
         Gamble.tick();
         Idle.tick();
+        Manipulation.tick();
         for (int i = 0; i < 90 && !CARVE.isEmpty(); i++) CARVE.poll().run();
         if (CARVE.size() > 9000) CARVE.clear();
     }
@@ -174,6 +176,7 @@ public final class Tech {
         Limitless.tick(p, st, k);
         Gamble.tick(p, st);
         Idle.tick(p, st);
+        Manipulation.tick(p, st);
         if (st.dirty || p.tickCount % 20 == 0) {
             st.dirty = false;
             PacketDistributor.sendToPlayer(p, view(p));
@@ -193,6 +196,18 @@ public final class Tech {
         return Shrine.hurt(p) * Limitless.hurt(p) * Idle.hurt(p);
     }
 
+    /** It came to nothing: he may try again at once, and keeps what it would have cost. */
+    static void again(ServerPlayer p, int slot) {
+        State st = state(p);
+        Kit k = kit(p);
+        st.ready[k.ordinal()][slot] = p.level().getGameTime() + 8;
+        st.full[k.ordinal()][slot] = 8;
+        st.dirty = true;
+        Sorcerer s = Fight.data(p);
+        if (!p.isCreative()) s.energy = Math.min(s.max(), s.energy + k.cost[slot] * s.waste());
+        s.dirty = true;
+    }
+
     static void refresh(ServerPlayer p) { state(p).dirty = true; }
 
     static void ready(ServerPlayer p) {
@@ -210,6 +225,7 @@ public final class Tech {
         Limitless.leave(p);
         Gamble.leave(p);
         Idle.leave(p);
+        Manipulation.leave(p);
         State st = state(p);
         st.sealed = p.level().getGameTime() + ticks;
         st.chant = 0;
@@ -222,6 +238,7 @@ public final class Tech {
         Limitless.leave(p);
         Gamble.leave(p);
         Idle.leave(p);
+        Manipulation.leave(p);
         STATES.remove(p.getUUID());
     }
 
@@ -231,6 +248,7 @@ public final class Tech {
         Heaven.clear();
         Gamble.clear();
         Idle.clear();
+        Manipulation.clear();
         STATES.clear();
         CARVE.clear();
     }

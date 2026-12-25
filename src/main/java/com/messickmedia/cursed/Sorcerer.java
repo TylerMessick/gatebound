@@ -21,6 +21,9 @@ public final class Sorcerer {
     public int jackpot, lucky;
     /** Souls he carries, and ticks left in the shape of his own. */
     public int souls = 3, form;
+    /** The curses he has swallowed, by kind, and whether a technique drawn out of one is waiting to be used. */
+    public final int[] curses = {2, 0, 0};
+    public boolean drawn;
     public boolean dirty = true, forceFlash;
 
     public float max() { return 100 + 2 * level + 9 * reserves; }
@@ -70,6 +73,9 @@ public final class Sorcerer {
             s.jackpot = t.getInt("jackpot");
             s.lucky = t.getInt("lucky");
             if (t.contains("souls")) s.souls = t.getInt("souls");
+            int[] c = t.getIntArray("curses");
+            if (c.length == 3) System.arraycopy(c, 0, s.curses, 0, 3);
+            s.drawn = t.getBoolean("drawn");
             return s;
         }
 
@@ -89,6 +95,8 @@ public final class Sorcerer {
             t.putInt("jackpot", s.jackpot);
             t.putInt("lucky", s.lucky);
             t.putInt("souls", s.souls);
+            t.putIntArray("curses", s.curses.clone());
+            t.putBoolean("drawn", s.drawn);
             return t;
         }
     };

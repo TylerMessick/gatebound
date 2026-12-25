@@ -31,7 +31,6 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
     static void begin() {
         LIT.clear();
         HELD.clear();
-        Flesh.SHAPES.clear();
         open = true;
     }
 
@@ -55,7 +54,7 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
         if (!open || e.isInvisible() || !(Fx.LOOKS.get(e.getId()) instanceof Net.Look l) || shader == null) return;
         boolean bow = Poses.doing(e.getId(), "arrow") && Poses.progress(e.getId()) < 28.4F;
         hands(ps, e);
-        Flesh.himself(ps, getParentModel(), e, l);
+        Beasts.himself(ps, b, light, getParentModel(), e, l);
         if (l.flow() == Sorcerer.OFF && !bow && !l.jackpot() || Fx.cutIn() && Fx.caster == e.getId()) return;
         var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
         double far = cam.getPosition().distanceTo(e.position());
@@ -93,7 +92,7 @@ final class Flames extends RenderLayer<AbstractClientPlayer, PlayerModel<Abstrac
     /** What Limitless shapes between his hands before it is let go. */
     static final java.util.List<Held> HELD = new java.util.ArrayList<>();
 
-    private static Vector3f palm(PoseStack ps, ModelPart p, float side, float out) {
+    static Vector3f palm(PoseStack ps, ModelPart p, float side, float out) {
         ps.pushPose();
         p.translateAndRotate(ps);
         Bend.follow(ps, p);

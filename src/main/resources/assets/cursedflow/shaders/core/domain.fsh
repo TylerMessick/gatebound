@@ -26,10 +26,11 @@ uniform float Race;   // how far the train is, below 0 = none
 uniform float Scene;
 in vec2 uv;
 out vec4 fragColor;
+uniform sampler2D Sampler5;   // soft noise, ready made
 
 float h(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
 float h2(vec2 p) { return h(vec3(p, 7.7)); }
-float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+float n(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return texture(Sampler5, (i + f + .5) / 256.).r; }                   // the same soft noise as before, looked up instead of worked out
 float fb(vec2 p) { return n(p) * .5 + n(p * 2.03 + 3.) * .25 + n(p * 4.1 + 7.) * .125 + n(p * 8.3) * .0625; }
 
 vec3 rayAt(vec2 q, float d) { vec4 p = InvMat * vec4(q * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }

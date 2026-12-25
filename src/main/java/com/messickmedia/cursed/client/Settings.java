@@ -19,8 +19,34 @@ public final class Settings {
         SPEC = b.build();
     }
 
-    static boolean low() { return QUALITY.get() == Quality.LOW; }
-    static boolean high() { return QUALITY.get() == Quality.HIGH; }
+    private static final boolean SHOULDER = ModList.get().isLoaded("shouldersurfing");
+    /** How far below his choice it runs right now, because the machine cannot keep up. */
+    private static int down;
+    private static long last, held;
+    private static double slow = 10;
+
+    static boolean shoulder() { return SHOULDER; }
+
+    private static int level() { return Math.max(0, QUALITY.get().ordinal() - down); }
+    static boolean low() { return level() == 0; }
+    static boolean high() { return level() == 2; }
+
+    /** Called once a picture while something of ours is drawn. Steps down fast, comes back slowly, never above what he chose. */
+    static void pace() {
+        long now = System.nanoTime();
+        double ms = (now - last) / 1e6;
+        last = now;
+        if (ms > 250) return;                                                    // a pause, not a picture
+        slow += (ms - slow) * 0.06;
+        if (now - held < 1_500_000_000L) return;
+        if (slow > 24 && down < 2) {
+            down++;
+            held = now;
+        } else if (slow < 11 && down > 0 && now - held > 12_000_000_000L) {
+            down--;
+            held = now;
+        }
+    }
     static double shake() { return SHAKE.get(); }
 
     private static java.lang.reflect.Method inUse;

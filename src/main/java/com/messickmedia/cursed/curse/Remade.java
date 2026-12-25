@@ -41,6 +41,8 @@ public final class Remade extends PathfinderMob {
     }
 
     public LivingEntity owner() { return owner; }
+    /** Counts the blows, so they come from alternate sides. */
+    public int swings() { return entityData.get(SWING); }
     public int kind() { return entityData.get(KIND); }
 
     @Override

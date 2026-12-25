@@ -142,7 +142,7 @@ public final class Fx {
     // ---- souls
     /** A body that has lost hold of its shape. */
     record Warp(float start, float much, boolean own, int life) {}
-    record River(float start, Vec3 at, float yaw, float pitch, float len, int life) {}
+    record River(float start, Vec3 at, float yaw, float pitch, float len, int life, boolean horde) {}
 
     static final Map<Integer, Warp> WARPS = new HashMap<>();
     static final List<River> RIVERS = new ArrayList<>();
@@ -163,9 +163,12 @@ public final class Fx {
     static float now() { return ticks + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false); }
 
     /** A little over the shoulder while fighting, so he never hides what he hits. */
-    public static float shoulder() { return Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), sideO, side); }
+    public static float shoulder() {
+        if (Settings.shoulder()) return 0;                                       // another mod already carries the camera: two of them fight over it
+        return Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), sideO, side);
+    }
 
-    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || !ORBS.isEmpty() || !LENSES.isEmpty() || !CHAINS.isEmpty() || !DOORS.isEmpty() || !RIVERS.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
+    static boolean active() { return !SLASHES.isEmpty() || !RINGS.isEmpty() || !CUBES.isEmpty() || !SPARKS.isEmpty() || !FLASHES.isEmpty() || !CUTS.isEmpty() || !WEBS.isEmpty() || !BOLTS.isEmpty() || !BLASTS.isEmpty() || !ORBS.isEmpty() || !LENSES.isEmpty() || !CHAINS.isEmpty() || !DOORS.isEmpty() || domainTime() >= 0 || now() < frameUntil || kick > 0.01F; }
 
     static float domainTime() {
         float t = now() - domainStart;
@@ -299,7 +302,8 @@ public final class Fx {
             }
             case Net.BLINK -> LENSES.add(new Lens(5, ticks, at, null, 0.62F, q.n(), RND.nextInt(50)));
             case Net.WARP -> WARPS.put(q.id(), new Warp(ticks, q.a(), q.b() > 0, q.n()));
-            case Net.REPEL -> RIVERS.add(new River(ticks, at, q.a(), q.b(), q.c(), q.n()));
+            case Net.REPEL -> RIVERS.add(new River(ticks, at, q.a(), q.b(), q.c(), q.n(), q.color() == com.messickmedia.cursed.Manipulation.C_HORDE));
+            case Net.GATE, Net.SWARM, Net.SERPENT, Net.RELIC, Net.EAT, Net.VORTEX -> Beasts.cue(q, at, ticks);
             case Net.DOOR -> DOORS.add(new Door(ticks, at, q.a(), (int) q.b(), q.c(), q.n(), q.color()));
             case Net.VANISH -> GONE.put(q.id(), ticks + q.n());
             case Net.CHAIN -> CHAINS.put(q.id(), new Chain((int) q.a(), q.b() > 0, ticks + q.n()));
@@ -363,6 +367,7 @@ public final class Fx {
         }
         WARPS.values().removeIf(w -> ticks - w.start() > w.life());
         RIVERS.removeIf(w -> ticks - w.start() > w.life());
+        Beasts.tick(ticks);
         DOORS.removeIf(d -> ticks - d.start() > d.life() + 8);
         turn();
         if (tech.air() < 0 && me != null && !me.onGround() && !me.isInWater()) {              // down like a leaf, and he may steer it
@@ -402,6 +407,7 @@ public final class Fx {
         DOORS.clear();
         WARPS.clear();
         RIVERS.clear();
+        Beasts.clear();
         reel = null;
         Song.clear();
         GONE.clear();

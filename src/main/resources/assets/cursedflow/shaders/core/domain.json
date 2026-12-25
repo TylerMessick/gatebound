@@ -17,6 +17,9 @@
   },
   {
    "name": "Sampler3"
+  },
+  {
+   "name": "Sampler5"
   }
  ],
  "uniforms": [

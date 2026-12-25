@@ -30,7 +30,8 @@ public final class Curse extends Monster {
     /** Which attack is running: 0 none, 1 the plain one, 2 the big one. */
     private static final EntityDataAccessor<Byte> ACT = SynchedEntityData.defineId(Curse.class, EntityDataSerializers.BYTE);
     public int actAge = 99;                       // both sides count it from the change
-    private int wait;
+    private int wait, left, stray;
+    private net.minecraft.server.level.ServerPlayer owner;
 
     public Curse(EntityType<? extends Curse> t, Level l) {
         super(t, l);
@@ -40,6 +41,46 @@ public final class Curse extends Monster {
     public static AttributeSupplier.Builder attributes(double hp, double speed, double damage, double heavy) {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, hp).add(Attributes.MOVEMENT_SPEED, speed).add(Attributes.ATTACK_DAMAGE, damage).add(Attributes.KNOCKBACK_RESISTANCE, heavy).add(Attributes.FOLLOW_RANGE, 28).add(Attributes.STEP_HEIGHT, 1.1);
     }
+
+    /** From now on it is his, for so many ticks at a time. */
+    public void own(net.minecraft.server.level.ServerPlayer p, int ticks) {
+        owner = p;
+        left = ticks;
+        xpReward = 0;
+        targetSelector.removeAllGoals(g -> true);
+    }
+
+    public LivingEntity owner() { return owner; }
+
+    /** Goes for whoever is against him, and otherwise keeps close. */
+    private void serve() {
+        if (!owner.isAlive() || owner.hasDisconnected() || owner.level() != level()) {
+            discard();
+            return;
+        }
+        if (--left <= 0) {
+            com.messickmedia.cursed.Manipulation.back(owner, this);
+            return;
+        }
+        LivingEntity t = getTarget();
+        if (tickCount % 10 == 0 && act() == 0 && (t == null || !t.isAlive() || t.distanceTo(this) > 28 || tickCount % 60 == 0))
+            setTarget(level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(20, 8, 20), q -> Fight.enemy(owner, q)).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null));
+        if (getTarget() != null) return;
+        double far = distanceTo(owner);
+        if (far > 5 && tickCount % 8 == 0) getNavigation().moveTo(owner, 1.15);
+        stray = far > 26 ? stray + 1 : 0;
+        if (stray > 40) {
+            Vec3 f = Vec3.directionFromRotation(0, owner.getYRot());
+            teleportTo(owner.getX() - f.x * 2, owner.getY(), owner.getZ() - f.z * 2);
+            stray = 0;
+        }
+    }
+
+    @Override public boolean hurt(DamageSource by, float amount) { return !(owner != null && (by.getEntity() == owner || by.getEntity() instanceof Curse c && c.owner == owner)) && super.hurt(by, amount); }
+    @Override public boolean shouldBeSaved() { return owner == null && super.shouldBeSaved(); }
+    @Override protected boolean shouldDropLoot() { return owner == null && super.shouldDropLoot(); }
+    @Override protected boolean shouldDespawnInPeaceful() { return owner == null; }
+    @Override public boolean removeWhenFarAway(double d) { return owner == null && super.removeWhenFarAway(d); }
 
     public int kind() { return getType() == CursedFlow.WRETCH.get() ? 0 : getType() == CursedFlow.GAUNT.get() ? 1 : 2; }
     public int act() { return entityData.get(ACT); }
@@ -74,7 +115,8 @@ public final class Curse extends Monster {
     public void tick() {
         super.tick();
         actAge++;
-        if (level().isClientSide || act() == 0) return;
+        if (!level().isClientSide && owner != null && isAlive()) serve();
+        if (level().isClientSide || isRemoved() || act() == 0) return;
         if (Fight.held(this)) {                                                  // a blow breaks it off
             entityData.set(ACT, (byte) 0);
             wait = 16;
@@ -103,11 +145,15 @@ public final class Curse extends Monster {
         boolean big = act() == 2;
         double reach = kind() == 0 ? 1.9 : kind() == 1 ? big ? 4.4 : 3.1 : big ? 7 : 3;
         float dmg = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * (big ? 1.3F : 1);
-        for (LivingEntity t : l.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach, 1.2, reach), t -> !(t instanceof Curse) && t.isAlive())) {
+        for (LivingEntity t : l.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach, 1.2, reach), t -> owner != null ? Fight.enemy(owner, t) : (!(t instanceof Curse c) || c.owner != null) && t.isAlive())) {
             Vec3 d = t.position().subtract(position()).multiply(1, 0, 1);
             boolean all = kind() == 2 && big;
             if (d.length() - t.getBbWidth() / 2 > reach || !all && d.lengthSqr() > 1 && d.normalize().dot(f) < 0.45) continue;
             if (all && !t.onGround() && t.getY() - getY() > 0.7) continue;        // the wave runs along the floor
+            if (owner != null) {
+                Fight.byRemade(owner, this, t, dmg * 0.34F, big || kind() == 2);
+                continue;
+            }
             if (t.hurt(damageSources().mobAttack(this), dmg)) {
                 Vec3 v = d.normalize().scale(kind() == 2 ? 0.9 : 0.35).add(0, all ? 0.55 : 0.2, 0);
                 t.setDeltaMovement(v);

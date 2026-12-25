@@ -8,8 +8,9 @@ uniform vec2 Deep;   // of the projection; 0 = no soft end
 in vec2 u;
 in vec4 k;           // kind / 8, strength, seed, how far along
 out vec4 fragColor;
+uniform sampler2D Sampler5;   // soft noise, ready made
 float h(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
-float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
+float n(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return texture(Sampler5, (i + f + .5) / 256.).r; }                   // the same soft noise as before, looked up instead of worked out
 float fbm(vec2 p) { return n(p) * .54 + n(p * 2.03 + 17.) * .28 + n(p * 4.1 + 41.) * .18; }
 const float REACH = 4.;   // the quad is this many radii wide
 void main() {

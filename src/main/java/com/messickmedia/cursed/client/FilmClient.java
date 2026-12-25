@@ -42,6 +42,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.messickmedia.cursed.CursedFlow;
+import com.messickmedia.cursed.Manipulation;
 import com.messickmedia.cursed.Net;
 import com.messickmedia.cursed.Fight;
 import com.messickmedia.cursed.Move;
@@ -250,6 +251,34 @@ public final class FilmClient {
 
     private static void still(String n) { Screenshot.grab(Minecraft.getInstance().gameDirectory, n + ".png", Minecraft.getInstance().getMainRenderTarget(), c -> {}); }
 
+    private static int seen;
+    private static long since;
+
+    /** Real speed: how long a picture takes and how long the server thinks, with this going on. */
+    private static void perf(String name, int flow, boolean first, Set set, int cast) {
+        if (!PLAY.equals("perf")) return;
+        step(4, () -> {
+            rate(20);
+            view = null;
+            Minecraft.getInstance().options.setCameraType(first ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
+            server(p -> { place(p); p.setHealth(p.getMaxHealth()); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{30, 0}); set.up(p, Fight.data(p)); });
+        });
+        step(8, () -> { act(Net.FLOW, 0); Pipeline.off = name.endsWith("_off"); });
+        step(12, () -> act(Net.FLOW, flow));
+        step(20, () -> { if (cast >= 0) act(Net.TECH, cast); });
+        step(cast == 6 ? 70 : 14, () -> { seen = 0; since = System.nanoTime(); });
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            step(12, () -> still("perf_" + name + "_" + n));
+        }
+        step(12, () -> {
+            double ms = (System.nanoTime() - since) / 1e6 / Math.max(1, seen);
+            log(String.format("PERF %-16s %6.1f ms a picture (%d), server %.2f ms, camera %s", name, ms, seen, Minecraft.getInstance().getSingleplayerServer().getAverageTickTimeNanos() / 1e6, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(Minecraft.getInstance().player.position())));
+            Pipeline.off = false;
+        });
+        step(cast == 6 ? 260 : 10, () -> {});
+    }
+
     private static float plain, charged;
     private static volatile Vec3 step0 = Vec3.ZERO;
 
@@ -284,6 +313,7 @@ public final class FilmClient {
             });
         });
         step(160, () -> Minecraft.getInstance().options.hideGui = true);
+        int rules = next;
         film("ignite", FRONT, 0, (p, s) -> {}, 40, p -> ok(Fight.data(p).flow == 1, "flow on"), 4, (Runnable) () -> act(Net.FLOW, 1));
         film("fists", SIDE, 1, (p, s) -> wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.2, 0}), 66, p -> ok(lost() > 40, "five punches: " + lost()), clicks(3, 48));
         film("heavy", CLOSE, 1, (p, s) -> wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{3.2, 0}), 42, p -> ok(lost() > 15, "heavy: " + lost()), 3, (Runnable) () -> act(Net.HEAVY, 0));
@@ -298,6 +328,26 @@ public final class FilmClient {
         film("first_person", null, 1, (p, s) -> { wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{2.6, 0}); s.color = 0xB04CFF; s.dirty = true; }, 64, p -> ok(lost() > 30, "first person: " + lost()), clicks(3, 46));
         film("wretch", BACK, 1, (p, s) -> { s.color = 0x35E08A; s.dirty = true; wave(p, CursedFlow.WRETCH.get(), true, 16, new double[]{7, 0}, new double[]{8, 2}); }, 64, p -> ok(p.isAlive() && p.getHealth() < p.getMaxHealth(), "wretches bite and he lives: " + p.getHealth()));
         film("bellows", new double[]{-138, 4.6, 1.3, 2}, 0, (p, s) -> wave(p, CursedFlow.BELLOWS.get(), true, 110, new double[]{7, 0}), 90, p -> ok(p.getHealth() < p.getMaxHealth(), "bellows hits: " + p.getHealth()));
+        Set nobody = (p, s) -> { s.technique = Shrine.ID; s.eyes = false; s.jackpot = 0; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x3FA2FF; s.dirty = true; Fight.film(p); Tech.film(p); };
+        java.util.function.Function<String, Set> as = n -> (p, s) -> { nobody.up(p, s); s.technique = n; Fight.film(p); Tech.film(p); };
+        perf("nothing_off", 0, false, nobody, -1);
+        perf("nothing", 0, false, nobody, -1);
+        perf("fists", 1, false, nobody, -1);
+        perf("fists_off", 1, false, nobody, -1);
+        perf("full", 4, false, nobody, -1);
+        perf("full_first", 4, true, nobody, -1);
+        perf("fists_first", 1, true, nobody, -1);
+        perf("rough", 4, false, as.apply(Gamble.ID), -1);
+        perf("jackpot", 0, false, (p, s) -> { as.apply(Gamble.ID).up(p, s); s.jackpot = 5000; Fight.film(p); }, -1);
+        perf("max_blue", 0, false, (p, s) -> { as.apply(Limitless.ID).up(p, s); s.eyes = true; }, 1);
+        perf("infinity", 0, false, (p, s) -> { as.apply(Limitless.ID).up(p, s); s.eyes = true; }, 2);
+        perf("spirit_body", 0, false, (p, s) -> { as.apply(Idle.ID).up(p, s); s.form = 600; Fight.film(p); }, -1);
+        perf("souls", 0, false, as.apply(Idle.ID), 3);
+        perf("curses", 1, false, (p, s) -> { as.apply(Heaven.ID).up(p, s); double[][] q = new double[24][]; for (int i = 0; i < 24; i++) q[i] = new double[]{6 + i % 6 * 2, i / 6 * 3 - 5}; wave(p, CursedFlow.WRETCH.get(), true, 40, q); }, -1);
+        perf("shrine", 1, false, nobody, 6);
+        perf("void", 1, false, (p, s) -> { as.apply(Limitless.ID).up(p, s); s.eyes = true; }, 6);
+        perf("gamble", 1, false, as.apply(Gamble.ID), 6);
+        perf("palms", 1, false, as.apply(Idle.ID), 6);
         part = "shrine";
         Set shrine = (p, s) -> { s.technique = Shrine.ID; s.eyes = false; s.level = 70; s.output = 20; s.energy = s.max(); s.color = 0x3FA2FF; s.dirty = true; Tech.film(p); };
         double[] far = {-70, 5.2, 0.9, 3.4}, high = {-140, 5.6, 2.6, 2.6};
@@ -497,6 +547,37 @@ public final class FilmClient {
         step(6, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
         step(6, () -> { still("idle"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
         step(2, () -> server(p -> { place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
+        // ---- Cursed Spirit Manipulation
+        part = "geto";
+        Set geto = (p, s) -> { p.stopRiding(); s.technique = Manipulation.ID; s.eyes = false; s.jackpot = 0; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x7A4BD8; s.curses[0] = 3; s.curses[1] = 2; s.curses[2] = 1; s.drawn = false; s.dirty = true; Fight.film(p); Tech.film(p); };
+        film("swarm", new double[]{-128, 5.0, 1.3, 2.4}, 0, (p, s) -> { geto.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0}); }, 34, p -> ok(lost() > 15, "six bites: " + lost()), 3, (Runnable) () -> act(Net.TECH, Manipulation.SWARM));
+        film("worm", new double[]{-104, 7.4, 1.4, 4.2}, 0, (p, s) -> { geto.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{5, 0}, new double[]{8, 0}); }, 44, p -> ok(hurt() == 2 && lost() > 40, "through both of them: " + lost()), 3, (Runnable) () -> act(Net.TECH, Manipulation.WORM));
+        film("absorb", new double[]{-40, 3.6, 0.5, 1.0}, 0, (p, s) -> { geto.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 40, new double[]{4.4, 0}); wave.get(0).setHealth(8); }, 50, p -> ok(Fight.data(p).curses[1] == 3 && !wave.get(0).isAlive(), "swallowed: " + Fight.data(p).curses[1]), 3, (Runnable) () -> act(Net.TECH, Manipulation.ABSORB));
+        film("release", new double[]{-120, 8, 2.0, 4.0}, 0, (p, s) -> { geto.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 900, new double[]{10, 0}); }, 150, p -> ok(Manipulation.film(p, 0) == 3 && lost() > 20, "three of his, fighting for him: " + Manipulation.film(p, 0) + ", " + lost()), 3, (Runnable) () -> act(Net.TECH, Manipulation.RELEASE));
+        film("dragon", new double[]{-100, 12, 2.6, 7}, 0, (p, s) -> { geto.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{10, -0.9}, new double[]{11, 1.2}); }, 80, p -> ok(hurt() == 2 && lost() > 60, "the dragon takes both: " + lost()), 3, (Runnable) () -> act(Net.TECH, Manipulation.DRAGON));
+        film("uzumaki", new double[]{-112, 9, 2.0, 4.6}, 0, (p, s) -> { geto.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 900, new double[]{12, 0}); }, 96, p -> ok(lost() > 70 && Manipulation.film(p, 2) == 0 && Fight.data(p).drawn, "all of them at once: " + lost()), 1, (Runnable) () -> server(p -> turn(p, 0)), 4, (Runnable) () -> act(Net.TECH, Manipulation.UZUMAKI));
+        film("drawn", new double[]{-128, 7, 1.8, 1.0}, 0, (p, s) -> { geto.up(p, s); s.drawn = true; Tech.film(p); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{4, 0}, new double[]{-5, 2}, new double[]{2, -6}); }, 44, p -> ok(hurt() == 3 && !Fight.data(p).drawn, "the roar, once: " + lost()), 3, (Runnable) () -> act(Net.TECH, Manipulation.SWARM));
+        film("ray", new double[]{-60, 7, 1.6, 0.4}, 0, (p, s) -> { geto.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{30, 0}); }, 70, p -> { ok(p.getVehicle() instanceof com.messickmedia.cursed.curse.Ray, "it carries him"); p.stopRiding(); }, 3, (Runnable) () -> act(Net.TECH, Manipulation.RAY));
+        step(4, () -> {
+            rate(20);
+            view = null;
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            server(p -> { place(p); geto.up(p, Fight.data(p)); Fight.data(p).level = 10; wave(p, CursedFlow.GAUNT.get(), false, 100, new double[]{5, 0}); });
+        });
+        step(5, () -> act(Net.TECH, Manipulation.ABSORB));
+        step(40, () -> server(p -> {
+            ok(wave.get(0).isAlive() && Fight.data(p).curses[1] == 2, "a strong one refuses until it is beaten");
+            wave.get(0).hurt(p.damageSources().playerAttack(p), 9999);
+            ok(Manipulation.film(p, 1) == 1, "beaten, it leaves an orb");
+        }));
+        step(10, () -> act(Net.TECH, Manipulation.ABSORB));
+        step(40, () -> server(p -> ok(Fight.data(p).curses[1] == 3 && Manipulation.film(p, 1) == 0, "and the orb is his")));
+        step(12, () -> act(Net.TECH, Manipulation.RELEASE));
+        step(80, () -> act(Net.TECH, Manipulation.RELEASE));
+        step(30, () -> server(p -> ok(Manipulation.film(p, 0) == 0 && Manipulation.film(p, 2) == 7, "called back, none lost: " + Manipulation.film(p, 2))));
+        step(6, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
+        step(6, () -> { still("geto"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
+        step(2, () -> server(p -> { place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
         // ---- what cannot be seen
         step(4, () -> {
             rate(20);
@@ -591,6 +672,7 @@ public final class FilmClient {
 
     @SubscribeEvent
     public static void onFrame(RenderFrameEvent.Post e) {
+        seen++;
         if (!ON || !rolling || DISK.isShutdown()) return;
         float t = Fx.now();
         if (Math.abs(t - lastShot) < 0.28F) return;

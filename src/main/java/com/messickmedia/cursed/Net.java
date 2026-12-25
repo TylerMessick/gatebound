@@ -14,7 +14,7 @@ public final class Net {
 
     /** SLASH a roll b size c yaw n life. RING a radius n life. SHAKE a. BURST a power n cubes. FRAME a ticks n dark. STOP id n ticks.
      *  SPARK a size n style (0 blow, 1 the late one, 2 dying curse). FLASH a size. */
-    public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7, WEB = 8, BLAST = 9, DOMAIN = 10, RIPPLE = 11, BLINK = 12, VANISH = 13, CHAIN = 14, DOOR = 15, WARP = 16, REPEL = 17;
+    public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7, WEB = 8, BLAST = 9, DOMAIN = 10, RIPPLE = 11, BLINK = 12, VANISH = 13, CHAIN = 14, DOOR = 15, WARP = 16, REPEL = 17, GATE = 18, SWARM = 19, SERPENT = 20, RELIC = 21, EAT = 22, VORTEX = 23;
     public static final int STRIKE = 0, HEAVY = 1, LAUNCH = 2, DASH = 3, STEP = 4, BLOCK = 5, FLOW = 6, SPEND = 7, TECH = 8;
 
     public record Cue(int kind, int id, double x, double y, double z, float a, float b, float c, int n, int color) implements CustomPacketPayload {
@@ -79,8 +79,8 @@ public final class Net {
     /** What his technique can do right now. */
     public record Tech(int kit, int[] left, int[] full, int shut, int burnt, int chant, boolean infinity, int air, int jackpot, int souls) implements CustomPacketPayload {
         public static final Type<Tech> TYPE = new Type<>(CursedFlow.id("tech"));
-        public static final StreamCodec<FriendlyByteBuf, Tech> CODEC = StreamCodec.of((b, q) -> { b.writeByte(q.kit); b.writeVarIntArray(q.left); b.writeVarIntArray(q.full); b.writeByte(q.shut); b.writeVarInt(q.burnt); b.writeVarInt(q.chant); b.writeBoolean(q.infinity); b.writeShort(q.air); b.writeVarInt(q.jackpot); b.writeByte(q.souls); },
-                b -> new Tech(b.readByte(), b.readVarIntArray(), b.readVarIntArray(), b.readByte(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readShort(), b.readVarInt(), b.readByte()));
+        public static final StreamCodec<FriendlyByteBuf, Tech> CODEC = StreamCodec.of((b, q) -> { b.writeByte(q.kit); b.writeVarIntArray(q.left); b.writeVarIntArray(q.full); b.writeByte(q.shut); b.writeVarInt(q.burnt); b.writeVarInt(q.chant); b.writeBoolean(q.infinity); b.writeShort(q.air); b.writeVarInt(q.jackpot); b.writeVarInt(q.souls); },
+                b -> new Tech(b.readByte(), b.readVarIntArray(), b.readVarIntArray(), b.readByte(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readShort(), b.readVarInt(), b.readVarInt()));
 
         public Kit moves() { return kit < 0 ? null : Kit.values()[kit]; }
 
@@ -113,7 +113,7 @@ public final class Net {
     }
 
     static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("5");
+        var r = e.registrar("6");
         r.playToClient(Cue.TYPE, Cue.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.cue(q)));
         r.playToClient(Pose.TYPE, Pose.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.pose(q)));
         r.playToClient(Look.TYPE, Look.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.look(q)));

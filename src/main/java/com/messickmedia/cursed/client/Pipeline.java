@@ -32,6 +32,28 @@ final class Pipeline {
     private static TextureTarget ground, seen, mirror;                       // only there while a domain is open
     private static int w, h, dw, dh;
 
+    /** For measuring: nothing of this is drawn. */
+    static boolean off;
+    private static int noise = -1;
+
+    /** One small picture of soft noise that all the shaders read. Green is red again, moved, so two slices come in one look. */
+    private static void noise() {
+        if (noise < 0) {
+            var r = new java.util.Random(11);
+            byte[] v = new byte[65536];
+            r.nextBytes(v);
+            var img = new com.mojang.blaze3d.platform.NativeImage(256, 256, false);
+            for (int y = 0; y < 256; y++) for (int x = 0; x < 256; x++) img.setPixelRGBA(x, y, 0xFF000000 | (v[(y + 17 & 255) * 256 + (x + 37 & 255)] & 255) << 8 | v[y * 256 + x] & 255);
+            var t = new net.minecraft.client.renderer.texture.DynamicTexture(img);
+            t.setFilter(true, false);
+            t.bind();
+            GlStateManager._texParameter(3553, 10242, 10497);
+            GlStateManager._texParameter(3553, 10243, 10497);
+            noise = t.getId();
+        }
+        RenderSystem.setShaderTexture(5, noise);
+    }
+
     private static void size(RenderTarget main) {
         if (copy != null && w == main.width && h == main.height) return;
         if (copy != null) for (TextureTarget t : new TextureTarget[]{copy, a1, a2, b1, b2}) t.destroyBuffers();
@@ -114,7 +136,9 @@ final class Pipeline {
     }
 
     static void render(Matrix4f view, Matrix4f proj, Camera camera) {
-        if (!Fx.active() && !Flames.any() && Flesh.SHAPES.isEmpty() && Flames.HELD.isEmpty() || blade == null || grade == null) return;
+        if (!Fx.active() && !Flames.any() && Flames.HELD.isEmpty() || blade == null || grade == null || off) return;
+        noise();
+        Settings.pace();
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         float now = Fx.now();
         Vec3 cam = camera.getPosition();
@@ -197,8 +221,6 @@ final class Pipeline {
         main.bindWrite(true);
         if (!cut) {
             cubes(view, proj, cam, now, r);
-            Flesh.rivers(cam, now);
-            Flesh.pour(view, proj, now);
             if (Flames.any() && Flames.shader != null) {
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(1, 771, 1, 771);

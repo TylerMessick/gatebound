@@ -1,87 +1,17 @@
 package com.messickmedia.cursed.client;
 
-import java.io.InputStreamReader;
-import java.util.HashMap;
-import java.util.Map;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import net.minecraft.client.model.HierarchicalModel;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-import com.messickmedia.cursed.CursedFlow;
 import com.messickmedia.cursed.curse.Curse;
 
-/** The curses' bodies, built from the same file their textures were painted from, and moved by hand. */
-final class CurseModel extends HierarchicalModel<Curse> {
-    private final ModelPart root;
-    private final Map<String, ModelPart> p = new HashMap<>();
+/** The three wild curses, moved by hand. */
+final class CurseModel extends BoxModel<Curse> {
     private final int kind;
 
-    static ModelLayerLocation layer(String n) { return new ModelLayerLocation(CursedFlow.id(n), "main"); }
-
-    static LayerDefinition build(String n) {
-        MeshDefinition m = new MeshDefinition();
-        Map<String, PartDefinition> made = new HashMap<>();
-        made.put("", m.getRoot());
-        try (var in = new InputStreamReader(CurseModel.class.getResourceAsStream("/assets/cursedflow/curses/" + n + ".json"))) {
-            JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
-            for (var e : o.getAsJsonArray("parts")) {
-                JsonObject q = e.getAsJsonObject();
-                CubeListBuilder c = CubeListBuilder.create();
-                for (var b : q.getAsJsonArray("boxes")) {
-                    float[] v = floats(b.getAsJsonArray());
-                    c.texOffs((int) v[0], (int) v[1]).addBox(v[2], v[3], v[4], v[5], v[6], v[7]);
-                }
-                float[] a = floats(q.getAsJsonArray("at")), r = floats(q.getAsJsonArray("turn"));
-                made.put(q.get("name").getAsString(), made.get(q.get("parent").getAsString()).addOrReplaceChild(q.get("name").getAsString(), c, PartPose.offsetAndRotation(a[0], a[1], a[2], r[0] * Mth.DEG_TO_RAD, r[1] * Mth.DEG_TO_RAD, r[2] * Mth.DEG_TO_RAD)));
-            }
-            return LayerDefinition.create(m, o.get("size").getAsInt(), o.get("size").getAsInt());
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
-        }
-    }
-
-    private static float[] floats(JsonArray a) {
-        float[] f = new float[a.size()];
-        for (int i = 0; i < f.length; i++) f[i] = a.get(i).getAsFloat();
-        return f;
-    }
-
     CurseModel(ModelPart root, String n) {
-        this.root = root;
+        super(root, n);
         kind = n.equals("wretch") ? 0 : n.equals("gaunt") ? 1 : 2;
-        try (var in = new InputStreamReader(CurseModel.class.getResourceAsStream("/assets/cursedflow/curses/" + n + ".json"))) {
-            for (var e : JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("parts")) {
-                JsonObject q = e.getAsJsonObject();
-                String parent = q.get("parent").getAsString(), name = q.get("name").getAsString();
-                p.put(name, (parent.isEmpty() ? root : p.get(parent)).getChild(name));
-            }
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
-        }
-    }
-
-    @Override public ModelPart root() { return root; }
-
-    private void add(String n, float x, float y, float z) {
-        ModelPart q = p.get(n);
-        q.xRot += x * Mth.DEG_TO_RAD;
-        q.yRot += y * Mth.DEG_TO_RAD;
-        q.zRot += z * Mth.DEG_TO_RAD;
-    }
-
-    private static float in(float t, float a, float b) {
-        float u = Mth.clamp((t - a) / (b - a), 0, 1);
-        return u * u * (3 - 2 * u);
     }
 
     @Override

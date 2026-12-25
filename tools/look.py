@@ -2,12 +2,13 @@
 import sys, moderngl, numpy as np
 from PIL import Image
 S='/home/claude/cursed/src/main/resources/assets/cursedflow/shaders/core/'
-c=moderngl.create_standalone_context(backend='egl'); what,out=sys.argv[1:3]; T=float(sys.argv[3]) if len(sys.argv)>3 else 3.3
+c=moderngl.create_standalone_context(backend='egl'); _r=np.random.default_rng(11).integers(0,256,(256,256),dtype=np.uint8); NOISE=c.texture((256,256),4,np.dstack([_r,np.roll(np.roll(_r,-17,0),-37,1),_r,np.full_like(_r,255)]).tobytes()); NOISE.filter=(moderngl.LINEAR,)*2; NOISE.use(5); what,out=sys.argv[1:3]; T=float(sys.argv[3]) if len(sys.argv)>3 else 3.3
 if what=='orb':
     W,H=1280,340
     y,x=np.mgrid[0:H,0:W]; g=(((x//20+y//20)%2)*26+70+y*.2).astype('u1'); bg=np.dstack([g*0.8,g,g*0.75]).astype('u1')
     t=c.texture((W,H),3,bg.tobytes()); fbo=c.simple_framebuffer((W,H),4); fbo.use()
     p=c.program(vertex_shader=open(S+'orb.vsh').read(),fragment_shader=open(S+'orb.fsh').read())
+    if 'Sampler5' in p: p['Sampler5'].value=5
     c.clear(); fbo.color_attachments[0].write(np.dstack([bg,np.full((H,W),255,'u1')]).tobytes()) if hasattr(fbo.color_attachments[0],'write') else None
     I=np.eye(4,dtype='f4').tobytes()
     for n in('ModelViewMat','ProjMat'): p[n].write(I)
@@ -21,7 +22,7 @@ if what=='orb':
     vb=c.buffer(np.array(v,'f4').tobytes()); c.vertex_array(p,[(vb,'3f 2f 4f','Position','UV0','Color')]).render()
 elif what=='flame':
     W,H=900,420; fbo=c.simple_framebuffer((W,H),4); fbo.use(); c.clear(.32,.38,.34)
-    p=c.program(vertex_shader='#version 150\nin vec2 P; in vec2 U; in vec4 C; out vec2 u; out vec4 k; void main(){u=U;k=C;gl_Position=vec4(P,0,1);}',fragment_shader=open(S+'flame.fsh').read()); p['GameTime'].value=T/60
+    p=c.program(vertex_shader='#version 150\nin vec2 P; in vec2 U; in vec4 C; out vec2 u; out vec4 k; void main(){u=U;k=C;gl_Position=vec4(P,0,1);}',fragment_shader=open(S+'flame.fsh').read()); p['Sampler5'].value=5; p['GameTime'].value=T/60
     c.enable(moderngl.BLEND); c.blend_func=moderngl.ONE,moderngl.ONE_MINUS_SRC_ALPHA; v=[]
     for i,(s,col) in enumerate(((7,(.3,.65,1)),(307,(.3,.65,1)),(320,(1,.35,.3)),(333,(.4,1,.5)))):
         x0=-.95+i*.48; x1=x0+.44
@@ -31,6 +32,7 @@ elif what=='flesh':
     import math
     W,H=1400,560; fbo=c.framebuffer(c.renderbuffer((W,H),4),c.depth_renderbuffer((W,H))); fbo.use(); c.clear(.42,.50,.60); c.enable(moderngl.DEPTH_TEST)
     p=c.program(vertex_shader=open(S+'flesh.vsh').read(),fragment_shader=open(S+'flesh.fsh').read())
+    if 'Sampler5' in p: p['Sampler5'].value=5
     f=1/math.tan(math.radians(25)); n_,f_=.05,100; P=np.array([[f*H/W,0,0,0],[0,f,0,0],[0,0,-(f_+n_)/(f_-n_),-2*f_*n_/(f_-n_)],[0,0,-1,0]])
     def sett(k,v):
         if k in p: p[k].value=v
@@ -59,6 +61,7 @@ in vec2 q; void main(){ vec3 d=normalize(vec3(q.x*1.35*1.77*.55+DX,q.y*.75+.12,-
     src=re.sub(r'^in vec2 (?!q)\w+;.*$','',src,flags=re.M) if False else src
     vs='#version 150\nin vec2 P; out vec2 q; out vec2 uv; out vec2 texCoord; void main(){q=P;uv=P*.5+.5;texCoord=uv;gl_Position=vec4(P,0,1);}'
     p=c.program(vertex_shader=vs,fragment_shader=src)
+    if 'Sampler5' in p: p['Sampler5'].value=5
     for n,val in(('Time',T),('Cam',(0,2.6,7.)),('Kind',K),('Reels',(6.,6.,2.3)),('Blur',(0,0,.5)),('Lamp',(1.,.62,.15)),('Heat',.6),('Race',.62),('Scene',4.),('Wake',.3)):
         if n in p:p[n].value=val
     print([n for n in p])

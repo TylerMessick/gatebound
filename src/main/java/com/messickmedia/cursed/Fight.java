@@ -83,6 +83,15 @@ public final class Fight {
         snd(p.serverLevel(), at, big ? "hit_heavy" : "hit", 0.9, 0.9 + p.getRandom().nextFloat() * 0.2);
     }
 
+    /** Takes energy for something that goes on. False when there is none left. */
+    public static boolean fuel(ServerPlayer p, float amount) {
+        if (p.isCreative()) return true;
+        Sorcerer s = data(p);
+        s.energy = Math.max(0, s.energy - amount * s.waste());
+        s.dirty = true;
+        return s.energy > 0;
+    }
+
     static void in(int ticks, Runnable r) { TASKS.add(new Task(ticks, r)); }
 
     static void snd(ServerLevel l, Vec3 at, String name, double vol, double pitch) {
@@ -90,7 +99,7 @@ public final class Fight {
         l.playSound(null, at.x, at.y, at.z, CursedFlow.sound(name), SoundSource.PLAYERS, (float) vol, (float) pitch); }
 
     static boolean foe(LivingEntity p, LivingEntity t) {
-        if (t instanceof com.messickmedia.cursed.curse.Remade m && m.owner() == p) return false;
+        if (t instanceof com.messickmedia.cursed.curse.Remade m && m.owner() == p || t instanceof Curse c && c.owner() == p || t instanceof com.messickmedia.cursed.curse.Ray) return false;
         if (t == p || !t.isAlive() || t.isSpectator() || t instanceof AbstractVillager || t instanceof TamableAnimal a && a.isTame()) return false;
         return !(t instanceof Player q) || !q.isCreative() && (!(p instanceof Player me) || me.canHarmPlayer(q));
     }
@@ -514,6 +523,7 @@ public final class Fight {
         if (!(e.getSource().getEntity() instanceof ServerPlayer p) || !(e.getEntity() instanceof Enemy)) return;
         LivingEntity t = e.getEntity();
         Idle.took(p, t);
+        Manipulation.died(p, t);
         Sorcerer s = data(p);
         if (!s.gain((int) Math.ceil(t.getMaxHealth() * (t instanceof Curse ? 1.4 : 0.5)))) return;
         body(p, s);
