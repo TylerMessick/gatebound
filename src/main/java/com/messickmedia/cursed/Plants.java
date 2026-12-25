@@ -40,6 +40,7 @@ public final class Plants {
     private static final class Bud { ServerPlayer owner; long until, next; int many; }
 
     private static final Map<LivingEntity, Bud> LATCHED = new WeakHashMap<>();
+    private static final Map<Mob, Long> CALM = new WeakHashMap<>();
     private static final Map<UUID, Long> HIDDEN = new HashMap<>();
 
     public static boolean has(ServerPlayer p) { return ID.equals(Fight.data(p).technique); }
@@ -206,6 +207,7 @@ public final class Plants {
             q.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 24, 1, false, false));
             q.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 24, 2, false, false));
             if (q instanceof Mob m) {
+                CALM.put(m, m.level().getGameTime() + 24);
                 m.setTarget(null);
                 m.getNavigation().stop();
             }
@@ -324,6 +326,9 @@ public final class Plants {
     /** Hard as old wood, and it burns like it. */
     static float feels(ServerPlayer p, DamageSource by) { return !has(p) ? 1 : by.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) ? 1.45F : 0.84F; }
 
+    /** It has forgotten who it was after. */
+    static boolean calmed(LivingEntity m) { return CALM.getOrDefault(m, 0L) > m.level().getGameTime(); }
+
     static void leave(ServerPlayer p) {
         HIDDEN.remove(p.getUUID());
         LATCHED.values().removeIf(b -> b.owner == p);
@@ -331,6 +336,7 @@ public final class Plants {
 
     static void clear() {
         LATCHED.clear();
+        CALM.clear();
         HIDDEN.clear();
     }
 

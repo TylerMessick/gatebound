@@ -166,7 +166,10 @@ public final class Shade extends PathfinderMob {
         }
         if (t == null) {
             if (wild()) { if (++alone > 200) sink(); }                                               // the ritual has nobody left in it
-            else if (distanceTo(owner) > 5 && tickCount % 6 == 0) getNavigation().moveTo(owner, 1);
+            else if (kind() == RIKA) {                                                               // at his side, a little behind, never between him and what he looks at
+                Vec3 f = Vec3.directionFromRotation(0, owner.getYRot()), w = owner.position().subtract(f.scale(0.9)).add(new Vec3(f.z, 0, -f.x).scale(2.8));
+                if (tickCount % 6 == 0 && distanceToSqr(w) > 2.2) getNavigation().moveTo(w.x, w.y, w.z, 1.1);
+            } else if (distanceTo(owner) > 5 && tickCount % 6 == 0) getNavigation().moveTo(owner, 1);
             if (!wild() && distanceTo(owner) > 30) teleportTo(owner.getX(), owner.getY(), owner.getZ());
             return;
         }

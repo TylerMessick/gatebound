@@ -143,7 +143,8 @@ final class Grove {
             float w = i * 2.39996F, r = a.b() * Mth.sqrt((i + 0.5F) / n), up = ss(r * 1.1F + h(i) * 4, r * 1.1F + 8 + h(i) * 4, t) * (1 - ss(a.life() - 14 - 8 * h(i + 7), a.life() - 4 * h(i + 7), t));
             if (up < 0.03F) continue;
             double x = a.at().x + Mth.cos(w) * r, z = a.at().z + Mth.sin(w) * r;
-            float size = (0.85F + 0.75F * h(i + 3)) * up, pop = t < r * 1.1F + 14 ? 1 + 0.25F * Mth.sin(up * Mth.PI) : 1, sway = Mth.sin(t * 0.09F + (float) x * 0.7F + (float) z * 0.5F) * 9;
+            float size = (0.85F + 0.75F * h(i + 3)) * up * ss(1.4F, 3.6F, (float) Math.hypot(x - cam.x, z - cam.z)), pop = t < r * 1.1F + 14 ? 1 + 0.25F * Mth.sin(up * Mth.PI) : 1, sway = Mth.sin(t * 0.09F + (float) x * 0.7F + (float) z * 0.5F) * 9;
+            if (size < 0.05F) continue;
             piece(ps, b, cam, k, KIND[(int) (h(i + 21) * 3)], new Vec3(x, floor(x, z, a.at().y), z), h(i + 11) * 90, sway, sway * 0.5F, size, size * pop, size, light, -1, false);
         }
         int m = Settings.low() ? 10 : 34;

@@ -271,7 +271,7 @@ public final class Vow {
         busy(p, st, 34);
         st.guarded = Math.max(st.guarded, l.getGameTime() + 34);
         Net.pose(p, "vowring");
-        Vec3 f = Tech.flat(p.getYRot()), at = Tech.ground(l, p.position().subtract(f.scale(2.6)));
+        Vec3 f = Tech.flat(p.getYRot()), at = Tech.ground(l, p.position().subtract(f.scale(0.9)).add(new Vec3(f.z, 0, -f.x).scale(2.8)));
         Fight.snd(l, p.position(), "vow", 1.4, 0.7);
         Fight.in(12, () -> {
             if (!p.isAlive()) return;

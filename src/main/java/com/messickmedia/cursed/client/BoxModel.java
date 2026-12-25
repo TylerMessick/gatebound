@@ -58,7 +58,10 @@ abstract class BoxModel<E extends Entity> extends HierarchicalModel<E> {
             CubeListBuilder c = CubeListBuilder.create();
             for (var b : q.getAsJsonArray("boxes")) {
                 float[] v = floats(b.getAsJsonArray());
-                c.texOffs((int) v[0], (int) v[1]).addBox(v[2], v[3], v[4], v[5], v[6], v[7]);
+                c.texOffs((int) v[0], (int) v[1]);
+                var flat = v[7] == 0 ? net.minecraft.core.Direction.NORTH : v[5] == 0 ? net.minecraft.core.Direction.WEST : v[6] == 0 ? net.minecraft.core.Direction.UP : null;
+                if (flat == null) c.addBox(v[2], v[3], v[4], v[5], v[6], v[7]);
+                else c.addBox(v[2], v[3], v[4], v[5], v[6], v[7], java.util.Set.of(flat));                  // a sheet has one side, or its two sides fight over the same pixels
             }
             float[] a = floats(q.getAsJsonArray("at")), r = floats(q.getAsJsonArray("turn"));
             made.put(q.get("name").getAsString(), made.get(q.get("parent").getAsString()).addOrReplaceChild(q.get("name").getAsString(), c, PartPose.offsetAndRotation(a[0], a[1], a[2], r[0] * Mth.DEG_TO_RAD, r[1] * Mth.DEG_TO_RAD, r[2] * Mth.DEG_TO_RAD)));
@@ -130,6 +133,9 @@ abstract class BoxModel<E extends Entity> extends HierarchicalModel<E> {
             q.render(ps, b.getBuffer(skin), light, OverlayTexture.NO_OVERLAY, color);
             if (lit) q.render(ps, b.getBuffer(glow), 15728880, OverlayTexture.NO_OVERLAY, -1);
         }
+
+        /** Light only: it adds to what is behind it and hides nothing. */
+        void shine(String part, PoseStack ps, MultiBufferSource b, int color) { p.get(part).render(ps, b.getBuffer(glow), 15728880, OverlayTexture.NO_OVERLAY, color); }
 
         void flush(MultiBufferSource.BufferSource b) {
             b.endBatch(skin);

@@ -523,6 +523,9 @@ public final class Fight {
     }
 
     @SubscribeEvent
+    public void onTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent e) { if (e.getNewAboutToBeSetTarget() != null && Plants.calmed(e.getEntity())) e.setCanceled(true); }
+
+    @SubscribeEvent
     public void onHeal(net.neoforged.neoforge.event.entity.living.LivingHealEvent e) { if (Heaven.wounded(e.getEntity())) e.setCanceled(true); }
 
     @SubscribeEvent

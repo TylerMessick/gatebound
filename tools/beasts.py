@@ -70,7 +70,7 @@ def paint(mat, side, w, h, rng):
         a, b, al = dict(lightw=((255, 250, 252), (255, 236, 244), 235), lightp=((255, 120, 178), (226, 70, 150), 120), lightg=((255, 226, 120), (240, 180, 60), 120), ice=((214, 240, 255), (150, 196, 236), 150))[mat]; v = rng.random((h, w))
         for y in range(h):
             for x in range(w):
-                e = mat == 'ice' and (x in (0, w - 1) or y in (0, h - 1) or x == y or x + y == w); img[y, x] = (*(a if e or v[y, x] < .55 else b), 235 if e else al); glow[y, x] = (*[int(c * (.9 if mat == 'lightw' else .30)) for c in (a if e else b)], 255)
+                e = mat == 'ice' and (x in (0, w - 1) or y in (0, h - 1) or x == y or x + y == w); img[y, x] = (*(a if e or v[y, x] < .55 else b), 235 if e else al); glow[y, x] = (*[int(c * (.9 if mat == 'lightw' else .30 if mat == 'ice' else .42)) for c in (a if e else b)], 255)
         return img, glow
     if mat == 'veil':                                                       # lace: thin, patterned, torn along the hem
         for x in range(w):

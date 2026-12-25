@@ -38,7 +38,8 @@ final class Vows {
     static void piece(PoseStack ps, MultiBufferSource b, Vec3 cam, BoxModel.Kit k, String part, Vec3 p, float yaw, float pitch, float roll, float sx, float sy, float sz, int light, int color, boolean lit) {
         Beasts.stand(ps, p.x - cam.x, p.y - cam.y, p.z - cam.z, yaw, pitch, roll, 1);
         ps.scale(sx, sy, sz);
-        k.draw(part, ps, b, light, color, lit);
+        if (part.equals("pink") || part.equals("gold")) k.shine(part, ps, b, -1);
+        else k.draw(part, ps, b, light, color, lit);
         ps.popPose();
     }
 
@@ -200,9 +201,14 @@ final class Vows {
         float step = (float) far / n;
         for (int i = 0; i < n; i++) {
             Vec3 p = a.add(d.scale((i + 0.5) * step));
-            float w = wide * (0.90F + 0.14F * Mth.sin(i * 1.3F - t * 1.5F)) * Math.min(1, 0.45F + i * 0.2F);
-            piece(ps, b, cam, k, "core", p, yaw, pitch, 0, w * 0.52F, w * 0.52F, step * 1.01F, 15728880, -1, false);
-            piece(ps, b, cam, k, skin, p, yaw, pitch, i * 22.5F - t * 9, w, w, step * 0.86F, 15728880, -1, true);
+            float in = Math.min(1, 0.35F + i * 0.22F), w = wide * in * (0.94F + 0.09F * Mth.sin(i * 0.9F - t * 1.7F));
+            piece(ps, b, cam, k, "core", p, yaw, pitch, 0, w * 0.30F, w * 0.30F, step, 15728880, -1, false);
+            piece(ps, b, cam, k, skin, p, yaw, pitch, t * 5, w * 0.50F, w * 0.50F, step, 15728880, -1, true);
+            piece(ps, b, cam, k, skin, p, yaw, pitch, 45 - t * 4, w * 0.74F, w * 0.74F, step, 15728880, -1, true);
+            piece(ps, b, cam, k, skin, p, yaw, pitch, t * 3, w, w, step, 15728880, -1, true);
+            float g = i * 2.4F + t * 0.8F;                                                          // splinters of it, running along
+            Vec3 o = Vec3.directionFromRotation(pitch - 90, yaw).scale(Mth.sin(g) * w * 0.62).add(new Vec3(-d.z, 0, d.x).scale(Mth.cos(g) * w * 0.62));
+            piece(ps, b, cam, k, "core", p.add(o).add(d.scale(Mth.frac(t * 0.37F + h(i)) * step)), yaw, pitch, 0, 0.05F, 0.05F, 0.5F + 0.5F * h(i + 3), 15728880, -1, false);
         }
         Vec3 end = a.add(d.scale(far));
         for (int i = 0; i < (Settings.low() ? 5 : 12); i++) {
@@ -218,8 +224,8 @@ final class Vows {
         BoxModel.Kit k = BoxModel.Kit.of("light");
         k.rest();
         float g = ss(2, over, t), z = size * (0.25F + 0.75F * g) * (1 + 0.07F * Mth.sin(t * 2.1F));
-        piece(ps, b, cam, k, core, c, t * 9, t * 6, 0, z * 0.6F, z * 0.6F, z * 0.6F, 15728880, -1, false);
-        piece(ps, b, cam, k, skin, c, -t * 7, t * 11, 20, z, z, z, 15728880, -1, true);
+        piece(ps, b, cam, k, core, c, t * 9, t * 6, 0, z * 0.42F, z * 0.42F, z * 0.42F, 15728880, -1, false);
+        for (int i = 0; i < 3; i++) piece(ps, b, cam, k, skin, c, -t * 7 + i * 30, t * 11 + i * 20, 20, z * (0.65F + 0.3F * i), z * (0.65F + 0.3F * i), z * (0.65F + 0.3F * i), 15728880, -1, true);
         int n = Settings.low() ? 12 : 30;
         for (int i = 0; i < n; i++) {
             float u = Mth.frac(i * 0.618F + t * 0.075F), w = i * 2.4F + u * 2, r = 3.0F * (1 - u) * (1 - u), q = 0.10F * Mth.sin(u * Mth.PI) * g;
@@ -281,6 +287,7 @@ final class Vows {
             float w = i * 2.39996F, r = 2.4F + (a.b - 3.4F) * Mth.sqrt((i + 0.5F) / n), up = ss(r * 0.7F, r * 0.7F + 5, t) * (1 - ss(a.life - 12, a.life, t));
             if (up < 0.02F) continue;
             double x = a.at.x + Mth.cos(w) * r, z = a.at.z + Mth.sin(w) * r;
+            if (Math.hypot(x - cam.x, z - cam.z) < 1.6) continue;
             float over = up < 1 && t < 40 ? 0.25F * Mth.sin(up * Mth.PI) : 0;
             piece(ps, b, cam, k, "grave", new Vec3(x, a.at.y - 1.6 * (1 - up) + over, z), h(i) * 360, (h(i + 40) - 0.5F) * 34, (h(i + 80) - 0.5F) * 30, 1.25F, 1.25F, 1.25F, light, -1, false);
         }
