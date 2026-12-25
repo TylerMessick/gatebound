@@ -170,6 +170,9 @@ public final class Heaven {
     /** The air breaking in front of him. */
     private static void sonic(ServerPlayer p, Vec3 at, Vec3 d, int life) { Net.cue(p.serverLevel(), Net.RIPPLE, p.getId(), at, d.x, d.y, d.z, life, 0xFFFFFF); }
 
+    /** The air he has gone through, drawn out into threads. */
+    private static void trail(ServerPlayer p, Vec3 at, Vec3 d, double far) { Vow.act(p.serverLevel(), Vow.B_TRAIL, at, Math.toDegrees(Math.atan2(-d.x, d.z)), Math.toDegrees(-Math.asin(Math.max(-1, Math.min(1, d.y)))), far, 13, 0); }
+
     /** A cut in the air: black, with white lips. */
     static void line(ServerLevel l, Vec3 at, float yaw, double roll, double len, double width, int life) {
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(l, null, at.x, at.y, at.z, 96, new Net.Cut(at.x, at.y, at.z, yaw, 0, (float) roll, (float) len, (float) width, 0, life, 0xD8E2F0));
@@ -186,6 +189,7 @@ public final class Heaven {
         Fight.snd(l, p.position(), "dash", 1, 1.15);
         Fight.ground(l, p.position(), 14, 0.9);
         sonic(p, p.position().add(0, 1, 0), d.normalize(), 10);
+        trail(p, p.position().add(0, 1, 0), d.normalize(), far + 1.5);
         for (int i = 1; i <= 4; i++) Fight.in(i, () -> push(p, d.normalize().scale(far / 4 * 1.05).add(0, 0.03, 0)));
         Fight.in(6, () -> {
             push(p, p.getDeltaMovement().scale(0.2));
@@ -475,6 +479,7 @@ public final class Heaven {
             Fight.snd(l, a, "dash", 0.9, 1.6);
             Net.cue(l, Net.VANISH, p.getId(), a, 0, 0, 0, 3, 0);
             sonic(p, a, d, 10);
+            trail(p, a, d, far + 1);
             for (int i = 0; i < 3; i++) Fight.in(i, () -> push(p, d.scale(far / 3)));
             Fight.in(3, () -> push(p, d.scale(0.12)));
             List<LivingEntity> in = l.getEntitiesOfClass(LivingEntity.class, new AABB(a, a.add(d.scale(far + 1))).inflate(1.7), q -> Fight.foe(p, q) && off(a, d, q.getBoundingBox().getCenter()) < 1.6 + q.getBbWidth() / 2);
@@ -638,6 +643,7 @@ public final class Heaven {
         Net.cue(l, Net.VANISH, p.getId(), from, 0, 0, 0, 5, 0);
         Fight.ground(l, from, 12, 0.8);
         sonic(p, from.add(0, 1, 0), d, 10);
+        trail(p, from.add(0, 1, 0), d, end.distanceTo(from));
         Fight.snd(l, from, "dash", 0.9, 1.7);
         if (t instanceof net.minecraft.world.entity.Mob m && l.random.nextInt(3) > 0) m.setTarget(null);
         Fight.hold(t, 14, Vec3.ZERO);

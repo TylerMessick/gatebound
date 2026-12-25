@@ -396,12 +396,12 @@ final class Pipeline {
             y.normalize();
             Vector3f z = new Vector3f(x).cross(y);
             Matrix3f flat = new Matrix3f(x, y, z), up = new Matrix3f(x, z, new Vector3f(y).negate());
-            int n = Math.min(160, (int) (len / 0.17));
+            int n = Math.min(120, (int) (len / 0.26));
             for (int i = 0; i < n; i++) {
                 double k = (i + 0.5) / n, sag = Math.sin(k * Math.PI) * Math.min(0.5, len * 0.03) + Math.sin(k * 22 + Fx.now() * 1.3) * 0.05 * Math.sin(k * Math.PI);
                 Vec3 q = hand.add(d.scale(k)).subtract(cam);
                 float c = i % 2 == 0 ? 0.74F : 0.44F;
-                box(b, i % 2 == 0 ? flat : up, (float) q.x, (float) (q.y - sag), (float) q.z, 0.105F, 0.05F, 0.018F, c, c * 1.03F, c * 1.1F, 0);
+                box(b, i % 2 == 0 ? flat : up, (float) q.x, (float) (q.y - sag), (float) q.z, 0.165F, 0.085F, 0.032F, c, c * 1.03F, c * 1.1F, 0);
             }
         }
     }

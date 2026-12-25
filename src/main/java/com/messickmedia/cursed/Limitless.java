@@ -199,7 +199,9 @@ public final class Limitless {
             Vec3 d = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
             double far = d.multiply(1, e instanceof Projectile ? 1 : 0, 1).length() - e.getBbWidth() / 2, in = e.getDeltaMovement().dot(d.normalize());
             if (!(e instanceof Projectile) && far < 1.35) {                                 // and nobody stands closer than this
-                e.setDeltaMovement(d.multiply(1, 0, 1).normalize().scale(-0.22 * (1.6 - far)).add(0, Math.min(0, e.getDeltaMovement().y), 0));
+                Vec3 away = d.multiply(-1, 0, -1);
+                away = away.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0, p.getYRot()) : away.normalize();                       // right under him counts as in front
+                e.setDeltaMovement(away.scale(0.14 + 0.42 * (1.35 - far)).add(0, Math.min(0, e.getDeltaMovement().y), 0));
                 e.hurtMarked = true;
                 continue;
             }

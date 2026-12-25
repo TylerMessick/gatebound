@@ -236,12 +236,14 @@ public final class Idle {
         Net.pose(p, "fuse");
         Tech.say(p, "isomer", C_SOUL);
         Fight.snd(l, p.position(), "soul_break", 0.8, 1.5);
+        Vow.act(l, Vow.B_FUSE, p.position(), 0, 0, 0, 14, p.getId());
         Fight.in(12, () -> {
             Vec3 f = Tech.flat(p.getYRot()), at = Tech.ground(l, p.position().add(f.scale(2.2)));
             make(p, at, f.scale(0.2).add(0, 0.25, 0), 2, 200);
             Net.cue(l, Net.SPARK, 0, at.add(0, 1.2, 0), 2.6, 0, 0, 1, C_SOUL);
-            Net.cue(l, Net.SHAKE, 0, at, 0.5, 0, 0, 0, 0);
-            Fight.ground(l, at, 20, 1.1);
+            Net.cue(l, Net.SHAKE, 0, at, 0.7, 0, 0, 0, 0);
+            Net.cue(l, Net.RING, 0, at.add(0, 0.1, 0), 5, 0, 0, 12, C_SOUL);
+            Fight.ground(l, at, 30, 1.4);
             Fight.snd(l, at, "flesh", 1.4, 0.7);
         });
     }

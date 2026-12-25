@@ -213,7 +213,7 @@ final class Grove {
         for (int i = 0; i < 4; i++) {
             float w = y + new float[]{0, 95, 215, 300}[i];
             Vec3 d = Vec3.directionFromRotation(0, w), p = c.add(d.scale(a.c() * 0.52)).add(0, a.b() * new float[]{0.62F, 0.78F, 0.55F, 0.35F}[i], 0);
-            float z = (0.75F + 0.15F * i % 2) * in * beat;
+            float z = (1.05F + 0.25F * (i % 2)) * in * beat;
             piece(ps, b, cam, k, "bud", p, w, -10, i * 30, z, z, z, light, -1, true);
             float grown = ss(20 + i * 12, 60 + i * 12, t) * in;
             if (grown > 0.05F) piece(ps, b, cam, k, KIND[i % 3], p.add(d.scale(0.1)), w, 0, 0, 0.8F * grown, 0.8F * grown, 0.8F * grown, light, -1, false);

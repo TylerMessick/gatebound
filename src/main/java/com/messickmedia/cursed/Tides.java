@@ -89,8 +89,10 @@ public final class Tides {
         for (int i = 0; i < 7; i++) {
             int n = i;
             Fight.in(3 + i, () -> {
-                Vec3 from = Tech.ground(l, p.position().add(Tech.flat(p.getYRot()).scale(1.7)).add(side.scale((n % 3 - 1) * 0.6))).add(0, 0.2, 0), at = t != null && t.isAlive() ? t.getBoundingBox().getCenter() : to;
-                fish(p, from, t, at, Mth.clamp((int) (from.distanceTo(at) / 1.3), 5, 16), n == 6, n == 6 ? 3.4F : 1.15F, false);
+                Vec3 from = Tech.ground(l, p.position().add(Tech.flat(p.getYRot()).scale(1.7)).add(side.scale((n % 3 - 1) * 0.8))).add(0, 0.2, 0), at = t != null && t.isAlive() ? t.getBoundingBox().getCenter() : to;
+                int life = Mth.clamp((int) (from.distanceTo(at) / 1.3), 5, 16);
+                fish(p, from, t, at, life, n == 6, n == 6 ? 3.4F : 1.15F, false);
+                if (n < 6) for (int j = 0; j < 2; j++) Net.cue(l, Net.SWARM, t == null ? 0 : t.getId(), from, at.x - from.x, at.y - from.y, at.z - from.z, life + j, 1000 + l.random.nextInt(999));   // the rest of the shoal, for the eye
             });
         }
     }

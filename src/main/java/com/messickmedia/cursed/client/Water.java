@@ -128,14 +128,26 @@ final class Water {
         var hit = Minecraft.getInstance().level.clip(new net.minecraft.world.level.ClipContext(a, a.add(d.scale(f.len)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, e));
         double far = hit.getLocation().distanceTo(a), to = Math.min(far, t * 4.5), from = Math.max(0, (t - f.life + 4) * 4.5);
         int light = Beasts.light(a);
+        Vec3 out = new Vec3(-d.z, 0, d.x).normalize(), over = out.cross(d);
         for (double x = from; x < to; x += 0.62) {
-            float w = 0.34F + 0.10F * Mth.sin((float) x * 2.1F - t * 2.4F);
+            float open = Math.min(1, 0.45F + (float) x * 0.25F), w = (0.56F + 0.12F * Mth.sin((float) x * 2.1F - t * 2.4F)) * open;
             Vec3 p = a.add(d.scale(x));
             cube(ps, b, cam, p.x, p.y, p.z, yaw, pitch, (float) x * 24 - t * 30, w, w, 0.66F, false, light);
+            for (int j = 0; j < (Settings.low() ? 1 : 2); j++) {                                  // white water wound round it
+                double g = x * 1.25 - t * 0.9 + j * Math.PI, r = 0.46 * open, z = 0.17 + 0.10 * Beasts.hash((int) (x * 5) + j * 31);
+                Vec3 q = p.add(out.scale(Math.cos(g) * r)).add(over.scale(Math.sin(g) * r));
+                cube(ps, b, cam, q.x, q.y, q.z, yaw, pitch, (float) Math.toDegrees(g), (float) z, (float) z, 0.6F, true, light);
+            }
         }
-        for (int i = 0; i < 9; i++) {
-            float r = Mth.frac(t * 0.21F + i * 0.37F), g = i * 2.4F, z = 0.30F * (1 - r) + 0.06F;
-            Vec3 side = new Vec3(-d.z, 0, d.x).normalize(), up = side.cross(d), p = a.add(d.scale(to - r * 1.2)).add(side.scale(Mth.cos(g) * r * 1.1)).add(up.scale(Mth.sin(g) * r * 1.1));
+        for (int i = 0; i < (Settings.low() ? 5 : 14); i++) {                                     // what falls off it on the way
+            float u = Mth.frac(t * 0.11F + Beasts.hash(i + 11)), z = 0.15F * (1 - u);
+            double x = from + (to - from) * Beasts.hash(i + 70);
+            Vec3 p = a.add(d.scale(x)).add(out.scale((Beasts.hash(i) - 0.5) * 1.3)).add(0, 0.25 * u - 1.6 * u * u, 0);
+            if (to > from + 1) cube(ps, b, cam, p.x, p.y, p.z, i * 40, u * 200, 0, z, z, z, i % 2 == 0, light);
+        }
+        for (int i = 0; i < 16; i++) {
+            float r = Mth.frac(t * 0.21F + i * 0.37F), g = i * 2.4F, z = 0.42F * (1 - r) + 0.06F;
+            Vec3 side = new Vec3(-d.z, 0, d.x).normalize(), up = side.cross(d), p = a.add(d.scale(to - r * 1.2)).add(side.scale(Mth.cos(g) * r * 1.7)).add(up.scale(Mth.sin(g) * r * 1.7));
             if (to > from) cube(ps, b, cam, p.x, p.y, p.z, yaw + i * 33, pitch, i * 50, z, z, z, true, light);
         }
     }

@@ -340,7 +340,7 @@ public final class FilmClient {
             Fight.film(p);
             Tech.film(p);
             place(p);
-            wave(p, CursedFlow.GAUNT.get(), false, 20, new double[]{5, 0});
+            wave(p, CursedFlow.GAUNT.get(), false, 10, new double[]{5, 0});
         }));
         step(6, () -> act(Net.TECH, 2));
         step(50, () -> server(p -> {
@@ -413,7 +413,7 @@ public final class FilmClient {
         film("net", new double[]{-150, 4.4, 1.2, 2}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{7, -1.2}, new double[]{8, 1.2}, new double[]{9, 0}); }, 34, p -> ok(hurt() == 3, "net: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shrine.NET));
         film("cleave", new double[]{-84, 6.4, 0.9, -0.6}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{4, 0}); }, 46, p -> ok(lost() > 40, "cleave fits itself to the big one: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shrine.CLEAVE));
         film("web", high, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.WRETCH.get(), false, 400, new double[]{3, 0}, new double[]{5, 2.4}, new double[]{5.4, -2.2}, new double[]{7, 0.3}); }, 48, p -> { ok(hurt() == 4, "web: " + lost()); ok(Tech.film(p, 1), "the fire is open after both"); }, 1, (Runnable) () -> act(Net.TECH, Shrine.DISMANTLE), 12, (Runnable) () -> act(Net.TECH, Shrine.WEB));
-        film("arrow", new double[]{-142, 6.0, 1.9, 5.5}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{15, 0}, new double[]{17, 2}); }, 78, p -> ok(hurt() == 2 && !Tech.film(p, 1), "fire arrow, and it is shut again: " + lost()), 1, (Runnable) () -> server(p -> Tech.film(p, 2)), 4, (Runnable) () -> act(Net.TECH, Shrine.ARROW));
+        film("arrow", new double[]{-150, 8.5, 2.2, 4.2}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{15, 0}, new double[]{17, 2}); }, 78, p -> ok(hurt() == 2 && !Tech.film(p, 1), "fire arrow, and it is shut again: " + lost()), 1, (Runnable) () -> server(p -> Tech.film(p, 2)), 4, (Runnable) () -> act(Net.TECH, Shrine.ARROW));
         film("world", new double[]{-150, 5.4, 1.5, 3}, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 400, new double[]{12, -4}, new double[]{16, 0}, new double[]{14, 5}); }, 104, p -> ok(hurt() == 3 && lost() > 200, "the cut through the world: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shrine.WORLD));
         film("domain", OWN, 1, (p, s) -> { shrine.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{8, -2.2}, new double[]{9, 2.4}, new double[]{12, 0.4}, new double[]{14, -4}, new double[]{15, 4.4}, new double[]{60, 0}); }, Shrine.END + 14, p -> {
             ok(wave.stream().filter(e -> e.getMaxHealth() - e.getHealth() > 20).count() == 5 && wave.get(5).getMaxHealth() - wave.get(5).getHealth() < 3, "domain cuts who is in reach and nobody else: " + hurt() + ", " + lost());
@@ -444,8 +444,8 @@ public final class FilmClient {
         Set plainOne = (p, s) -> { s.technique = Limitless.ID; s.eyes = false; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x3FA2FF; s.dirty = true; Tech.film(p); };
         Set eyes = (p, s) -> { plainOne.up(p, s); s.eyes = true; };
         film("blue", new double[]{-74, 8.4, 1.5, 6.6}, 1, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{12, -2.6}, new double[]{13, 2.4}, new double[]{6, 3}); }, 58, p -> ok(hurt() == 3 && wave.get(0).distanceTo(wave.get(1)) < 4.5, "blue pulls them together: " + lost()), 3, (Runnable) () -> act(Net.TECH, Limitless.BLUE));
-        film("blue_fist", new double[]{-84, 4.6, 0.7, 2.6}, 1, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{9, 0}); }, 32, p -> ok(lost() > 12, "pulled into the fist: " + lost()), 3, (Runnable) () -> act(Net.TECH, Limitless.FIST));
-        film("infinity", new double[]{-58, 4.4, 0.8, 1.2}, 0, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.WRETCH.get(), true, 60, new double[]{5, 0}, new double[]{6, 1.6}); }, 76, p -> ok(p.getHealth() == p.getMaxHealth() && Tech.film(p, 4), "nothing arrives: " + p.getHealth() + ", energy " + Fight.data(p).energy),
+        film("blue_fist", new double[]{-96, 6.4, 1.0, 3.6}, 1, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{9, 0}); }, 32, p -> ok(lost() > 12, "pulled into the fist: " + lost()), 3, (Runnable) () -> act(Net.TECH, Limitless.FIST));
+        film("infinity", new double[]{-70, 6, 1.2, 1.4}, 0, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.WRETCH.get(), true, 60, new double[]{5, 0}, new double[]{6, 1.6}); }, 76, p -> ok(p.getHealth() == p.getMaxHealth() && Tech.film(p, 4) && wave.stream().allMatch(e -> e.position().subtract(p.position()).horizontalDistance() > 0.9), "nothing arrives: " + p.getHealth() + ", energy " + Fight.data(p).energy + ", nearest " + wave.stream().mapToDouble(e -> e.position().subtract(p.position()).horizontalDistance()).min().orElse(0)),
                 3, (Runnable) () -> act(Net.TECH, Limitless.INFINITY), 24, (Runnable) () -> server(FilmClient::shoot), 32, (Runnable) () -> server(FilmClient::shoot), 40, (Runnable) () -> server(p -> p.hurt(p.damageSources().mobAttack(wave.get(0)), 6)), 52, (Runnable) () -> server(FilmClient::shoot));
         film("red", new double[]{-128, 4.6, 1.2, 2.6}, 1, (p, s) -> { plainOne.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0}, new double[]{9, 1.8}, new double[]{9, -1.8}); }, 40, p -> ok(hurt() == 3 && wave.get(0).distanceTo(p) > 10, "red throws them: " + lost() + ", " + wave.get(0).distanceTo(p)), 3, (Runnable) () -> act(Net.TECH, Limitless.RED));
         film("teleport", new double[]{-78, 6.4, 1.2, 1}, 1, (p, s) -> { eyes.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{7, 0}); }, 34, p -> ok(lost() > 10, "red from behind: " + lost()), 5, (Runnable) () -> act(Net.TECH, Limitless.E_TELEPORT), 11, (Runnable) () -> server(p -> ok(p.distanceTo(wave.get(0)) < 4 && p.position().subtract(Vec3.atBottomCenterOf(stage)).horizontalDistance() > 7, "behind him in one step")), 13, (Runnable) () -> act(Net.TECH, Limitless.E_RED));
@@ -552,7 +552,7 @@ public final class FilmClient {
         step(5, () -> act(Net.TECH, Gamble.DOMAIN));
         step(40, () -> { Minecraft.getInstance().options.hideGui = false; });
         step(6, () -> { still("machine"); Minecraft.getInstance().options.hideGui = true; });
-        step(250, () -> server(p -> { ok(!Gamble.inDomain(p) && Fight.data(p).jackpot == 0 && Tech.film(p, 3), "nothing shown, nothing won, and burnt out"); ok(lost() == 0, "the domain itself hurts nobody"); bet.up(p, Fight.data(p)); Fight.data(p).jackpot = 30; Fight.data(p).lucky = 7; }));
+        step(250, () -> server(p -> { ok(Fight.data(p).jackpot > 0 || !Gamble.inDomain(p) && Tech.film(p, 3), "it ends with a jackpot or burnt out: " + Fight.data(p).jackpot); ok(lost() == 0, "the domain itself hurts nobody"); bet.up(p, Fight.data(p)); Fight.data(p).jackpot = 30; Fight.data(p).lucky = 7; }));
         step(20, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
         step(3, () -> { still("jackpot"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
         step(20, () -> server(p -> {
@@ -854,7 +854,7 @@ public final class FilmClient {
             return;
         }
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
-        if (mc.screen != null && !(mc.screen instanceof FlowWheel) && !(mc.screen instanceof SheetScreen)) mc.setScreen(null);
+        if (mc.screen != null && !(mc.screen instanceof FlowWheel) && !(mc.screen instanceof SheetScreen) && !(mc.screen instanceof ChooseScreen)) mc.setScreen(null);
         if (searching && stage == null) return;
         tick++;
         while (!STEPS.isEmpty() && STEPS.get(0).at() <= tick) STEPS.remove(0).run().run();

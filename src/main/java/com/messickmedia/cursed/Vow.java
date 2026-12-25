@@ -35,7 +35,7 @@ public final class Vow {
     public static final int SWORD = 0, GRASP = 1, DEVOUR = 2, MEND = 3, SHELTER = 4, MANIFEST = 5, DOMAIN = 6;
     public static final int SPEECH = 0, ICE = 1, COPIED = 2, RUSH = 4, BEAM = 5;
     /** What the picture shows. */
-    public static final int B_HAND = 6, B_MAW = 7, B_SHELTER = 8, B_WORD = 9, B_ICE = 10, B_BEAM = 11, B_LADDER = 12, B_SWORD = 13, B_FIELD = 14, B_MEND = 15;
+    public static final int B_HAND = 6, B_MAW = 7, B_SHELTER = 8, B_WORD = 9, B_ICE = 10, B_BEAM = 11, B_LADDER = 12, B_SWORD = 13, B_FIELD = 14, B_MEND = 15, B_TRAIL = 16, B_FOLD = 17, B_FUSE = 18;
     public static final int C_VOW = 0xC9A6FF, GRAB = 12, LIFT = 22, SLAM = 27, BITE = 13, CHARGE = 26, SHELTER_FOR = 70, RIKA_FOR = 1200;
     public static final double BEAM_FAR = 34;
 

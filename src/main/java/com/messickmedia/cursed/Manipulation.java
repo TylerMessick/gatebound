@@ -150,7 +150,7 @@ public final class Manipulation {
         Vec3 f = p.getLookAngle(), side = Tech.flat(p.getYRot()).cross(new Vec3(0, 1, 0));
         LivingEntity t = Heaven.target(p, 22, 0.94);
         Vec3 far = p.getEyePosition().add(f.scale(20));
-        for (int g = -1; g <= 1; g += 2) gate(l, p.position().add(0, 2.0, 0).add(side.scale(g * 1.25)).subtract(f.multiply(0.5, 0, 0.5)), p.getYRot(), p.getXRot() * 0.5F, 1.0, 14);
+        for (int g = -1; g <= 1; g += 2) gate(l, p.position().add(0, 2.0, 0).add(side.scale(g * 1.25)).subtract(f.multiply(0.5, 0, 0.5)), p.getYRot(), p.getXRot() * 0.5F, 1.7, 16);
         Fight.snd(l, p.position(), "swarm", 1, 1);
         for (int i = 0; i < 6; i++) {
             int n = i;
@@ -159,6 +159,7 @@ public final class Manipulation {
                 Vec3 to = t != null && t.isAlive() ? t.getBoundingBox().getCenter() : l.clip(new ClipContext(p.getEyePosition(), far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
                 int life = Mth.clamp((int) (from.distanceTo(to) / 1.35), 4, 16);
                 Net.cue(l, Net.SWARM, t == null ? 0 : t.getId(), from, to.x - from.x, to.y - from.y, to.z - from.z, life, l.random.nextInt(999));
+                for (int j = 0; j < 2; j++) Net.cue(l, Net.SWARM, t == null ? 0 : t.getId(), from, to.x - from.x, to.y - from.y, to.z - from.z, life + 1 + j, l.random.nextInt(999));                // the rest of the cloud, for the eye
                 Fight.in(life, () -> {
                     LivingEntity q = t != null && t.isAlive() ? t : l.getEntitiesOfClass(LivingEntity.class, new AABB(to, to).inflate(1.3), e -> Fight.foe(p, e)).stream().findFirst().orElse(null);
                     if (q == null) return;

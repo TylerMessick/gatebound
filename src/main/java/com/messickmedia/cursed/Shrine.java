@@ -131,7 +131,8 @@ public final class Shrine {
             if (!p.isAlive()) return;
             Vec3 d = p.getLookAngle();
             Fight.snd(p.serverLevel(), p.position(), "whoosh", 0.9, 1.5);
-            fly(p, st, p.getEyePosition().add(0, -0.25, 0).add(d.scale(1.2)), d, roll, 5, 5.5F);
+            fly(p, st, p.getEyePosition().add(0, -0.25, 0).add(d.scale(1.2)), d, roll, 6.4, 5.5F);
+            Fight.ground(p.serverLevel(), p.position().add(Tech.flat(p.getYRot()).scale(1.6)), 7, 0.6);
         });
     }
 
@@ -310,6 +311,8 @@ public final class Shrine {
         Fight.snd(p.serverLevel(), p.position(), "chant", 1.3, 1);
         Tech.chant(st, t -> {
             if (t == 4 || t == 22 || t == 40) Tech.say(p, "world." + t / 18, RED);
+            if (t == 2) Vow.act(p.serverLevel(), Vow.B_FOLD, p.position(), 0, 0, 0, 66, p.getId());
+            if (t > 26 && t % 9 == 0) Net.cue(p.serverLevel(), Net.SHAKE, 0, p.position(), 0.10 + t * 0.004, 0, 0, 0, 0);
             if (t < 62) return false;
             sever(p, st);
             return true;
@@ -338,6 +341,11 @@ public final class Shrine {
                 Net.cue(l, Net.SPARK, t.getId(), t.getBoundingBox().getCenter(), 2.4, 0, 0, 1, RED);
             });
         }
+        for (int i = 0; i < 9; i++) {                                                             // the ground gives way along it, further and further off
+            Vec3 at = from.add(d.scale(3 + i * 4));
+            Fight.in(1 + i / 2, () -> { for (int j = -1; j <= 1; j++) Fight.ground(l, Tech.ground(l, at.add(side.scale(j * 5.5))), 7, 1.3); });
+        }
+        Fight.in(12, () -> { for (int i = 0; i < 3; i++) line(l, from.add(d.scale(5 + i * 12)), yaw, roll + (i - 1) * 0.03, wide * 1.2, 0.16, 0, 34); });          // it does not close at once
         for (double s = 2; s < 40; s += 0.8) for (double w = -wide / 2; w <= wide / 2; w += 0.8) Tech.carve(p, BlockPos.containing(from.add(d.scale(s)).add(side.scale(w))), 60);
     }
 

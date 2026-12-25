@@ -141,7 +141,7 @@ final class SheetScreen extends Screen {
         for (int i = 0; i < 5; i++) {                                            // the ladder
             int a = x + 10 + i * (W - 20) / 5, b = x + 10 + (i + 1) * (W - 20) / 5 - 3;
             g.fill(a, y + 25, b, y + 41, i < r ? 0xFF000000 | Hud.mix(s.color(), 0x10131B, 0.55F) : i == r ? c : 0xFF171A24);
-            Ui.text(g, Component.translatable("cursedflow.grade." + (4 - i)), (a + b) / 2F, y + 29, b - a - 4, 1, 1, i == r ? 0xFF0B0D12 : i < r ? Ui.WHITE : Ui.DIM);
+            Ui.text(g, Component.translatable("cursedflow.grade." + (4 - i)), (a + b) / 2F, y + 29, b - a - 4, 1, 1, i == r ? Ui.WHITE : i < r ? Ui.WHITE : Ui.DIM);
         }
         if (r >= 4) {
             Ui.block(g, Component.translatable("cursedflow.trial.done"), x + W / 2F, y + 70, W - 40, 1, 1, Ui.WHITE);

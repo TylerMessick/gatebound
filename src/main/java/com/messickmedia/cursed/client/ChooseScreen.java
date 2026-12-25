@@ -16,14 +16,14 @@ import com.messickmedia.cursed.Techniques;
 final class ChooseScreen extends Screen {
     /** Reach, strength, how much it asks of him: of five. */
     private static final int[][] SAYS = {{4, 5, 3}, {4, 5, 4}, {1, 4, 3}, {2, 4, 3}, {2, 4, 3}, {4, 4, 4}, {4, 4, 2}, {4, 5, 5}, {3, 5, 5}, {4, 4, 2}};
-    static int at;
+    static int at = -1;
     private boolean sure;
     private int x, y, w, h, list, row;
     private float shown;
 
     ChooseScreen() {
         super(Component.translatable("cursedflow.choose"));
-        at = Math.max(0, Fx.way.technique());
+        if (at < 0) at = Math.max(0, Fx.way.technique());
     }
 
     @Override public boolean isPauseScreen() { return false; }
@@ -115,11 +115,11 @@ final class ChooseScreen extends Screen {
         int l = x + list + 20, r = x + w - 10, room = r - l, color = 0xFF000000 | Hud.mix(k.color, 0xFFFFFF, 0.35F), top = y + 28;
         int slide = (int) ((1 - shown) * 8);
         Emblem.draw(g, at, k.color, l + slide, top, 3);
-        Ui.text(g, Component.translatable("cursedflow.kit." + t), l + 44 + slide, top + 2, room - 44, 1.0F, 0, color);
+        Ui.text(g, Component.translatable("cursedflow.kit." + t), l + 47 + slide, top + 2, room - 47, 1.0F, 0, color);
         String[] bars = {"reach", "strength", "skill"};
         for (int i = 0; i < 3; i++) {
             int q = top + 14 + i * 8;
-            Ui.text(g, Component.translatable("cursedflow.choose." + bars[i]), l + 44, q, 44, small, 0, Ui.SOFT);
+            Ui.text(g, Component.translatable("cursedflow.choose." + bars[i]), l + 47, q, 43, small, 0, Ui.SOFT);
             for (int j = 0; j < 5; j++) g.fill(l + 92 + j * 11, q + 1, l + 101 + j * 11, q + 5, j < SAYS[at][i] ? 0xFF000000 | k.color : 0xFF262A36);
         }
         int q = top + 43;
