@@ -1,0 +1,2054 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :generateModMetadata UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeFilmClientLegacyClasspath
+> Task :prepareFilmClientRun
+
+> Task :runFilmClient
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[04:22:57] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.268, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --width, 1280, --height, 720]
+[04:22:57] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[04:22:57] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1021-aws
+[04:22:57] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[04:22:57] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[04:23:02] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.5
+[04:23:03] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.5 got version 4.5
+[04:23:03] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[04:23:03] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.5 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[04:23:04] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[04:23:04] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Cursed Flow 0.11.0 (cursedflow)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+[04:23:04] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[04:23:04] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.268, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --width, 1280, --height, 720]
+[04:23:04] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[04:23:06] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 330 milliseconds
+[04:23:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[04:23:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[04:23:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[04:23:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[04:23:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[04:23:10] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/gatebound/gatebound/build/moddev/artifacts/neoforge-21.1.268.jar%23177!/assets/.mcassetsroot' uses unexpected schema
+[04:23:10] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/gatebound/gatebound/build/moddev/artifacts/neoforge-21.1.268.jar%23177!/data/.mcassetsroot' uses unexpected schema
+[04:23:10] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[04:23:10] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Dev
+[04:23:10] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[04:23:10] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[W][04:23:11.036360] pw.conf      | [          conf.c: 1204 pw_conf_load_conf_for_context()] setting config.name to client-rt.conf is deprecated, using client.conf
+[W][04:23:11.037073] pw.conf      | [          conf.c: 1182 try_load_conf()] can't load config client.conf: No such file or directory
+[E][04:23:11.037088] pw.conf      | [          conf.c: 1215 pw_conf_load_conf_for_context()] can't load config client.conf: No such file or directory
+[ALSOFT] (EE) Failed to create PipeWire event context (errno: 2)
+[04:23:11] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[04:23:11] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/cursedflow, mod/neoforge
+[04:23:11] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[04:23:12] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[04:23:13] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[04:23:13] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+[04:23:13] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:107) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:99) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:128) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:42) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[04:23:13] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[04:23:13] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[04:23:15] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[04:23:19] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 1295 recipes
+[04:23:19] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 1399 advancements
+[04:23:19] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.21.1
+[04:23:19] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[04:23:25] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[04:23:25] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[04:23:25] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[04:23:26] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[04:23:26] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 8%
+[04:23:27] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[04:23:27] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[04:23:28] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[04:23:28] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[04:23:29] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[04:23:29] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 7, from 10
+[04:23:29] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 5, from 0
+[04:23:29] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 61%
+[04:23:29] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 4491 ms
+[04:23:30] [Server thread/INFO] [minecraft/PlayerList]: Dev[local:E:63cafc06] logged in with entity id 7 at (-5.5, 63.0, -9.5)
+[04:23:30] [Server thread/INFO] [minecraft/MinecraftServer]: Dev joined the game
+[04:23:30] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+Cursed Flow draws on llvmpipe (LLVM 22.1.2, 256 bits), quality HIGH
+FILM stage BlockPos{x=410, y=64, z=246} yaw 0.0 cost 30.0
+[04:24:08] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 9879ms or 197 ticks behind
+FILM PASS clip jab
+FILM PASS clip cross
+FILM PASS clip hook
+FILM PASS clip body
+FILM PASS clip finish
+FILM PASS clip heavy
+FILM PASS clip launch
+FILM PASS clip dash
+FILM PASS clip slam
+FILM PASS clip lowkick
+FILM PASS clip kick
+FILM PASS clip backkick
+FILM PASS clip axe
+FILM PASS clip cut1
+FILM PASS clip cut2
+FILM PASS clip cut3
+FILM PASS got a color of his own: ffe912
+FILM PASS he is asked what he wants to be
+FILMSND 933802540258 ignite 1.0 0.8
+FILMSND 933812542274 level 1.0 0.8
+[04:24:12] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Your technique is Disaster Plants
+FILM PASS and the question is gone
+FILM PASS it is what he chose, and it cannot be chosen twice: disaster_plants
+FILMSND 935344715151 wood 1.8 0.7
+FILMSND 935451943857 bell 1.4 1.0
+FILMSND 935465905025 hit_heavy 0.9 0.9
+[04:24:14] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 38 advancements
+FILM PASS the trial is passed: grade 3, points 3
+FILM PASS saved with him, all of it
+FILMSND 938347640343 level 0.7 1.16
+FILMSND 938347859917 wood 1.0 1.2
+[04:24:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Wooden Ball is now II
+FILMSND 938855602772 whoosh_heavy 1.1 0.9
+FILM PASS used once more, the move is better: 2
+FILMSND 939347351209 wood 1.7 0.8
+FILMSND 939350436224 slam 1.0 1.2
+FILM PASS cleave waits for its level
+FILM PASS no fire before both have landed
+FILMSND 949069390626 chant 1.3 1.0
+FILM PASS a hit breaks the chant
+FILM PASS the technique is his for good
+FILMSND 953538145458 infinity 0.9 1.0
+FILMSND 953989598455 ripple 0.8 1.0867958337068557
+FILM PASS every blow it stops costs: 26.0
+FILM PASS a sure hit goes through Infinity
+FILMSND 957996422321 fade 0.9 1.4
+FILM PASS without the eyes it does not hold
+FILMSND 958787134750 infinity 0.9 1.0
+FILM PASS with them it does, and he can stand on air
+FILMSND 965291223507 fade 0.9 1.4
+FILM PASS cut off, it falls
+FILM PASS nothing works while it is cut off
+FILM PASS the eyes are saved with him
+FILM PASS no energy to turn on
+FILM PASS he gets his breath back: 155.001
+FILMSND 971370155220 swap 0.9 1.0
+FILM PASS the next tool is in his hand
+FILMSND 973647587653 machine 1.6 1.0
+FILMSND 974546501688 reels 1.0 1.0
+FILMSND 978645444363 reels 1.0 1.0
+FILMSND 982745432287 reels 1.0 1.0
+FILM PASS it ends with a jackpot or burnt out: 0
+FILM PASS the domain itself hurts nobody
+FILMSND 1000147994160 door 1.0 1.0
+FILM PASS an odd number makes the next one easier
+FILMSND 1001060345060 infinity 0.9 1.0
+FILM PASS Infinity carries him, eyes or no eyes
+FILMSND 1005545793160 fade 0.9 1.4
+FILM PASS still up after 23 seconds
+FILMSND 1026045783558 fade 0.7 1.2
+FILM PASS after 25 he glides
+FILM PASS slowly: 5.482352655291237 blocks in 2 seconds
+FILM PASS and lands unhurt: 41.0
+FILM PASS no body repel without the souls for it
+FILM PASS a plain blow is not felt much: 7.4000015
+FILM PASS who dies near him is his: 2
+FILM PASS a strong one refuses until it is beaten
+FILMSND 1039732478462 level 0.8 1.0
+FILM PASS beaten, it leaves an orb
+FILMSND 1040231916771 gate 0.7 1.4
+FILMSND 1041347732099 gulp 1.1 1.0
+FILM PASS and the orb is his
+FILMSND 1042831297593 gate 1.1 0.8
+FILMSND 1043197382790 curse_roar 0.6 0.8
+FILMSND 1043296561117 curse_roar 0.6 1.2
+FILMSND 1043396702183 curse_roar 0.6 1.2
+FILMSND 1046826386568 gate 0.6 1.5
+FILMSND 1046828536163 gate 0.6 1.5
+FILMSND 1046828613308 gate 0.6 1.5
+FILM PASS called back, none lost: 7
+FILM SEGMENT 0 shoal
+FRAME 0 0 2441.039 1052668307176
+FRAME 1 0 2441.363 1052882097974
+FRAME 2 0 2441.663 1053086214261
+FRAME 3 0 2441.9885 1053299208890
+FRAME 4 0 2442.2915 1053501512412
+FRAME 5 0 2442.593 1053701857355
+FRAME 6 0 2442.905 1053910438873
+FRAME 7 0 2443.2065 1054114393663
+FRAME 8 0 2443.5156 1054317583534
+FRAME 9 0 2443.8186 1054519577665
+FILMSND 1054624086670 splash 0.8 1.2
+FRAME 10 0 2444.162 1054748224291
+FRAME 11 0 2444.468 1054951040371
+FRAME 12 0 2444.7634 1055152886969
+FRAME 13 0 2445.074 1055355309407
+FRAME 14 0 2445.374 1055555802752
+FRAME 15 0 2445.674 1055754918699
+FRAME 16 0 2445.977 1055958241949
+FRAME 17 0 2446.277 1056157956339
+FRAME 18 0 2446.583 1056361700620
+FRAME 19 0 2446.8845 1056563352551
+FRAME 20 0 2447.1846 1056762474369
+FRAME 21 0 2447.486 1056964014944
+FRAME 22 0 2447.7876 1057165376866
+FRAME 23 0 2448.1055 1057376737434
+FRAME 24 0 2448.41 1057579490543
+FRAME 25 0 2448.7266 1057791705279
+FRAME 26 0 2449.04 1058002118035
+FRAME 27 0 2449.346 1058204675031
+FRAME 28 0 2449.661 1058414679361
+FRAME 29 0 2449.9656 1058617928365
+FRAME 30 0 2450.2761 1058824574794
+FRAME 31 0 2450.5835 1059029796159
+FRAME 32 0 2450.9 1059239917635
+FRAME 33 0 2451.2166 1059451570001
+FRAME 34 0 2451.5225 1059658196818
+FILMSND 1059868281341 bite 0.6 1.35
+FRAME 35 0 2451.851 1059877854595
+FRAME 36 0 2452.1794 1060094383699
+FRAME 37 0 2452.499 1060307416174
+FRAME 38 0 2452.8215 1060522753515
+FILMSND 1060530450705 bite 0.6 1.35
+FRAME 39 0 2453.1455 1060737672315
+FRAME 40 0 2453.4546 1060944322582
+FRAME 41 0 2453.762 1061149415157
+FILMSND 1061197546443 bite 0.6 1.35
+FRAME 42 0 2454.0874 1061370735240
+FRAME 43 0 2454.41 1061580882315
+FRAME 44 0 2454.7205 1061788240465
+FILMSND 1061867127767 bite 0.6 1.35
+FRAME 45 0 2455.043 1062004253572
+FRAME 46 0 2455.37 1062220617784
+FRAME 47 0 2455.685 1062433480511
+FILMSND 1062532112736 bite 0.6 1.35
+FRAME 48 0 2455.997 1062638964718
+FRAME 49 0 2456.3076 1062846123795
+FRAME 50 0 2456.6135 1063049188770
+FILMSND 1063199261085 bite 0.6 1.35
+FRAME 51 0 2456.9194 1063254498504
+FRAME 52 0 2457.2346 1063463206654
+FRAME 53 0 2457.5464 1063671888231
+FILMSND 1063862687222 bite 1.3 0.8
+FRAME 54 0 2457.8645 1063884609052
+FRAME 55 0 2458.187 1064098959414
+FRAME 56 0 2458.5005 1064311818166
+FRAME 57 0 2458.829 1064532268630
+FRAME 58 0 2459.15 1064741184268
+FRAME 59 0 2459.4695 1064954901800
+FRAME 60 0 2459.7964 1065174930095
+FRAME 61 0 2460.1206 1065388787022
+FRAME 62 0 2460.4355 1065598837972
+FRAME 63 0 2460.7595 1065814146596
+FRAME 64 0 2461.076 1066025721837
+FRAME 65 0 2461.388 1066232957796
+FRAME 66 0 2461.7031 1066442499484
+FRAME 67 0 2462.0286 1066661406529
+FRAME 68 0 2462.351 1066875443712
+FRAME 69 0 2462.66 1067081284618
+FRAME 70 0 2462.981 1067295025104
+FRAME 71 0 2463.2944 1067503974663
+FRAME 72 0 2463.6184 1067719647162
+FRAME 73 0 2463.9514 1067943237247
+FRAME 74 0 2464.271 1068154497837
+FRAME 75 0 2464.58 1068359747983
+FRAME 76 0 2464.886 1068564208763
+FRAME 77 0 2465.2024 1068774768914
+FRAME 78 0 2465.5056 1068977267587
+FRAME 79 0 2465.8086 1069179739925
+FRAME 80 0 2466.122 1069387161525
+FRAME 81 0 2466.4204 1069586744140
+FRAME 82 0 2466.731 1069794503589
+FRAME 83 0 2467.0295 1069994588041
+FRAME 84 0 2467.3325 1070194455714
+FRAME 85 0 2467.6294 1070392570127
+FRAME 86 0 2467.9265 1070589822398
+FRAME 87 0 2468.234 1070795984270
+FRAME 88 0 2468.537 1070998161826
+FRAME 89 0 2468.8354 1071197209903
+FRAME 90 0 2469.143 1071402164406
+FRAME 91 0 2469.452 1071608022482
+FRAME 92 0 2469.761 1071814737417
+FRAME 93 0 2470.064 1072016194724
+FRAME 94 0 2470.367 1072217265797
+FRAME 95 0 2470.676 1072423128373
+FRAME 96 0 2470.985 1072629814119
+FRAME 97 0 2471.2986 1072837973340
+FRAME 98 0 2471.594 1073035163880
+FRAME 99 0 2471.8926 1073234351739
+FRAME 100 0 2472.1895 1073432879060
+FRAME 101 0 2472.4866 1073630027266
+FRAME 102 0 2472.8015 1073840012745
+FRAME 103 0 2473.106 1074043312599
+FRAME 104 0 2473.4016 1074240221621
+FRAME 105 0 2473.706 1074442781296
+FRAME 106 0 2474.0225 1074656098336
+FRAME 107 0 2474.327 1074857371299
+FRAME 108 0 2474.639 1075064815691
+FRAME 109 0 2474.9495 1075272642568
+FRAME 110 0 2475.248 1075471603240
+FRAME 111 0 2475.563 1075681893261
+FRAME 112 0 2475.872 1075888300887
+FRAME 113 0 2476.1704 1076086874199
+FRAME 114 0 2476.475 1076289979455
+FRAME 115 0 2476.781 1076492901673
+FILM PASS a shoal and a shark: 30.487945556640625
+FILM SEGMENT 1 jet
+FRAME 116 1 2523.0354 1082714417506
+FRAME 117 1 2523.343 1082918504776
+FRAME 118 1 2523.6536 1083126239284
+FRAME 119 1 2523.979 1083345361257
+FRAME 120 1 2524.306 1083561732549
+FRAME 121 1 2524.612 1083767036271
+FRAME 122 1 2524.9314 1083979887516
+FRAME 123 1 2525.269 1084203498025
+FRAME 124 1 2525.5796 1084410222534
+FRAME 125 1 2525.896 1084621550294
+FRAME 126 1 2526.211 1084832099103
+FRAME 127 1 2526.523 1085039438482
+FRAME 128 1 2526.8516 1085258365436
+FRAME 129 1 2527.183 1085479264447
+FRAME 130 1 2527.4995 1085690401415
+FRAME 131 1 2527.807 1085895936990
+FRAME 132 1 2528.1326 1086112257052
+FRAME 133 1 2528.425 1086307962272
+FRAME 134 1 2528.7505 1086524786445
+FRAME 135 1 2529.0625 1086732348949
+FRAME 136 1 2529.3835 1086946944688
+FRAME 137 1 2529.7 1087158664510
+FRAME 138 1 2530.024 1087375067515
+FRAME 139 1 2530.345 1087587361543
+FRAME 140 1 2530.6526 1087792790557
+FRAME 141 1 2530.9766 1088009418796
+FRAME 142 1 2531.287 1088219606143
+FRAME 143 1 2531.614 1088433684155
+FRAME 144 1 2531.9275 1088642629069
+FRAME 145 1 2532.238 1088849920272
+FRAME 146 1 2532.547 1089055137783
+FRAME 147 1 2532.862 1089265616249
+FRAME 148 1 2533.177 1089474873410
+FRAME 149 1 2533.4814 1089678198516
+FRAME 150 1 2533.807 1089894407418
+FILMSND 1089979348717 jet 1.3 1.0
+FRAME 151 1 2534.1235 1090106675418
+FRAME 152 1 2534.446 1090321707467
+FRAME 153 1 2534.761 1090531338453
+FRAME 154 1 2535.0925 1090754439488
+FRAME 155 1 2535.409 1090964202640
+FRAME 156 1 2535.7195 1091171532332
+FRAME 157 1 2536.0405 1091387637589
+FRAME 158 1 2536.3706 1091608143636
+FRAME 159 1 2536.6616 1091799486222
+FRAME 160 1 2536.978 1092009929910
+FRAME 161 1 2537.299 1092224173126
+FRAME 162 1 2537.626 1092442055003
+FRAME 163 1 2537.9424 1092657026828
+FRAME 164 1 2538.2634 1092872173420
+FRAME 165 1 2538.5454 1093056610205
+FRAME 166 1 2538.868 1093269691592
+FRAME 167 1 2539.2024 1093494809524
+FRAME 168 1 2539.5386 1093717326121
+FRAME 169 1 2539.8564 1093929692544
+FRAME 170 1 2540.182 1094146920800
+FRAME 171 1 2540.506 1094362561525
+FRAME 172 1 2540.845 1094588405255
+FRAME 173 1 2541.1646 1094802756896
+FRAME 174 1 2541.487 1095016921735
+FRAME 175 1 2541.8064 1095229916848
+FRAME 176 1 2542.132 1095453286137
+FRAME 177 1 2542.42 1095639403635
+FRAME 178 1 2542.7485 1095857737726
+FRAME 179 1 2543.071 1096072645693
+FRAME 180 1 2543.3936 1096287881748
+FRAME 181 1 2543.7356 1096516656594
+FRAME 182 1 2544.07 1096740118280
+FRAME 183 1 2544.3894 1096951490677
+FRAME 184 1 2544.715 1097168617701
+FRAME 185 1 2545.042 1097388508929
+FRAME 186 1 2545.3794 1097612122038
+FRAME 187 1 2545.717 1097836852561
+FRAME 188 1 2546.0486 1098058919089
+FRAME 189 1 2546.368 1098271676565
+FRAME 190 1 2546.6904 1098485248334
+FRAME 191 1 2547.022 1098708125875
+FRAME 192 1 2547.343 1098920295674
+FRAME 193 1 2547.661 1099131973225
+FRAME 194 1 2547.9775 1099344652991
+FRAME 195 1 2548.303 1099561983621
+FRAME 196 1 2548.5835 1099747899183
+FRAME 197 1 2548.9075 1099963796851
+FRAME 198 1 2549.23 1100178904819
+FRAME 199 1 2549.554 1100394054977
+FRAME 200 1 2549.8674 1100609336010
+FRAME 201 1 2550.196 1100821316894
+FRAME 202 1 2550.5186 1101037847539
+FRAME 203 1 2550.844 1101255326794
+FRAME 204 1 2551.1694 1101471987620
+FRAME 205 1 2551.498 1101691687382
+FRAME 206 1 2551.819 1101904536635
+FRAME 207 1 2552.137 1102115891293
+FRAME 208 1 2552.452 1102325348828
+FRAME 209 1 2552.7715 1102539410959
+FRAME 210 1 2553.1016 1102758613591
+FRAME 211 1 2553.4255 1102974965689
+FRAME 212 1 2553.754 1103193629205
+FRAME 213 1 2554.072 1103405990454
+FRAME 214 1 2554.3884 1103619848321
+FRAME 215 1 2554.726 1103842196528
+FRAME 216 1 2555.0425 1104057653926
+FRAME 217 1 2555.3694 1104272047006
+FRAME 218 1 2555.6846 1104481417247
+FRAME 219 1 2556.01 1104700109636
+FRAME 220 1 2556.346 1104921739343
+FRAME 221 1 2556.6746 1105141051140
+FRAME 222 1 2556.9924 1105353556499
+FRAME 223 1 2557.324 1105574351017
+FRAME 224 1 2557.642 1105786115275
+FRAME 225 1 2557.9556 1105996039173
+FRAME 226 1 2558.269 1106203832208
+FRAME 227 1 2558.5796 1106410531450
+FRAME 228 1 2558.893 1106620367694
+FRAME 229 1 2559.2185 1106836410130
+FRAME 230 1 2559.5425 1107052658072
+FRAME 231 1 2559.856 1107261629768
+FRAME 232 1 2560.177 1107475282974
+FRAME 233 1 2560.492 1107685350827
+FRAME 234 1 2560.813 1107900783118
+FRAME 235 1 2561.1355 1108115024090
+FRAME 236 1 2561.446 1108321929897
+FRAME 237 1 2561.758 1108530466809
+FRAME 238 1 2562.0774 1108742529192
+FRAME 239 1 2562.415 1108967988858
+FRAME 240 1 2562.7524 1109192674500
+FILM PASS the jet goes through: 61.568115234375
+FILM SEGMENT 2 shell
+FRAME 241 2 2609.0706 1114898037205
+FRAME 242 2 2609.3884 1115108973806
+FRAME 243 2 2609.696 1115312911654
+FRAME 244 2 2610.002 1115518807317
+FRAME 245 2 2610.3125 1115724371356
+FRAME 246 2 2610.6426 1115944241666
+FRAME 247 2 2610.965 1116159722943
+FRAME 248 2 2611.28 1116369154635
+FRAME 249 2 2611.604 1116585152095
+FRAME 250 2 2611.934 1116805081548
+FILMSND 1116812918517 splash 1.1 0.8
+FRAME 251 2 2612.2444 1117011958621
+FRAME 252 2 2612.5715 1117229644563
+FRAME 253 2 2612.8806 1117435406804
+FRAME 254 2 2613.1956 1117645692852
+FRAME 255 2 2613.512 1117856848308
+FRAME 256 2 2613.83 1118070222772
+FRAME 257 2 2614.1555 1118287224240
+FRAME 258 2 2614.4614 1118490526292
+FRAME 259 2 2614.775 1118698885457
+FRAME 260 2 2615.0825 1118903627851
+FRAME 261 2 2615.39 1119108502237
+FRAME 262 2 2615.7036 1119318526870
+FRAME 263 2 2616.014 1119526145839
+FRAME 264 2 2616.3335 1119738944768
+FRAME 265 2 2616.644 1119944616256
+FRAME 266 2 2616.95 1120148819484
+FRAME 267 2 2617.28 1120369084957
+FRAME 268 2 2617.586 1120573910893
+FRAME 269 2 2617.9084 1120789335842
+FRAME 270 2 2618.219 1120995078280
+FRAME 271 2 2618.528 1121200929546
+FRAME 272 2 2618.8625 1121424745272
+FRAME 273 2 2619.191 1121642924765
+FRAME 274 2 2619.4985 1121848163810
+FRAME 275 2 2619.8254 1122066582053
+FRAME 276 2 2620.145 1122279660227
+FRAME 277 2 2620.457 1122487510752
+FRAME 278 2 2620.763 1122691899716
+FRAME 279 2 2621.0796 1122901895717
+FRAME 280 2 2621.387 1123108141590
+FRAME 281 2 2621.6946 1123314218776
+FRAME 282 2 2622.011 1123525522286
+FRAME 283 2 2622.332 1123737770805
+FRAME 284 2 2622.641 1123944213007
+FRAME 285 2 2622.9514 1124150753079
+FRAME 286 2 2623.271 1124367526719
+FRAME 287 2 2623.586 1124573931497
+FRAME 288 2 2623.8936 1124777611157
+FRAME 289 2 2624.204 1124985316261
+FRAME 290 2 2624.51 1125188710395
+FRAME 291 2 2624.8145 1125395335639
+FRAME 292 2 2625.1326 1125605080906
+FRAME 293 2 2625.437 1125807499153
+FRAME 294 2 2625.7534 1126018267543
+FRAME 295 2 2626.061 1126224640716
+FRAME 296 2 2626.3894 1126448735651
+FRAME 297 2 2626.706 1126652518077
+FRAME 298 2 2627.015 1126860526449
+FRAME 299 2 2627.3225 1127063469057
+FRAME 300 2 2627.6284 1127268506044
+FRAME 301 2 2627.945 1127483644994
+FRAME 302 2 2628.275 1127699213303
+FRAME 303 2 2628.5825 1127903849132
+FRAME 304 2 2628.8916 1128110857631
+FRAME 305 2 2629.2004 1128314871727
+FRAME 306 2 2629.502 1128524352255
+FRAME 307 2 2629.82 1128729453730
+FRAME 308 2 2630.129 1128935121816
+FRAME 309 2 2630.4485 1129149319181
+FRAME 310 2 2630.759 1129355149436
+FRAME 311 2 2631.08 1129569914337
+FRAME 312 2 2631.4084 1129788952411
+FRAME 313 2 2631.7385 1130007732431
+FRAME 314 2 2632.058 1130222510180
+FRAME 315 2 2632.367 1130427532864
+FRAME 316 2 2632.6865 1130640024550
+FRAME 317 2 2633.0076 1130856312629
+FRAME 318 2 2633.318 1131061992751
+FRAME 319 2 2633.6375 1131274179630
+FRAME 320 2 2633.9495 1131483106900
+FRAME 321 2 2634.269 1131694838909
+FRAME 322 2 2634.5764 1131900111015
+FRAME 323 2 2634.8884 1132108337812
+FRAME 324 2 2635.2095 1132323691098
+FRAME 325 2 2635.5186 1132528513338
+FRAME 326 2 2635.8364 1132740510931
+FRAME 327 2 2636.1575 1132954090162
+FRAME 328 2 2636.4695 1133162734271
+FRAME 329 2 2636.798 1133382132043
+FRAME 330 2 2637.107 1133587082186
+FRAME 331 2 2637.422 1133797282187
+FRAME 332 2 2637.7324 1134004507527
+FRAME 333 2 2638.0444 1134213711982
+FRAME 334 2 2638.352 1134417161678
+FRAME 335 2 2638.661 1134623392027
+FRAME 336 2 2638.979 1134836330746
+FRAME 337 2 2639.3 1135049561011
+FRAME 338 2 2639.6106 1135256528936
+FRAME 339 2 2639.9194 1135463211631
+FRAME 340 2 2640.236 1135673987159
+FRAME 341 2 2640.56 1135889327081
+FRAME 342 2 2640.866 1136092462086
+FRAME 343 2 2641.178 1136301014903
+FRAME 344 2 2641.484 1136506058304
+FRAME 345 2 2641.793 1136711257735
+FRAME 346 2 2642.1184 1136930107823
+FRAME 347 2 2642.4275 1137135361598
+FRAME 348 2 2642.7395 1137342836006
+FRAME 349 2 2643.053 1137552370627
+FRAME 350 2 2643.371 1137763895152
+FRAME 351 2 2643.704 1137985524480
+FRAME 352 2 2644.0354 1138207168437
+FRAME 353 2 2644.352 1138417418157
+FRAME 354 2 2644.6714 1138629993262
+FRAME 355 2 2644.9834 1138841767292
+FRAME 356 2 2645.3164 1139061482980
+FRAME 357 2 2645.6255 1139266788770
+FRAME 358 2 2645.942 1139477956839
+FRAME 359 2 2646.2615 1139689722658
+FRAME 360 2 2646.587 1139913165341
+FRAME 361 2 2646.9004 1140115658431
+FRAME 362 2 2647.229 1140334695696
+FRAME 363 2 2647.5396 1140543084713
+FRAME 364 2 2647.853 1140751737688
+FRAME 365 2 2648.1694 1140962655570
+FRAME 366 2 2648.4785 1141168770804
+FRAME 367 2 2648.795 1141380289070
+FRAME 368 2 2649.116 1141594399240
+FRAME 369 2 2649.4236 1141798703980
+FRAME 370 2 2649.7385 1142009660367
+FRAME 371 2 2650.061 1142223905554
+FRAME 372 2 2650.376 1142433063910
+FRAME 373 2 2650.682 1142636985462
+FRAME 374 2 2651.009 1142857339816
+FRAME 375 2 2651.324 1143065011209
+FRAME 376 2 2651.6436 1143278114617
+FRAME 377 2 2651.9705 1143496730238
+FRAME 378 2 2652.284 1143705355878
+FRAME 379 2 2652.5989 1143915146812
+FRAME 380 2 2652.9155 1144126089645
+FRAME 381 2 2653.232 1144337518181
+FRAME 382 2 2653.5486 1144547739497
+FRAME 383 2 2653.859 1144754700770
+FRAME 384 2 2654.171 1144963618439
+FRAME 385 2 2654.486 1145173397032
+FRAME 386 2 2654.8086 1145388305011
+FRAME 387 2 2655.128 1145600707094
+FRAME 388 2 2655.4504 1145816115507
+FRAME 389 2 2655.7566 1146021230315
+FRAME 390 2 2656.0864 1146240107664
+FRAME 391 2 2656.394 1146445761813
+FRAME 392 2 2656.715 1146658137790
+FRAME 393 2 2657.0315 1146872484876
+FRAME 394 2 2657.3435 1147077504855
+FRAME 395 2 2657.663 1147291603183
+FRAME 396 2 2658.02 1147530787065
+FRAME 397 2 2658.3335 1147739024948
+FRAME 398 2 2658.641 1147943370500
+FRAME 399 2 2658.9514 1148157028111
+FRAME 400 2 2659.2725 1148364900887
+FRAME 401 2 2659.583 1148571942351
+FRAME 402 2 2659.9055 1148787608094
+FRAME 403 2 2660.2175 1148996254161
+FRAME 404 2 2660.528 1149207365699
+FRAME 405 2 2660.843 1149411739211
+FRAME 406 2 2661.1565 1149620274688
+FRAME 407 2 2661.479 1149836222673
+FRAME 408 2 2661.803 1150057538254
+FRAME 409 2 2662.136 1150274912473
+FRAME 410 2 2662.451 1150484438931
+FRAME 411 2 2662.7585 1150689201788
+FRAME 412 2 2663.069 1150896067029
+FRAME 413 2 2663.3855 1151106060916
+FRAME 414 2 2663.711 1151322841880
+FRAME 415 2 2664.0244 1151534597789
+FRAME 416 2 2664.335 1151739381643
+FRAME 417 2 2664.6455 1151945945466
+FRAME 418 2 2664.956 1152152880586
+FRAME 419 2 2665.292 1152376628498
+FRAME 420 2 2665.598 1152581561053
+FRAME 421 2 2665.922 1152815232443
+FRAME 422 2 2666.2266 1153000942096
+FRAME 423 2 2666.5354 1153206190814
+FRAME 424 2 2666.852 1153417089833
+FRAME 425 2 2667.1804 1153637317469
+FRAME 426 2 2667.4956 1153846462382
+FRAME 427 2 2667.8015 1154051665996
+FRAME 428 2 2668.1165 1154260477602
+FRAME 429 2 2668.4314 1154469364300
+FRAME 430 2 2668.7434 1154677659456
+FRAME 431 2 2669.072 1154899055840
+FRAME 432 2 2669.3794 1155101763174
+FRAME 433 2 2669.687 1155306900383
+FRAME 434 2 2670.002 1155517881464
+FRAME 435 2 2670.314 1155732947170
+FRAME 436 2 2670.6306 1155940014378
+FRAME 437 2 2670.944 1156145315155
+FRAME 438 2 2671.259 1156355585641
+FRAME 439 2 2671.58 1156568460517
+FRAME 440 2 2671.892 1156776585741
+FRAME 441 2 2672.21 1156988574075
+FRAME 442 2 2672.525 1157198677478
+FRAME 443 2 2672.825 1157398663395
+FRAME 444 2 2673.143 1157610247009
+FRAME 445 2 2673.4414 1157809141935
+FRAME 446 2 2673.77 1158036852684
+FRAME 447 2 2674.097 1158246052114
+FRAME 448 2 2674.3955 1158445931945
+FRAME 449 2 2674.7166 1158658422833
+FILM PASS no arrow gets through: 41.0
+FILM SEGMENT 3 eel
+FRAME 450 3 2721.0186 1164990845266
+FRAME 451 3 2721.3455 1165207381046
+FRAME 452 3 2721.668 1165421644023
+FRAME 453 3 2721.9905 1165636482880
+FRAME 454 3 2722.3235 1165859598827
+FRAME 455 3 2722.6565 1166080344629
+FRAME 456 3 2722.9775 1166295410951
+FRAME 457 3 2723.3044 1166513351201
+FRAME 458 3 2723.6255 1166726568955
+FRAME 459 3 2723.963 1166951241924
+FRAME 460 3 2724.2915 1167170994770
+FRAME 461 3 2724.6096 1167382728196
+FRAME 462 3 2724.938 1167601600571
+FRAME 463 3 2725.259 1167821538928
+FRAME 464 3 2725.598 1168041985546
+FRAME 465 3 2725.919 1168255455446
+FRAME 466 3 2726.252 1168477675327
+FRAME 467 3 2726.5745 1168692341227
+FRAME 468 3 2726.9104 1168917227873
+FRAME 469 3 2727.2375 1169135636358
+FRAME 470 3 2727.56 1169350373167
+FRAME 471 3 2727.8945 1169573657906
+FRAME 472 3 2728.22 1169790407214
+FRAME 473 3 2728.5605 1170016849534
+FILMSND 1170213769897 splash 1.4 0.7
+FILMSND 1170213878915 curse_roar 0.7 1.1
+FRAME 474 3 2728.8936 1170239322434
+FRAME 475 3 2729.177 1170428090247
+FRAME 476 3 2729.501 1170643922485
+FRAME 477 3 2729.8296 1170863757097
+FRAME 478 3 2730.1174 1171056919269
+FRAME 479 3 2730.404 1171246595701
+FRAME 480 3 2730.7295 1171464367446
+FRAME 481 3 2731.013 1171654587870
+FRAME 482 3 2731.352 1171878428564
+FRAME 483 3 2731.688 1172103047622
+FRAME 484 3 2731.973 1172293638449
+FRAME 485 3 2732.306 1172514805749
+FRAME 486 3 2732.6345 1172734125738
+FILMSND 1172879929441 bite 1.3 0.7
+FRAME 487 3 2732.9646 1172957759655
+FRAME 488 3 2733.314 1173193128220
+FRAME 489 3 2733.653 1173418532821
+FRAME 490 3 2733.998 1173651601899
+FRAME 491 3 2734.343 1173877559138
+FRAME 492 3 2734.697 1174115257827
+FRAME 493 3 2735.042 1174345086889
+FRAME 494 3 2735.375 1174564765682
+FRAME 495 3 2735.717 1174794848566
+FRAME 496 3 2736.0664 1175027218103
+FRAME 497 3 2736.4026 1175250155181
+FRAME 498 3 2736.737 1175472123817
+FRAME 499 3 2737.0806 1175700996370
+FRAME 500 3 2737.421 1175924729845
+FRAME 501 3 2737.7644 1176154821946
+FRAME 502 3 2738.1035 1176381477691
+FRAME 503 3 2738.438 1176603698293
+FRAME 504 3 2738.774 1176827623265
+FRAME 505 3 2739.056 1177018259953
+FRAME 506 3 2739.353 1177214796580
+FRAME 507 3 2739.6365 1177402799453
+FRAME 508 3 2739.923 1177594171817
+FRAME 509 3 2740.235 1177802112949
+FRAME 510 3 2740.526 1177995954784
+FRAME 511 3 2740.868 1178224603885
+FRAME 512 3 2741.204 1178446667374
+FRAME 513 3 2741.5325 1178665166951
+FRAME 514 3 2741.813 1178852178188
+FRAME 515 3 2742.1445 1179074240372
+FRAME 516 3 2742.4265 1179264200521
+FRAME 517 3 2742.764 1179487277725
+FRAME 518 3 2743.0984 1179710987357
+FRAME 519 3 2743.4285 1179930065447
+FRAME 520 3 2743.7104 1180117701248
+FRAME 521 3 2744.0405 1180339617966
+FRAME 522 3 2744.3706 1180558181474
+FRAME 523 3 2744.7004 1180777914091
+FRAME 524 3 2745.041 1181006208421
+FRAME 525 3 2745.3726 1181225700816
+FRAME 526 3 2745.7114 1181451347252
+FRAME 527 3 2746.0415 1181673319823
+FRAME 528 3 2746.3806 1181898310820
+FRAME 529 3 2746.7134 1182120217955
+FRAME 530 3 2747.0015 1182318200336
+FRAME 531 3 2747.3015 1182511581016
+FRAME 532 3 2747.5864 1182701731516
+FRAME 533 3 2747.924 1182926221247
+FRAME 534 3 2748.248 1183142289478
+FRAME 535 3 2748.575 1183364037439
+FRAME 536 3 2748.9155 1183591542621
+FRAME 537 3 2749.199 1183776193923
+FRAME 538 3 2749.5396 1184002574906
+FRAME 539 3 2749.859 1184216390820
+FRAME 540 3 2750.192 1184437355803
+FRAME 541 3 2750.5176 1184654949288
+FRAME 542 3 2750.858 1184883671774
+FRAME 543 3 2751.1836 1185099369893
+FRAME 544 3 2751.5044 1185312732466
+FRAME 545 3 2751.836 1185533339038
+FRAME 546 3 2752.16 1185749683044
+FRAME 547 3 2752.4795 1185962423131
+FRAME 548 3 2752.805 1186180023596
+FRAME 549 3 2753.1274 1186395272870
+FRAME 550 3 2753.4155 1186587597758
+FRAME 551 3 2753.7395 1186803506064
+FRAME 552 3 2754.0664 1187021456763
+FRAME 553 3 2754.3994 1187242677017
+FRAME 554 3 2754.731 1187463937348
+FRAME 555 3 2755.067 1187688524638
+FRAME 556 3 2755.3926 1187906155423
+FRAME 557 3 2755.715 1188119867554
+FRAME 558 3 2756.0405 1188338687717
+FRAME 559 3 2756.3735 1188560047925
+FRAME 560 3 2756.702 1188778246426
+FRAME 561 3 2757.0425 1189006520596
+FRAME 562 3 2757.368 1189223029775
+FRAME 563 3 2757.695 1189440686283
+FRAME 564 3 2758.0354 1189668510017
+FRAME 565 3 2758.361 1189884355849
+FRAME 566 3 2758.688 1190102206432
+FRAME 567 3 2759.009 1190317905630
+FRAME 568 3 2759.345 1190539840362
+FRAME 569 3 2759.627 1190728573610
+FRAME 570 3 2759.9495 1190943387315
+FRAME 571 3 2760.284 1191166859048
+FRAME 572 3 2760.605 1191379179367
+FRAME 573 3 2760.926 1191593401559
+FRAME 574 3 2761.2576 1191815259365
+FRAME 575 3 2761.586 1192033763644
+FRAME 576 3 2761.91 1192251383371
+FRAME 577 3 2762.243 1192471830151
+FRAME 578 3 2762.5654 1192690110807
+FRAME 579 3 2762.9 1192909469573
+FRAME 580 3 2763.2285 1193128926041
+FRAME 581 3 2763.548 1193341692443
+FRAME 582 3 2763.881 1193563731514
+FRAME 583 3 2764.2156 1193787549132
+FRAME 584 3 2764.5396 1194003920031
+FRAME 585 3 2764.8215 1194192050092
+FILM PASS the eel: 34.040008544921875
+FILM SEGMENT 4 undertow
+FRAME 586 4 2811.028 1200344591293
+FRAME 587 4 2811.3655 1200567817520
+FRAME 588 4 2811.649 1200757565790
+FRAME 589 4 2811.937 1200948904271
+FRAME 590 4 2812.2776 1201174937064
+FRAME 591 4 2812.5654 1201366743146
+FRAME 592 4 2812.897 1201587725693
+FRAME 593 4 2813.236 1201813895631
+FRAME 594 4 2813.572 1202037863242
+FRAME 595 4 2813.905 1202259741642
+FILMSND 1202331960393 undertow 1.4 1.0
+FRAME 596 4 2814.2004 1202457148678
+FRAME 597 4 2814.493 1202651973996
+FRAME 598 4 2814.8274 1202874773621
+FRAME 599 4 2815.1184 1203068165559
+FRAME 600 4 2815.4485 1203289148466
+FRAME 601 4 2815.7844 1203513550065
+FRAME 602 4 2816.068 1203703734042
+FRAME 603 4 2816.362 1203899400688
+FRAME 604 4 2816.704 1204126280320
+FRAME 605 4 2817.0415 1204352101850
+FRAME 606 4 2817.3774 1204574502804
+FRAME 607 4 2817.718 1204803411531
+FRAME 608 4 2818.0554 1205031289198
+FRAME 609 4 2818.354 1205226617492
+FRAME 610 4 2818.636 1205415322884
+FRAME 611 4 2818.972 1205638178950
+FRAME 612 4 2819.311 1205864705468
+FRAME 613 4 2819.6516 1206093445539
+FRAME 614 4 2819.9905 1206317021371
+FRAME 615 4 2820.3296 1206543852980
+FRAME 616 4 2820.613 1206733771033
+FRAME 617 4 2820.895 1206920839902
+FRAME 618 4 2821.246 1207153946349
+FRAME 619 4 2821.585 1207380704605
+FRAME 620 4 2821.927 1207608154862
+FRAME 621 4 2822.2705 1207837241175
+FRAME 622 4 2822.5615 1208032169379
+FRAME 623 4 2822.851 1208225502218
+FRAME 624 4 2823.151 1208425025262
+FRAME 625 4 2823.4856 1208648362775
+FRAME 626 4 2823.826 1208875557070
+FRAME 627 4 2824.1155 1209067195777
+FRAME 628 4 2824.4036 1209259304617
+FRAME 629 4 2824.6855 1209447211895
+FRAME 630 4 2825.023 1209674415953
+FRAME 631 4 2825.326 1209875190862
+FRAME 632 4 2825.608 1210062516270
+FRAME 633 4 2825.8916 1210252264128
+FRAME 634 4 2826.178 1210445252647
+FRAME 635 4 2826.4585 1210629246440
+FRAME 636 4 2826.7944 1210854473462
+FRAME 637 4 2827.1335 1211078939012
+FRAME 638 4 2827.4785 1211309310436
+FRAME 639 4 2827.762 1211499123520
+FRAME 640 4 2828.101 1211723761069
+FRAME 641 4 2828.3845 1211912878389
+FRAME 642 4 2828.7205 1212137438741
+FRAME 643 4 2829.061 1212365286795
+FRAME 644 4 2829.352 1212557666497
+FRAME 645 4 2829.691 1212784103859
+FRAME 646 4 2830.0225 1213006895118
+FRAME 647 4 2830.36 1213229535689
+FRAME 648 4 2830.7004 1213457461481
+FRAME 649 4 2831.041 1213684735597
+FRAME 650 4 2831.38 1213910559889
+FRAME 651 4 2831.719 1214137189022
+FRAME 652 4 2831.9995 1214324444292
+FRAME 653 4 2832.3384 1214548306143
+FRAME 654 4 2832.67 1214770141765
+FRAME 655 4 2832.9985 1214988512662
+FRAME 656 4 2833.333 1215211827779
+FRAME 657 4 2833.6675 1215433704117
+FRAME 658 4 2833.996 1215666409840
+FRAME 659 4 2834.305 1215860113133
+FRAME 660 4 2834.593 1216052256755
+FRAME 661 4 2834.9214 1216270773636
+FILMSND 1216330032751 splash 1.5 0.7
+FRAME 662 4 2835.241 1216488138773
+FRAME 663 4 2835.574 1216719561693
+FRAME 664 4 2835.922 1216967162410
+FRAME 665 4 2836.279 1217182259430
+FRAME 666 4 2836.621 1217411817066
+FRAME 667 4 2836.981 1217656110360
+FRAME 668 4 2837.332 1217890188205
+FRAME 669 4 2837.7056 1218137616943
+FRAME 670 4 2838.055 1218368715747
+FRAME 671 4 2838.433 1218617265398
+FRAME 672 4 2838.7705 1218843654017
+FRAME 673 4 2839.1216 1219078306198
+FRAME 674 4 2839.4739 1219312581612
+FRAME 675 4 2839.8325 1219550441040
+FRAME 676 4 2840.14 1219754882883
+FRAME 677 4 2840.4326 1219946481322
+FRAME 678 4 2840.7205 1220139225394
+FRAME 679 4 2841.022 1220342139935
+FRAME 680 4 2841.316 1220541760672
+FRAME 681 4 2841.613 1220734128777
+FRAME 682 4 2841.8994 1220925397387
+FRAME 683 4 2842.189 1221118296939
+FRAME 684 4 2842.4756 1221308171937
+FRAME 685 4 2842.765 1221502328247
+FRAME 686 4 2843.0576 1221697921882
+FRAME 687 4 2843.341 1221885358153
+FRAME 688 4 2843.683 1222113403962
+FRAME 689 4 2843.9634 1222300107224
+FRAME 690 4 2844.298 1222521204813
+FRAME 691 4 2844.6326 1222744595980
+FRAME 692 4 2844.913 1222930787729
+FRAME 693 4 2845.252 1223157501540
+FRAME 694 4 2845.588 1223380907378
+FRAME 695 4 2845.9226 1223606070781
+FRAME 696 4 2846.206 1223793546729
+FRAME 697 4 2846.5554 1224034041188
+FRAME 698 4 2846.8555 1224226409170
+FRAME 699 4 2847.1946 1224451494931
+FRAME 700 4 2847.5244 1224671933746
+FRAME 701 4 2847.865 1224899980135
+FRAME 702 4 2848.1995 1225122955022
+FRAME 703 4 2848.5325 1225345051339
+FRAME 704 4 2848.873 1225571581308
+FRAME 705 4 2849.158 1225765374478
+FRAME 706 4 2849.455 1225959548708
+FRAME 707 4 2849.782 1226177041150
+FRAME 708 4 2850.0686 1226369141823
+FRAME 709 4 2850.394 1226585800628
+FRAME 710 4 2850.733 1226812305868
+FRAME 711 4 2851.069 1227036268184
+FRAME 712 4 2851.402 1227258395128
+FRAME 713 4 2851.69 1227449910515
+FRAME 714 4 2852.0215 1227672173524
+FRAME 715 4 2852.332 1227877483307
+FRAME 716 4 2852.665 1228099291530
+FRAME 717 4 2852.9905 1228316892343
+FRAME 718 4 2853.3206 1228536239133
+FRAME 719 4 2853.652 1228758627720
+FRAME 720 4 2853.9414 1228950272229
+FRAME 721 4 2854.225 1229140281280
+FRAME 722 4 2854.561 1229363100262
+FRAME 723 4 2854.843 1229551861641
+FILM PASS all three dragged in: 85.248046875
+FILM SEGMENT 5 wave
+FRAME 724 5 2901.048 1235516339057
+FRAME 725 5 2901.381 1235737439062
+FRAME 726 5 2901.711 1235956499081
+FRAME 727 5 2901.999 1236150511860
+FRAME 728 5 2902.281 1236337280583
+FRAME 729 5 2902.6064 1236553788185
+FRAME 730 5 2902.932 1236770541702
+FRAME 731 5 2903.2576 1236987277258
+FRAME 732 5 2903.592 1237210606131
+FRAME 733 5 2903.9146 1237425351016
+FILMSND 1237480179306 wave 2.2 1.0
+FRAME 734 5 2904.2415 1237645203519
+FRAME 735 5 2904.5686 1237862069939
+FRAME 736 5 2904.891 1238076541698
+FRAME 737 5 2905.233 1238306573462
+FRAME 738 5 2905.557 1238521590574
+FRAME 739 5 2905.8794 1238735378808
+FRAME 740 5 2906.2065 1238955036168
+FRAME 741 5 2906.493 1239145772239
+FRAME 742 5 2906.778 1239335239630
+FRAME 743 5 2907.0615 1239526167364
+FRAME 744 5 2907.3945 1239745543081
+FRAME 745 5 2907.7214 1239964038836
+FRAME 746 5 2908.0486 1240182527139
+FRAME 747 5 2908.329 1240369211872
+FRAME 748 5 2908.6516 1240583239248
+FRAME 749 5 2908.9739 1240798315380
+FRAME 750 5 2909.295 1241013170941
+FRAME 751 5 2909.583 1241205292746
+FRAME 752 5 2909.8694 1241396869867
+FRAME 753 5 2910.204 1241618711035
+FRAME 754 5 2910.5354 1241841076125
+FRAME 755 5 2910.8655 1242060333347
+FRAME 756 5 2911.1956 1242284353980
+FRAME 757 5 2911.479 1242469898128
+FRAME 758 5 2911.761 1242656976038
+FRAME 759 5 2912.0955 1242879943229
+FRAME 760 5 2912.427 1243101119500
+FRAME 761 5 2912.7644 1243333145609
+FRAME 762 5 2913.0464 1243515965533
+FRAME 763 5 2913.3855 1243740152641
+FRAME 764 5 2913.6736 1243932425353
+FRAME 765 5 2913.9614 1244124368307
+FRAME 766 5 2914.2495 1244315701350
+FRAME 767 5 2914.5884 1244542144950
+FRAME 768 5 2914.9094 1244756122030
+FRAME 769 5 2915.238 1244974429418
+FRAME 770 5 2915.565 1245193099380
+FRAME 771 5 2915.9055 1245422138437
+FRAME 772 5 2916.24 1245643232161
+FRAME 773 5 2916.57 1245863367900
+FRAME 774 5 2916.8564 1246055268360
+FRAME 775 5 2917.1504 1246251218372
+FRAME 776 5 2917.497 1246483289868
+FRAME 777 5 2917.7896 1246676745428
+FRAME 778 5 2918.079 1246871403686
+FRAME 779 5 2918.3745 1247067023444
+FRAME 780 5 2918.6594 1247257611027
+FRAME 781 5 2919.003 1247492050755
+FRAME 782 5 2919.294 1247680566926
+FRAME 783 5 2919.5745 1247867616119
+FRAME 784 5 2919.8655 1248061883763
+FRAME 785 5 2920.146 1248248432275
+FRAME 786 5 2920.455 1248459742050
+FRAME 787 5 2920.8135 1248704976753
+FRAME 788 5 2921.1675 1248934972968
+FRAME 789 5 2921.511 1249167383300
+FRAME 790 5 2921.8635 1249399913816
+FRAME 791 5 2922.216 1249633824580
+FRAME 792 5 2922.5625 1249867729513
+FRAME 793 5 2922.9104 1250101513352
+FRAME 794 5 2923.257 1250326532352
+FILMSND 1250331728002 splash 1.2 0.9
+FRAME 795 5 2923.593 1250556486533
+FRAME 796 5 2923.944 1250790839442
+FILMSND 1250997329057 splash 1.2 0.9
+FRAME 797 5 2924.2876 1251012718964
+FRAME 798 5 2924.5786 1251205113253
+FRAME 799 5 2924.862 1251397122142
+FRAME 800 5 2925.1575 1251596089219
+FRAME 801 5 2925.504 1251825554478
+FRAME 802 5 2925.8416 1252053625537
+FRAME 803 5 2926.1865 1252283118189
+FILMSND 1252330114270 splash 1.2 0.9
+FRAME 804 5 2926.533 1252511123121
+FRAME 805 5 2926.881 1252743295274
+FRAME 806 5 2927.2214 1252970183741
+FRAME 807 5 2927.559 1253195666827
+FRAME 808 5 2927.9026 1253424766040
+FRAME 809 5 2928.2415 1253664100614
+FRAME 810 5 2928.6135 1253900126300
+FRAME 811 5 2928.9556 1254127321578
+FRAME 812 5 2929.29 1254365460361
+FRAME 813 5 2929.629 1254571705803
+FRAME 814 5 2929.9246 1254768786913
+FRAME 815 5 2930.208 1254958346968
+FRAME 816 5 2930.565 1255199008518
+FRAME 817 5 2930.8994 1255428181636
+FRAME 818 5 2931.2534 1255665478582
+FRAME 819 5 2931.615 1255901537978
+FRAME 820 5 2931.9585 1256129203024
+FRAME 821 5 2932.296 1256356884216
+FRAME 822 5 2932.644 1256584762236
+FRAME 823 5 2932.9934 1256824389273
+FRAME 824 5 2933.3445 1257050851197
+FRAME 825 5 2933.634 1257240864293
+FRAME 826 5 2933.919 1257431815204
+FRAME 827 5 2934.222 1257633441508
+FRAME 828 5 2934.528 1257838165159
+FRAME 829 5 2934.8384 1258050762198
+FRAME 830 5 2935.1265 1258235784170
+FRAME 831 5 2935.437 1258445210039
+FRAME 832 5 2935.7744 1258674373507
+FRAME 833 5 2936.13 1258909232260
+FRAME 834 5 2936.472 1259138421747
+FRAME 835 5 2936.811 1259364703733
+FRAME 836 5 2937.15 1259591583504
+FRAME 837 5 2937.486 1259811099902
+FRAME 838 5 2937.828 1260041790040
+FRAME 839 5 2938.125 1260239864679
+FRAME 840 5 2938.4114 1260425017828
+FRAME 841 5 2938.698 1260615265353
+FRAME 842 5 2939.031 1260840296591
+FRAME 843 5 2939.3384 1261043206697
+FRAME 844 5 2939.6746 1261267199117
+FRAME 845 5 2940.006 1261489323152
+FRAME 846 5 2940.288 1261676593095
+FRAME 847 5 2940.5686 1261865497981
+FRAME 848 5 2940.9255 1262104666564
+FRAME 849 5 2941.2734 1262338532667
+FRAME 850 5 2941.611 1262563425088
+FRAME 851 5 2941.9456 1262785446071
+FRAME 852 5 2942.2876 1263014033569
+FRAME 853 5 2942.595 1263214983614
+FRAME 854 5 2942.9355 1263440710057
+FRAME 855 5 2943.2744 1263667763127
+FRAME 856 5 2943.5625 1263858849893
+FRAME 857 5 2943.903 1264085931648
+FRAME 858 5 2944.185 1264275168614
+FRAME 859 5 2944.467 1264463146254
+FRAME 860 5 2944.806 1264688385067
+FRAME 861 5 2945.088 1264876890128
+FRAME 862 5 2945.3865 1265076939794
+FRAME 863 5 2945.7285 1265303236521
+FRAME 864 5 2946.0674 1265528892160
+FRAME 865 5 2946.408 1265756892562
+FRAME 866 5 2946.7485 1265983035120
+FRAME 867 5 2947.0364 1266176070080
+FRAME 868 5 2947.374 1266399907864
+FRAME 869 5 2947.6665 1266595952764
+FRAME 870 5 2947.947 1266782823857
+FRAME 871 5 2948.2844 1267007082099
+FRAME 872 5 2948.58 1267204256956
+FRAME 873 5 2948.8965 1267415529888
+FRAME 874 5 2949.192 1267612754212
+FRAME 875 5 2949.5325 1267838624373
+FRAME 876 5 2949.8145 1268026870468
+FRAME 877 5 2950.107 1268221939418
+FRAME 878 5 2950.389 1268410122573
+FRAME 879 5 2950.683 1268606676989
+FRAME 880 5 2950.9634 1268793671404
+FRAME 881 5 2951.256 1268988770476
+FRAME 882 5 2951.5996 1269219695512
+FRAME 883 5 2951.934 1269439871392
+FRAME 884 5 2952.273 1269667264228
+FRAME 885 5 2952.564 1269859235124
+FRAME 886 5 2952.8955 1270079650919
+FRAME 887 5 2953.2344 1270306678140
+FRAME 888 5 2953.566 1270527206165
+FRAME 889 5 2953.899 1270749455402
+FRAME 890 5 2954.2305 1270970851162
+FRAME 891 5 2954.559 1271189642084
+FRAME 892 5 2954.844 1271379847714
+FRAME 893 5 2955.18 1271603421659
+FRAME 894 5 2955.519 1271829362132
+FRAME 895 5 2955.8086 1272022097490
+FRAME 896 5 2956.14 1272242664184
+FRAME 897 5 2956.4265 1272433731430
+FRAME 898 5 2956.7505 1272649463503
+FRAME 899 5 2957.0896 1272876456672
+FRAME 900 5 2957.418 1273095324374
+FRAME 901 5 2957.751 1273316652544
+FRAME 902 5 2958.0916 1273546050293
+FRAME 903 5 2958.3765 1273734345337
+FRAME 904 5 2958.7095 1273956519084
+FRAME 905 5 2959.038 1274176883368
+FRAME 906 5 2959.365 1274394177164
+FRAME 907 5 2959.689 1274608989413
+FRAME 908 5 2960.0176 1274829570050
+FRAME 909 5 2960.3445 1275046311532
+FRAME 910 5 2960.6746 1275265479815
+FRAME 911 5 2960.967 1275461091621
+FRAME 912 5 2961.2969 1275681213824
+FRAME 913 5 2961.621 1275897261236
+FRAME 914 5 2961.951 1276117615740
+FRAME 915 5 2962.284 1276339722377
+FRAME 916 5 2962.578 1276535992340
+FRAME 917 5 2962.905 1276752676310
+FRAME 918 5 2963.2334 1276972102620
+FRAME 919 5 2963.568 1277195596278
+FRAME 920 5 2963.895 1277413156230
+FRAME 921 5 2964.1785 1277602622529
+FRAME 922 5 2964.516 1277827405917
+FRAME 923 5 2964.843 1278045673787
+FRAME 924 5 2965.179 1278268432430
+FRAME 925 5 2965.5 1278483252039
+FRAME 926 5 2965.8345 1278706354494
+FRAME 927 5 2966.1165 1278893246125
+FRAME 928 5 2966.4404 1279109772403
+FRAME 929 5 2966.7705 1279329540597
+FRAME 930 5 2967.093 1279545301238
+FRAME 931 5 2967.3794 1279735967331
+FRAME 932 5 2967.7065 1279953446596
+FRAME 933 5 2968.0305 1280171499020
+FRAME 934 5 2968.362 1280390706969
+FRAME 935 5 2968.6936 1280613081716
+FILM PASS the wave carries them off: 186.47998046875
+FILM SEGMENT 6 beach
+FRAME 936 6 3015.0215 1286834194498
+FRAME 937 6 3015.317 1287031015966
+FRAME 938 6 3015.623 1287237442609
+FRAME 939 6 3015.9395 1287446928798
+FRAME 940 6 3016.262 1287661667307
+FRAME 941 6 3016.5696 1287867139546
+FRAME 942 6 3016.8755 1288070803716
+FRAME 943 6 3017.183 1288275151765
+FRAME 944 6 3017.4966 1288484739659
+FRAME 945 6 3017.7964 1288684728842
+FILMSND 1288797787789 still 1.4 1.2
+FRAME 946 6 3018.155 1288946853235
+FRAME 947 6 3018.455 1289148720730
+FRAME 948 6 3018.767 1289357141984
+FRAME 949 6 3019.0745 1289564105994
+FRAME 950 6 3019.3865 1289770830892
+FRAME 951 6 3019.6985 1289978114691
+FRAME 952 6 3019.988 1290170221269
+FRAME 953 6 3020.276 1290361345283
+FRAME 954 6 3020.561 1290552474938
+FRAME 955 6 3020.8474 1290742662732
+FRAME 956 6 3021.143 1290943675516
+FRAME 957 6 3021.434 1291133465120
+FRAME 958 6 3021.7175 1291323918928
+FRAME 959 6 3022.001 1291513549079
+FRAME 960 6 3022.2964 1291711539323
+FRAME 961 6 3022.5845 1291901331422
+FRAME 962 6 3022.886 1292100231177
+FRAME 963 6 3023.1694 1292291349700
+FRAME 964 6 3023.4634 1292487142621
+FRAME 965 6 3023.759 1292689305017
+FRAME 966 6 3024.053 1292882207680
+FRAME 967 6 3024.3484 1293077968266
+FRAME 968 6 3024.6335 1293266258325
+FRAME 969 6 3024.9214 1293459656628
+FRAME 970 6 3025.2095 1293651327601
+FRAME 971 6 3025.502 1293846395682
+FRAME 972 6 3025.802 1294047208739
+FRAME 973 6 3026.108 1294249984416
+FRAME 974 6 3026.393 1294439331636
+FRAME 975 6 3026.675 1294628965335
+FRAME 976 6 3026.9614 1294819965863
+FRAME 977 6 3027.254 1295016673063
+FRAME 978 6 3027.557 1295215255572
+FRAME 979 6 3027.8406 1295406134585
+FRAME 980 6 3028.133 1295600297861
+FRAME 981 6 3028.421 1295791233269
+FRAME 982 6 3028.706 1295982496561
+FRAME 983 6 3029.009 1296185245114
+FRAME 984 6 3029.291 1296371939934
+FRAME 985 6 3029.5715 1296557777615
+FILMSND 1296798471685 undertow 1.6 0.8
+FRAME 986 6 3029.9375 1296802455182
+FRAME 987 6 3030.2256 1296994696485
+FRAME 988 6 3030.5254 1297195496936
+FRAME 989 6 3030.809 1297383501323
+FRAME 990 6 3031.1016 1297579131368
+FRAME 991 6 3031.382 1297764800858
+FRAME 992 6 3031.664 1297953893668
+FRAME 993 6 3031.9446 1298146060722
+FRAME 994 6 3032.2356 1298333793083
+FRAME 995 6 3032.516 1298520356886
+FRAME 996 6 3032.8835 1298765666084
+FRAME 997 6 3033.17 1298957247288
+FRAME 998 6 3033.458 1299152621211
+FRAME 999 6 3033.743 1299338892958
+FRAME 1000 6 3034.0266 1299530658047
+FRAME 1001 6 3034.3086 1299717067493
+FRAME 1002 6 3034.592 1299905833035
+FRAME 1003 6 3034.877 1300095427499
+FRAME 1004 6 3035.1726 1300292973081
+FRAME 1005 6 3035.4634 1300487276592
+FRAME 1006 6 3035.7485 1300677201568
+FRAME 1007 6 3036.0334 1300867171134
+FRAME 1008 6 3036.323 1301059189386
+FRAME 1009 6 3036.6035 1301248543275
+FRAME 1010 6 3036.8945 1301438985461
+FRAME 1011 6 3037.1826 1301631063330
+FRAME 1012 6 3037.463 1301818922423
+FRAME 1013 6 3037.751 1302011168894
+FRAME 1014 6 3038.033 1302200373177
+FRAME 1015 6 3038.324 1302393391335
+FRAME 1016 6 3038.6045 1302579606594
+FRAME 1017 6 3038.8984 1302774896296
+FRAME 1018 6 3039.1924 1302973131605
+FRAME 1019 6 3039.4746 1303161929890
+FRAME 1020 6 3039.77 1303356980492
+FRAME 1021 6 3040.0505 1303544778991
+FRAME 1022 6 3040.3325 1303732595489
+FRAME 1023 6 3040.6174 1303920240707
+FRAME 1024 6 3040.9055 1304113695390
+FRAME 1025 6 3041.1875 1304307359177
+FRAME 1026 6 3041.4785 1304497010692
+FRAME 1027 6 3041.762 1304685834166
+FRAME 1028 6 3042.056 1304883733655
+FRAME 1029 6 3042.3425 1305073104956
+FRAME 1030 6 3042.6335 1305266903238
+FRAME 1031 6 3042.926 1305463018599
+FRAME 1032 6 3043.2275 1305663184996
+FRAME 1033 6 3043.5125 1305853902561
+FRAME 1034 6 3043.799 1306042605949
+FRAME 1035 6 3044.081 1306231434601
+FRAME 1036 6 3044.3735 1306425076603
+FRAME 1037 6 3044.654 1306612075807
+FRAME 1038 6 3045.0215 1306859176505
+FRAME 1039 6 3045.3035 1307045940076
+FRAME 1040 6 3045.5916 1307238049526
+FRAME 1041 6 3045.8735 1307433639063
+FRAME 1042 6 3046.1704 1307623851577
+FRAME 1043 6 3046.454 1307812985389
+FRAME 1044 6 3046.7466 1308008379630
+FRAME 1045 6 3047.039 1308204860503
+FRAME 1046 6 3047.327 1308394410931
+FRAME 1047 6 3047.6194 1308589588721
+FRAME 1048 6 3047.9016 1308778997588
+FILMSND 1308795936512 wave 2.0 1.2
+FRAME 1049 6 3048.2134 1308988035743
+FRAME 1050 6 3048.5854 1309236818360
+FRAME 1051 6 3048.953 1309485527228
+FRAME 1052 6 3049.3206 1309722750788
+FRAME 1053 6 3049.6714 1309955670667
+FRAME 1054 6 3050.018 1310187867865
+FRAME 1055 6 3050.369 1310420258030
+FRAME 1056 6 3050.741 1310667279599
+FRAME 1057 6 3051.1055 1310912738332
+FRAME 1058 6 3051.476 1311157503142
+FRAME 1059 6 3051.8374 1311399723678
+FRAME 1060 6 3052.205 1311646203497
+FRAME 1061 6 3052.562 1311883911791
+FRAME 1062 6 3052.9385 1312138053405
+FRAME 1063 6 3053.306 1312382577468
+FRAME 1064 6 3053.684 1312637987580
+FRAME 1065 6 3054.08 1312902709167
+FRAME 1066 6 3054.476 1313164245830
+FRAME 1067 6 3054.863 1313424932433
+FRAME 1068 6 3055.2576 1313686206647
+FRAME 1069 6 3055.655 1313954678652
+FRAME 1070 6 3056.057 1314218382023
+FRAME 1071 6 3056.435 1314467583977
+FRAME 1072 6 3056.8174 1314722827920
+FRAME 1073 6 3057.2046 1314980339546
+FRAME 1074 6 3057.5764 1315228101569
+FILMSND 1315462957259 surf 1.4 1.0098578035831451
+FRAME 1075 6 3057.9485 1315476820422
+FRAME 1076 6 3058.2754 1315701754954
+FRAME 1077 6 3058.5874 1315902615571
+FRAME 1078 6 3058.8784 1316095350489
+FRAME 1079 6 3059.1694 1316289086652
+FRAME 1080 6 3059.4604 1316483744164
+FRAME 1081 6 3059.753 1316679255939
+FRAME 1082 6 3060.0635 1316887213541
+FRAME 1083 6 3060.365 1317087487270
+FRAME 1084 6 3060.653 1317279339315
+FILMSND 1317463409348 bite 0.6 1.35
+FILMSND 1317466348428 bite 0.6 1.35
+FILMSND 1317466442796 bite 0.6 1.35
+FRAME 1085 6 3060.944 1317474855421
+FRAME 1086 6 3061.241 1317671649962
+FRAME 1087 6 3061.556 1317881582773
+FRAME 1088 6 3061.859 1318083686497
+FRAME 1089 6 3062.1604 1318285440614
+FRAME 1090 6 3062.453 1318480033435
+FRAME 1091 6 3062.756 1318681027792
+FRAME 1092 6 3063.056 1318883939824
+FRAME 1093 6 3063.4026 1319113152196
+FRAME 1094 6 3063.7205 1319324311921
+FRAME 1095 6 3064.016 1319522361289
+FRAME 1096 6 3064.3086 1319717028145
+FRAME 1097 6 3064.616 1319922622157
+FRAME 1098 6 3064.913 1320120575985
+FRAME 1099 6 3065.2205 1320325722377
+FRAME 1100 6 3065.525 1320530328944
+FRAME 1101 6 3065.843 1320743299523
+FRAME 1102 6 3066.1714 1320963586279
+FRAME 1103 6 3066.488 1321175486015
+FRAME 1104 6 3066.8074 1321389211983
+FRAME 1105 6 3067.142 1321613575945
+FRAME 1106 6 3067.4734 1321835552664
+FRAME 1107 6 3067.8274 1322072734925
+FRAME 1108 6 3068.18 1322308199535
+FRAME 1109 6 3068.531 1322541867683
+FRAME 1110 6 3068.885 1322781073670
+FRAME 1111 6 3069.2644 1323033052122
+FRAME 1112 6 3069.629 1323278288764
+FILMSND 1323462834744 bite 0.6 1.35
+FILMSND 1323462988500 bite 0.6 1.35
+FILMSND 1323463910592 bite 0.6 1.35
+FILMSND 1323464170654 bite 0.6 1.35
+FRAME 1113 6 3069.9995 1323524750025
+FRAME 1114 6 3070.3564 1323761932455
+FRAME 1115 6 3070.712 1324002576812
+FRAME 1116 6 3071.0854 1324248554360
+FRAME 1117 6 3071.441 1324484866057
+FRAME 1118 6 3071.7964 1324722040643
+FRAME 1119 6 3072.155 1324961448817
+FRAME 1120 6 3072.5344 1325215090853
+FRAME 1121 6 3072.8916 1325451705441
+FRAME 1122 6 3073.2485 1325691562237
+FRAME 1123 6 3073.616 1325934905076
+FRAME 1124 6 3073.9805 1326181863667
+FRAME 1125 6 3074.357 1326430273796
+FRAME 1126 6 3074.7214 1326673505289
+FRAME 1127 6 3075.083 1326915485938
+FRAME 1128 6 3075.449 1327164221391
+FRAME 1129 6 3075.8225 1327406795842
+FRAME 1130 6 3076.199 1327658731081
+FRAME 1131 6 3076.5696 1327907364719
+FRAME 1132 6 3076.9414 1328156251555
+FRAME 1133 6 3077.324 1328409360000
+FRAME 1134 6 3077.6946 1328655238869
+FRAME 1135 6 3078.062 1328900841778
+FRAME 1136 6 3078.428 1329146625971
+FRAME 1137 6 3078.812 1329402248034
+FILMSND 1329467632151 bite 0.6 1.35
+FILMSND 1329467857576 bite 0.6 1.35
+FILMSND 1329473070909 bite 0.6 1.35
+FRAME 1138 6 3079.193 1329655987990
+FRAME 1139 6 3079.5725 1329908308196
+FRAME 1140 6 3079.9475 1330157734094
+FRAME 1141 6 3080.3196 1330405373055
+FRAME 1142 6 3080.687 1330650630399
+FRAME 1143 6 3081.056 1330897091521
+FRAME 1144 6 3081.4236 1331140838396
+FRAME 1145 6 3081.7896 1331384726843
+FRAME 1146 6 3082.151 1331629935975
+FRAME 1147 6 3082.514 1331868509635
+FRAME 1148 6 3082.886 1332114812855
+FRAME 1149 6 3083.255 1332366490974
+FRAME 1150 6 3083.6316 1332612077646
+FRAME 1151 6 3083.999 1332857290248
+FRAME 1152 6 3084.3574 1333096655222
+FRAME 1153 6 3084.716 1333339556913
+FRAME 1154 6 3085.094 1333590073548
+FRAME 1155 6 3085.4646 1333836060090
+FRAME 1156 6 3085.8274 1334077613545
+FRAME 1157 6 3086.1995 1334326440499
+FRAME 1158 6 3086.5715 1334573640390
+FRAME 1159 6 3086.936 1334817428001
+FRAME 1160 6 3087.311 1335065865455
+FRAME 1161 6 3087.6694 1335304519885
+FILMSND 1335465287589 bite 0.6 1.35
+FILMSND 1335467994320 bite 0.6 1.35
+FILMSND 1335468140070 bite 0.6 1.35
+FILMSND 1335468249791 bite 0.6 1.35
+FRAME 1162 6 3088.04 1335553382313
+FRAME 1163 6 3088.403 1335794882601
+FRAME 1164 6 3088.781 1336045314969
+FRAME 1165 6 3089.144 1336288966220
+FRAME 1166 6 3089.5176 1336537855489
+FRAME 1167 6 3089.888 1336784636910
+FRAME 1168 6 3090.2585 1337032871214
+FRAME 1169 6 3090.632 1337280239508
+FRAME 1170 6 3090.9905 1337525209904
+FRAME 1171 6 3091.3625 1337767175844
+FRAME 1172 6 3091.727 1338010270900
+FRAME 1173 6 3092.102 1338261479842
+FRAME 1174 6 3092.4739 1338509922863
+FRAME 1175 6 3092.852 1338760926331
+FRAME 1176 6 3093.2166 1339003878950
+FRAME 1177 6 3093.5854 1339249471585
+FRAME 1178 6 3093.9485 1339491009064
+FRAME 1179 6 3094.331 1339747085099
+FRAME 1180 6 3094.697 1339991190800
+FRAME 1181 6 3095.063 1340234929906
+FRAME 1182 6 3095.4365 1340482826844
+FRAME 1183 6 3095.8115 1340732413231
+FRAME 1184 6 3096.1746 1340975691768
+FRAME 1185 6 3096.5435 1341221228262
+FRAME 1186 6 3096.908 1341463888528
+FRAME 1187 6 3097.2786 1341711385046
+FRAME 1188 6 3097.637 1341950337643
+FRAME 1189 6 3098.006 1342196617369
+FRAME 1190 6 3098.3794 1342443883238
+FRAME 1191 6 3098.7366 1342687775700
+FILMSND 1342797334826 bite 1.3 0.8
+FILMSND 1342798089505 bite 1.3 0.8
+FILMSND 1342798494921 bite 1.3 0.8
+FRAME 1192 6 3099.1084 1342931898039
+FRAME 1193 6 3099.4746 1343175114602
+FRAME 1194 6 3099.8435 1343421876265
+FRAME 1195 6 3100.214 1343668894247
+FRAME 1196 6 3100.5906 1343917721776
+FRAME 1197 6 3100.9595 1344164969605
+FRAME 1198 6 3101.324 1344407788708
+FRAME 1199 6 3101.6855 1344648809626
+FRAME 1200 6 3102.0574 1344898186291
+FRAME 1201 6 3102.434 1345149594764
+FRAME 1202 6 3102.8 1345391435964
+FRAME 1203 6 3103.1614 1345631824909
+FRAME 1204 6 3103.5276 1345877632398
+FRAME 1205 6 3103.895 1346121402313
+FILMSND 1346128967463 surf 1.4 1.0033896088600158
+FRAME 1206 6 3104.2566 1346362381304
+FRAME 1207 6 3104.6284 1346612726256
+FRAME 1208 6 3104.996 1346862460310
+FRAME 1209 6 3105.371 1347106823514
+FRAME 1210 6 3105.7356 1347348972796
+FILMSND 1347464673511 bite 0.6 1.35
+FILMSND 1347467759783 bite 0.6 1.35
+FILMSND 1347471629922 bite 0.6 1.35
+FILMSND 1347472122297 bite 0.6 1.35
+FRAME 1211 6 3106.097 1347591727880
+FRAME 1212 6 3106.4646 1347835142972
+FRAME 1213 6 3106.8396 1348084255272
+FRAME 1214 6 3107.204 1348326916006
+FRAME 1215 6 3107.5596 1348563364271
+FRAME 1216 6 3107.924 1348807732349
+FRAME 1217 6 3108.296 1349054809412
+FRAME 1218 6 3108.6516 1349292356686
+FRAME 1219 6 3109.019 1349538292318
+FRAME 1220 6 3109.3716 1349771594830
+FRAME 1221 6 3109.7449 1350021081088
+FRAME 1222 6 3110.114 1350269929239
+FRAME 1223 6 3110.4739 1350506332305
+FRAME 1224 6 3110.8296 1350744193126
+FRAME 1225 6 3111.2 1350998497242
+FRAME 1226 6 3111.581 1351245350773
+FRAME 1227 6 3111.9395 1351484705111
+FRAME 1228 6 3112.304 1351726720657
+FRAME 1229 6 3112.6714 1351973452010
+FRAME 1230 6 3113.0496 1352225938061
+FRAME 1231 6 3113.4126 1352466186470
+FRAME 1232 6 3113.7695 1352704189486
+FRAME 1233 6 3114.134 1352946518521
+FRAME 1234 6 3114.4956 1353188428988
+FRAME 1235 6 3114.86 1353432018732
+FILMSND 1353463683603 bite 0.6 1.35
+FILMSND 1353466479715 bite 0.6 1.35
+FILMSND 1353466631623 bite 0.6 1.35
+FILMSND 1353466696405 bite 0.6 1.35
+FILMSND 1353466808351 bite 0.6 1.35
+FILMSND 1353537383154 splash 1.5 0.8
+FILMSND 1353537590758 swarm 1.2 0.7
+FRAME 1236 6 3115.2395 1353683966805
+FRAME 1237 6 3115.604 1353927296934
+FRAME 1238 6 3115.97 1354176235297
+FRAME 1239 6 3116.3374 1354417053988
+FRAME 1240 6 3116.6946 1354652882242
+FRAME 1241 6 3117.0454 1354888976899
+FRAME 1242 6 3117.4084 1355131068349
+FRAME 1243 6 3117.7715 1355371420569
+FRAME 1244 6 3118.1436 1355619294279
+FRAME 1245 6 3118.5005 1355857116460
+FRAME 1246 6 3118.85 1356091108706
+FRAME 1247 6 3119.2205 1356337360572
+FRAME 1248 6 3119.5774 1356576654537
+FRAME 1249 6 3119.9404 1356818968652
+FRAME 1250 6 3120.308 1357064129644
+FRAME 1251 6 3120.68 1357311502108
+FRAME 1252 6 3121.0354 1357549907690
+FRAME 1253 6 3121.4 1357790751761
+FRAME 1254 6 3121.7676 1358036094854
+FRAME 1255 6 3122.129 1358283952944
+FRAME 1256 6 3122.5085 1358529964250
+FRAME 1257 6 3122.8716 1358771697616
+FRAME 1258 6 3123.236 1359015355223
+FRAME 1259 6 3123.605 1359261731604
+FILMSND 1359464915342 bite 0.6 1.35
+FILMSND 1359465130613 bite 0.6 1.35
+FILMSND 1359465272322 bite 0.6 1.35
+FILMSND 1359465320432 bite 0.6 1.35
+FRAME 1260 6 3123.9756 1359510075533
+FRAME 1261 6 3124.355 1359763013907
+FRAME 1262 6 3124.73 1360011787726
+FRAME 1263 6 3125.096 1360257149814
+FRAME 1264 6 3125.4724 1360506552750
+FRAME 1265 6 3125.8354 1360749359881
+FRAME 1266 6 3126.209 1360998969887
+FRAME 1267 6 3126.584 1361247261015
+FRAME 1268 6 3126.9514 1361493024592
+FRAME 1269 6 3127.3264 1361742586496
+FRAME 1270 6 3127.6865 1361982759498
+FRAME 1271 6 3128.0586 1362232511380
+FRAME 1272 6 3128.429 1362479434993
+FRAME 1273 6 3128.7964 1362722473242
+FILMSND 1362800450233 bite 0.6 1.35
+FRAME 1274 6 3129.158 1362963038457
+FRAME 1275 6 3129.515 1363201823155
+FRAME 1276 6 3129.8884 1363455736558
+FILMSND 1363465210752 bite 0.6 1.35
+FILMSND 1363465483587 bite 0.6 1.35
+FRAME 1277 6 3130.2605 1363700180360
+FRAME 1278 6 3130.6206 1363939093014
+FILMSND 1364131677827 bite 0.6 1.35
+FRAME 1279 6 3130.985 1364185063612
+FRAME 1280 6 3131.366 1364438233208
+FRAME 1281 6 3131.741 1364687807814
+FILMSND 1364796084676 bite 0.6 1.35
+FRAME 1282 6 3132.1116 1364936347736
+FRAME 1283 6 3132.4924 1365188562167
+FRAME 1284 6 3132.8616 1365434479253
+FILMSND 1365469566100 bite 0.6 1.35
+FILMSND 1365469751890 bite 0.6 1.35
+FRAME 1285 6 3133.2515 1365694327479
+FRAME 1286 6 3133.6326 1365948637874
+FILMSND 1366130276938 bite 1.3 0.8
+FILMSND 1366130503498 bite 1.3 0.8
+FILMSND 1366130599227 bite 1.3 0.8
+FRAME 1287 6 3134.0 1366194882863
+FRAME 1288 6 3134.3706 1366440330438
+FRAME 1289 6 3134.7515 1366694717233
+FRAME 1290 6 3135.1326 1366949713625
+FRAME 1291 6 3135.5015 1367195937604
+FRAME 1292 6 3135.8794 1367445802362
+FILMSND 1367467804759 bite 0.6 1.35
+FRAME 1293 6 3136.1736 1367649205914
+FRAME 1294 6 3136.553 1367896092666
+FILMSND 1368130831534 bite 0.6 1.35
+FRAME 1295 6 3136.9236 1368142782829
+FRAME 1296 6 3137.291 1368387547303
+FRAME 1297 6 3137.657 1368637011466
+FILMSND 1368799796464 bite 0.6 1.35
+FILMSND 1368799952226 bite 0.6 1.35
+FRAME 1298 6 3138.035 1368885510079
+FRAME 1299 6 3138.413 1369135752590
+FRAME 1300 6 3138.791 1369387605413
+FRAME 1301 6 3139.1646 1369636651539
+FRAME 1302 6 3139.5396 1369885615368
+FILMSND 1370129357964 bite 1.3 0.8
+FRAME 1303 6 3139.904 1370129549627
+FILMSND 1370129853748 bite 1.3 0.8
+FILMSND 1370129944909 bite 1.3 0.8
+FRAME 1304 6 3140.276 1370376515130
+FRAME 1305 6 3140.642 1370620701140
+FRAME 1306 6 3141.029 1370881240078
+FRAME 1307 6 3141.407 1371131733182
+FRAME 1308 6 3141.7834 1371384074405
+FRAME 1309 6 3142.157 1371631622831
+FRAME 1310 6 3142.541 1371887074042
+FRAME 1311 6 3142.9084 1372132326255
+FRAME 1312 6 3143.2805 1372378107816
+FRAME 1313 6 3143.6404 1372619407645
+FILMSND 1372798146212 bite 1.3 0.8
+FILMSND 1372798632567 bite 1.3 0.8
+FILMSND 1372798800818 bite 1.3 0.8
+FRAME 1314 6 3144.023 1372877685828
+FRAME 1315 6 3144.3965 1373126076840
+FRAME 1316 6 3144.782 1373382422044
+FRAME 1317 6 3145.1675 1373639387284
+FRAME 1318 6 3145.5454 1373892536391
+FRAME 1319 6 3145.916 1374138909070
+FRAME 1320 6 3146.3 1374393437861
+FRAME 1321 6 3146.6719 1374640745796
+FRAME 1322 6 3147.056 1374898521024
+FRAME 1323 6 3147.431 1375146234751
+FRAME 1324 6 3147.8044 1375396599330
+FRAME 1325 6 3148.181 1375644647215
+FRAME 1326 6 3148.5486 1375896563762
+FRAME 1327 6 3148.9204 1376139296882
+FRAME 1328 6 3149.2834 1376380706876
+FRAME 1329 6 3149.6436 1376620188910
+FILMSND 1376797884358 surf 1.4 1.016570907831192
+FRAME 1330 6 3150.008 1376864830783
+FRAME 1331 6 3150.38 1377111469377
+FRAME 1332 6 3150.7415 1377353567560
+FILMSND 1377463544409 bite 0.6 1.35
+FILMSND 1377463786653 bite 0.6 1.35
+FRAME 1333 6 3151.106 1377598473419
+FRAME 1334 6 3151.4766 1377844443554
+FRAME 1335 6 3151.8665 1378103870688
+FRAME 1336 6 3152.2385 1378351822325
+FRAME 1337 6 3152.594 1378586420277
+FRAME 1338 6 3152.948 1378824947535
+FRAME 1339 6 3153.3574 1379096355610
+FRAME 1340 6 3153.7234 1379344658366
+FRAME 1341 6 3154.0896 1379584719655
+FRAME 1342 6 3154.451 1379824359639
+FRAME 1343 6 3154.8154 1380071325799
+FRAME 1344 6 3155.192 1380318861600
+FRAME 1345 6 3155.549 1380556881598
+FRAME 1346 6 3155.903 1380792153194
+FRAME 1347 6 3156.2705 1381040956997
+FRAME 1348 6 3156.6394 1381284391263
+FRAME 1349 6 3156.9949 1381520963435
+FRAME 1350 6 3157.364 1381768850387
+FRAME 1351 6 3157.7195 1382005360169
+FRAME 1352 6 3158.105 1382261957219
+FRAME 1353 6 3158.4604 1382498768997
+FRAME 1354 6 3158.8174 1382734549619
+FRAME 1355 6 3159.1714 1382972048869
+FRAME 1356 6 3159.5344 1383214015243
+FRAME 1357 6 3159.8916 1383453055918
+FILMSND 1383464816039 bite 0.6 1.35
+FILMSND 1383466715844 bite 0.6 1.35
+FILMSND 1383466916260 bite 0.6 1.35
+FRAME 1358 6 3160.259 1383697763539
+FRAME 1359 6 3160.6206 1383937899626
+FRAME 1360 6 3160.9895 1384188542090
+FRAME 1361 6 3161.366 1384435010562
+FRAME 1362 6 3161.729 1384677530661
+FRAME 1363 6 3162.0845 1384916041855
+FRAME 1364 6 3162.4565 1385162064384
+FRAME 1365 6 3162.8179 1385403018471
+FRAME 1366 6 3163.1794 1385643969177
+FRAME 1367 6 3163.5425 1385887301666
+FRAME 1368 6 3163.8994 1386123173414
+FRAME 1369 6 3164.264 1386366585220
+FRAME 1370 6 3164.624 1386608078656
+FRAME 1371 6 3164.9856 1386848147970
+FRAME 1372 6 3165.356 1387095536618
+FRAME 1373 6 3165.716 1387343089136
+FRAME 1374 6 3166.0955 1387591667811
+FRAME 1375 6 3166.4614 1387832426293
+FRAME 1376 6 3166.8186 1388071819396
+FRAME 1377 6 3167.192 1388323795533
+FRAME 1378 6 3167.567 1388569975571
+FRAME 1379 6 3167.945 1388822613627
+FRAME 1380 6 3168.317 1389070766143
+FRAME 1381 6 3168.683 1389313038867
+FILMSND 1389465763860 bite 0.6 1.35
+FILMSND 1389469012547 bite 0.6 1.35
+FILMSND 1389469188037 bite 0.6 1.35
+FRAME 1382 6 3169.061 1389567741112
+FRAME 1383 6 3169.4285 1389814418780
+FRAME 1384 6 3169.8005 1390060071981
+FRAME 1385 6 3170.1694 1390306568749
+FRAME 1386 6 3170.546 1390556690991
+FRAME 1387 6 3170.9194 1390807183197
+FRAME 1388 6 3171.2886 1391050418278
+FRAME 1389 6 3171.647 1391288912431
+FRAME 1390 6 3172.0234 1391542895841
+FRAME 1391 6 3172.385 1391781849816
+FRAME 1392 6 3172.751 1392024846384
+FRAME 1393 6 3173.1245 1392274482389
+FRAME 1394 6 3173.4814 1392515630496
+FRAME 1395 6 3173.8416 1392751704252
+FRAME 1396 6 3174.215 1393001636288
+FRAME 1397 6 3174.587 1393250892024
+FRAME 1398 6 3174.9546 1393498190212
+FRAME 1399 6 3175.3354 1393749083096
+FRAME 1400 6 3175.697 1393990138861
+FRAME 1401 6 3176.072 1394240994713
+FRAME 1402 6 3176.4336 1394481349209
+FRAME 1403 6 3176.807 1394730254226
+FRAME 1404 6 3177.173 1394974916082
+FRAME 1405 6 3177.533 1395213635504
+FRAME 1406 6 3177.8884 1395450747286
+FILMSND 1395462871742 bite 0.6 1.35
+FILMSND 1395463789453 bite 0.6 1.35
+FILMSND 1395463918448 bite 0.6 1.35
+FILMSND 1395464070858 bite 0.6 1.35
+FRAME 1407 6 3178.2725 1395706178707
+FRAME 1408 6 3178.6416 1395953253818
+FRAME 1409 6 3179.0134 1396201189788
+FRAME 1410 6 3179.3765 1396442369895
+FRAME 1411 6 3179.7456 1396688726613
+FRAME 1412 6 3180.107 1396931450389
+FRAME 1413 6 3180.4714 1397172035437
+FRAME 1414 6 3180.824 1397407048272
+FRAME 1415 6 3181.187 1397653424775
+FRAME 1416 6 3181.5544 1397893622631
+FRAME 1417 6 3181.916 1398137113026
+FRAME 1418 6 3182.279 1398378379349
+FRAME 1419 6 3182.645 1398623281884
+FRAME 1420 6 3183.0154 1398870510500
+FRAME 1421 6 3183.38 1399112294346
+FRAME 1422 6 3183.7534 1399360461086
+FRAME 1423 6 3184.1135 1399603417984
+FRAME 1424 6 3184.49 1399852744550
+FRAME 1425 6 3184.862 1400101528995
+FRAME 1426 6 3185.231 1400347105239
+FRAME 1427 6 3185.5955 1400588604332
+FRAME 1428 6 3185.957 1400830068847
+FRAME 1429 6 3186.326 1401074778266
+FRAME 1430 6 3186.6875 1401317320829
+FRAME 1431 6 3187.0476 1401558056315
+FRAME 1432 6 3187.4136 1401804241802
+FRAME 1433 6 3187.7886 1402050661157
+FRAME 1434 6 3188.162 1402299730359
+FRAME 1435 6 3188.519 1402538413350
+FRAME 1436 6 3188.885 1402782681722
+FILMSND 1402796768372 bite 1.3 0.8
+FILMSND 1402797207586 bite 1.3 0.8
+FILMSND 1402797391327 bite 1.3 0.8
+FRAME 1437 6 3189.2644 1403036327885
+FRAME 1438 6 3189.6365 1403283902659
+FRAME 1439 6 3190.0176 1403539210872
+FRAME 1440 6 3190.388 1403784607679
+FRAME 1441 6 3190.7734 1404042232833
+FRAME 1442 6 3191.1484 1404292988858
+FRAME 1443 6 3191.5325 1404547030738
+FRAME 1444 6 3191.8955 1404789661582
+FRAME 1445 6 3192.2734 1405041355227
+FRAME 1446 6 3192.6516 1405293799064
+FRAME 1447 6 3193.0159 1405537839874
+FRAME 1448 6 3193.3835 1405782390272
+FRAME 1449 6 3193.7585 1406036890540
+FRAME 1450 6 3194.1426 1406288880411
+FRAME 1451 6 3194.5115 1406533849706
+FRAME 1452 6 3194.882 1406779673276
+FRAME 1453 6 3195.2434 1407022695186
+FRAME 1454 6 3195.614 1407267744599
+FILMSND 1407462286174 surf 1.4 1.006327223777771
+FILMSND 1407462685190 bite 0.6 1.35
+FILMSND 1407462759136 bite 0.6 1.35
+FRAME 1455 6 3195.9724 1407506362223
+FRAME 1456 6 3196.3384 1407750945717
+FRAME 1457 6 3196.6985 1407991702042
+FRAME 1458 6 3197.0825 1408248048619
+FRAME 1459 6 3197.4485 1408491458303
+FRAME 1460 6 3197.8115 1408732660648
+FRAME 1461 6 3198.1746 1408974151680
+FRAME 1462 6 3198.5435 1409220163777
+FRAME 1463 6 3198.899 1409457620440
+FRAME 1464 6 3199.271 1409704920910
+FRAME 1465 6 3199.625 1409940789616
+FRAME 1466 6 3199.994 1410189235956
+FRAME 1467 6 3200.354 1410426676432
+FRAME 1468 6 3200.7246 1410674468560
+FRAME 1469 6 3201.0964 1410923808903
+FRAME 1470 6 3201.4656 1411175267019
+FRAME 1471 6 3201.836 1411416853035
+FRAME 1472 6 3202.2034 1411660819953
+FRAME 1473 6 3202.5696 1411904571277
+FRAME 1474 6 3202.9236 1412141164603
+FRAME 1475 6 3203.3015 1412392752212
+FRAME 1476 6 3203.6584 1412630036031
+FRAME 1477 6 3204.0154 1412870065312
+FRAME 1478 6 3204.3726 1413105448263
+FRAME 1479 6 3204.7356 1413347079411
+FILMSND 1413462825407 bite 0.6 1.35
+FILMSND 1413465376053 bite 0.6 1.35
+FILMSND 1413466949414 bite 0.6 1.35
+FILMSND 1413467208542 bite 0.6 1.35
+FRAME 1480 6 3205.0896 1413584346884
+FRAME 1481 6 3205.442 1413818557562
+FRAME 1482 6 3205.7915 1414050255672
+FRAME 1483 6 3206.15 1414295447790
+FRAME 1484 6 3206.519 1414538493953
+FRAME 1485 6 3206.879 1414776146984
+FRAME 1486 6 3207.2344 1415013243202
+FRAME 1487 6 3207.5884 1415249956237
+FRAME 1488 6 3207.9604 1415498096739
+FRAME 1489 6 3208.3115 1415730398445
+FRAME 1490 6 3208.6655 1415966100726
+FRAME 1491 6 3209.0225 1416205104019
+FRAME 1492 6 3209.3826 1416445277761
+FRAME 1493 6 3209.735 1416679453536
+FRAME 1494 6 3210.083 1416912696083
+FRAME 1495 6 3210.437 1417148268757
+FRAME 1496 6 3210.791 1417387359006
+FRAME 1497 6 3211.1526 1417625046717
+FRAME 1498 6 3211.5095 1417863022332
+FRAME 1499 6 3211.8665 1418101159341
+FRAME 1500 6 3212.2234 1418340659777
+FRAME 1501 6 3212.588 1418584012275
+FRAME 1502 6 3212.954 1418827093046
+FRAME 1503 6 3213.3215 1419072682354
+FRAME 1504 6 3213.683 1419310820050
+FILMSND 1419464879189 bite 0.6 1.35
+FILMSND 1419469178715 bite 0.6 1.35
+FILMSND 1419469260852 bite 0.6 1.35
+FILMSND 1419469339615 bite 0.6 1.35
+FRAME 1505 6 3214.0444 1419554020250
+FRAME 1506 6 3214.4 1419789344215
+FRAME 1507 6 3214.7554 1420026192234
+FRAME 1508 6 3215.1094 1420266781924
+FRAME 1509 6 3215.486 1420515930692
+FRAME 1510 6 3215.843 1420754055338
+FRAME 1511 6 3216.209 1420996251230
+FRAME 1512 6 3216.5706 1421237087027
+FRAME 1513 6 3216.9275 1421478988080
+FRAME 1514 6 3217.2996 1421723566687
+FRAME 1515 6 3217.6594 1421963679549
+FRAME 1516 6 3218.018 1422202742339
+FRAME 1517 6 3218.372 1422437953050
+FRAME 1518 6 3218.7334 1422678526551
+FRAME 1519 6 3219.08 1422911211855
+FRAME 1520 6 3219.4355 1423146849778
+FRAME 1521 6 3219.791 1423384653266
+FRAME 1522 6 3220.151 1423626466752
+FRAME 1523 6 3220.511 1423867165968
+FRAME 1524 6 3220.8784 1424112349808
+FRAME 1525 6 3221.2444 1424354938089
+FRAME 1526 6 3221.609 1424600057508
+FRAME 1527 6 3221.984 1424847382164
+FRAME 1528 6 3222.3396 1425082815876
+FRAME 1529 6 3222.6904 1425317428773
+FILMSND 1425468364758 bite 0.6 1.35
+FILMSND 1425468902069 bite 0.6 1.35
+FRAME 1530 6 3223.0505 1425559072208
+FRAME 1531 6 3223.4226 1425805222753
+FRAME 1532 6 3223.772 1426038636287
+FRAME 1533 6 3224.126 1426274066628
+FRAME 1534 6 3224.4814 1426510446273
+FRAME 1535 6 3224.8354 1426747284033
+FRAME 1536 6 3225.1924 1426984819024
+FRAME 1537 6 3225.545 1427219744535
+FRAME 1538 6 3225.9004 1427457050673
+FRAME 1539 6 3226.256 1427693977818
+FRAME 1540 6 3226.6145 1427933321259
+FRAME 1541 6 3226.961 1428163804860
+FRAME 1542 6 3227.3105 1428397356145
+FRAME 1543 6 3227.669 1428637249284
+FRAME 1544 6 3228.0364 1428883932446
+FRAME 1545 6 3228.3936 1429118374022
+FRAME 1546 6 3228.749 1429355952000
+FRAME 1547 6 3229.1 1429592235202
+FRAME 1548 6 3229.454 1429828856161
+FRAME 1549 6 3229.8125 1430064741590
+FRAME 1550 6 3230.1814 1430311404702
+FRAME 1551 6 3230.5386 1430549959124
+FRAME 1552 6 3230.8984 1430790663275
+FRAME 1553 6 3231.269 1431035875236
+FRAME 1554 6 3231.6216 1431271019713
+FRAME 1555 6 3231.9844 1431515159501
+FRAME 1556 6 3232.3489 1431755569230
+FRAME 1557 6 3232.712 1431999981020
+FRAME 1558 6 3233.069 1432237040817
+FRAME 1559 6 3233.4185 1432469339235
+FRAME 1560 6 3233.7695 1432702954355
+FRAME 1561 6 3234.1265 1432944101702
+FRAME 1562 6 3234.4895 1433184086839
+FRAME 1563 6 3234.848 1433422412333
+FRAME 1564 6 3235.2004 1433657115190
+FRAME 1565 6 3235.5574 1433894635603
+FRAME 1566 6 3235.925 1434140973580
+FRAME 1567 6 3236.291 1434385126722
+FRAME 1568 6 3236.6555 1434627695534
+FRAME 1569 6 3237.0215 1434875322540
+FRAME 1570 6 3237.4055 1435126469433
+FRAME 1571 6 3237.7566 1435361246829
+FRAME 1572 6 3238.1165 1435600765460
+FRAME 1573 6 3238.472 1435837929154
+FRAME 1574 6 3238.832 1436080848951
+FRAME 1575 6 3239.1936 1436317964623
+FRAME 1576 6 3239.5386 1436548885275
+FRAME 1577 6 3239.8804 1436774978182
+FRAME 1578 6 3240.227 1437007563297
+FRAME 1579 6 3240.569 1437234663191
+FRAME 1580 6 3240.896 1437452510287
+FRAME 1581 6 3241.2305 1437675357928
+FRAME 1582 6 3241.559 1437892876510
+FRAME 1583 6 3241.886 1438115437632
+FRAME 1584 6 3242.222 1438333775658
+FRAME 1585 6 3242.549 1438551482492
+FRAME 1586 6 3242.8716 1438765885312
+FRAME 1587 6 3243.191 1438977320478
+FRAME 1588 6 3243.512 1439191518894
+FRAME 1589 6 3243.8196 1439394115368
+FRAME 1590 6 3244.1226 1439595058282
+FRAME 1591 6 3244.4194 1439793671173
+FRAME 1592 6 3244.7224 1439994472515
+FRAME 1593 6 3245.015 1440189618737
+FRAME 1594 6 3245.2954 1440372991983
+FRAME 1595 6 3245.654 1440611230717
+FRAME 1596 6 3246.002 1440844782241
+FRAME 1597 6 3246.2825 1441028552612
+FRAME 1598 6 3246.5645 1441215929120
+FRAME 1599 6 3246.902 1441439968556
+FRAME 1600 6 3247.2395 1441664240106
+FRAME 1601 6 3247.5725 1441885931672
+FRAME 1602 6 3247.901 1442105654571
+FRAME 1603 6 3248.243 1442333594188
+FRAME 1604 6 3248.573 1442553170390
+FRAME 1605 6 3248.9045 1442773891060
+FRAME 1606 6 3249.236 1442994229774
+FRAME 1607 6 3249.572 1443220618550
+FRAME 1608 6 3249.9094 1443443234661
+FRAME 1609 6 3250.238 1443662022482
+FRAME 1610 6 3250.5696 1443881655405
+FRAME 1611 6 3250.8936 1444099627268
+FRAME 1612 6 3251.237 1444327091570
+FRAME 1613 6 3251.561 1444542687616
+FRAME 1614 6 3251.8699 1444745037510
+FRAME 1615 6 3252.1714 1444944731505
+FRAME 1616 6 3252.461 1445137501447
+FRAME 1617 6 3252.7534 1445332618879
+FRAME 1618 6 3253.0505 1445530305051
+FRAME 1619 6 3253.3955 1445759035757
+FRAME 1620 6 3253.742 1445990714417
+FRAME 1621 6 3254.033 1446176505373
+FRAME 1622 6 3254.333 1446374604687
+FRAME 1623 6 3254.624 1446568764433
+FRAME 1624 6 3254.912 1446759964986
+FRAME 1625 6 3255.1985 1446950051962
+FRAME 1626 6 3255.491 1447145141081
+FRAME 1627 6 3255.7715 1447333786534
+FRAME 1628 6 3256.073 1447533527557
+FRAME 1629 6 3256.3716 1447732816478
+FRAME 1630 6 3256.6655 1447928833193
+FRAME 1631 6 3256.952 1448120224431
+FRAME 1632 6 3257.252 1448320437638
+FRAME 1633 6 3257.5505 1448519946525
+FRAME 1634 6 3257.8445 1448715155506
+FRAME 1635 6 3258.134 1448909578173
+FRAME 1636 6 3258.4236 1449100523582
+FRAME 1637 6 3258.71 1449292819355
+FRAME 1638 6 3259.01 1449493858915
+FRAME 1639 6 3259.3115 1449692536420
+FRAME 1640 6 3259.6116 1449893894468
+FRAME 1641 6 3259.907 1450091510155
+FRAME 1642 6 3260.2056 1450290263605
+FRAME 1643 6 3260.5115 1450494087151
+FRAME 1644 6 3260.8174 1450698322104
+FILM PASS nobody on the beach is missed, nobody else is touched: 482.18463134765625
+FILM PASS the sea is gone, and so is the technique for a while
+FILMSND 1453568228978 still 1.6 0.7
+FILMSND 1454345353184 shade 1.8 0.5
+FILMSND 1454545215242 wheel 0.8 0.7
+FILMSND 1454896901583 wheel 0.8 0.7
+FILMSND 1455246188695 wheel 0.8 0.7
+FILMSND 1455595457282 wheel 0.8 0.7
+FILMSND 1455949531073 general 3.0 1.0
+FILM PASS untamed, it turns on him
+FILM PASS after four blows the wheel turns: 10.0 then 5.5
+FILM PASS used to fists, not to anything else: 2.199997 against 10.0
+FILMSND 1461588458513 wheel 2.0 0.6
+FILMSND 1461588520700 level 1.0 0.8
+FILM PASS beaten by the one who called it, it is his
+FILM PASS saved with him, and what lies in his shadow too
+FILMSND 1468744886284 whoosh 0.8 1.0249105215072631
+FILMSND 1468745517485 hit 1.0 1.0316000270843506
+FILMSND 1469983872798 ignite 0.8 1.0
+FILMSND 1471645689577 whoosh 0.8 1.0305176883935927
+FILMSND 1471647718222 hit 1.0 1.0573597431182862
+FILMSND 1471895119077 divergent 1.0 0.9900748968124389
+FILM PASS a curse shrugs off plain fists: 0.75299835 against 5.658951
+FILM PASS energy spent, or a Black Flash gave it back: 99.74621
+FILMSND 1472686664673 level 0.8 1.0
+FILM PASS a kill levels him 1 to 9
+FILM PASS saved with him
+FILM PASS point spent
+FILMSND 1474380369413 step 0.7 1.0
+FILM PASS dodge
+FILM DONE
+[04:33:16] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[04:33:16] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Disconnected
+[04:33:16] [Server thread/INFO] [minecraft/MinecraftServer]: Dev left the game
+[04:33:16] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[04:33:16] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[04:33:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[04:33:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[04:33:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[film]'/minecraft:overworld
+[04:33:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[film]'/minecraft:the_end
+[04:33:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[film]'/minecraft:the_nether
+[04:33:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (film): All chunks are saved
+[04:33:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[04:33:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[04:33:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/film-1798172574073.json
+
+BUILD SUCCESSFUL in 10m 26s
+8 actionable tasks: 3 executed, 5 up-to-date
