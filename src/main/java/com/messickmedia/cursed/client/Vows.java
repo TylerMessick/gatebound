@@ -159,7 +159,7 @@ final class Vows {
     }
 
     // ---------------------------------------------------------------- what he says
-    private static final int[] SAID = {-1, 0xFF9A6CFF, 0xFFFF8FD0};
+    private static final int[] SAID = {-1, 0xFF9A6CFF, 0xFFE2CCFF};
 
     private static void word(PoseStack ps, MultiBufferSource b, Vec3 cam, Act a, float t) {
         Vec3 d = Vec3.directionFromRotation(a.b, a.a), up = Vec3.directionFromRotation(a.b - 90, a.a), s = d.cross(up);

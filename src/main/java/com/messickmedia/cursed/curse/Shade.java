@@ -228,7 +228,7 @@ public final class Shade extends PathfinderMob {
                 if (far > 0.3) setDeltaMovement(d.multiply(1, 0, 1).normalize().scale(Math.min(far, 1.6)).add(0, Mth.clamp(d.y * 0.3, -0.5, 0.6), 0));
                 for (int b : BLOWS) if (actAge == b && distanceTo(q) < 6.5) {
                     boolean last = b == BLOWS[BLOWS.length - 1];
-                    Fight.byRemade(owner, this, q, last ? 7.6F : 2.7F, last);
+                    Fight.byRemade(owner, this, q, last ? 9.0F : 3.3F, last);
                     if (!last) Fight.freezeFor(q, 7);
                     if (last) {
                         Fight.ground((ServerLevel) level(), q.position(), 46, 1.8);

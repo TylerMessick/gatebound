@@ -36,7 +36,7 @@ public final class Vow {
     public static final int SPEECH = 0, ICE = 1, COPIED = 2, RUSH = 4, BEAM = 5;
     /** What the picture shows. */
     public static final int B_HAND = 6, B_MAW = 7, B_SHELTER = 8, B_WORD = 9, B_ICE = 10, B_BEAM = 11, B_LADDER = 12, B_SWORD = 13, B_FIELD = 14, B_MEND = 15;
-    public static final int C_VOW = 0xF4A6D8, GRAB = 12, LIFT = 22, SLAM = 27, BITE = 13, CHARGE = 26, SHELTER_FOR = 70, RIKA_FOR = 1200;
+    public static final int C_VOW = 0xC9A6FF, GRAB = 12, LIFT = 22, SLAM = 27, BITE = 13, CHARGE = 26, SHELTER_FOR = 70, RIKA_FOR = 1200;
     public static final double BEAM_FAR = 34;
 
     /** What can be copied, and the move that comes with it. */

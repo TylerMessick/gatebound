@@ -35,10 +35,11 @@ jobs:
           grep -q 'FILM DONE' film.log && ! grep -q 'FILM FAIL' film.log
       - name: Publish film and logs
         if: always()
+        env: { PLAY: "${{ contains(github.event.head_commit.message, '[shrine]') && 'shrine' || contains(github.event.head_commit.message, '[limitless]') && 'limitless' || contains(github.event.head_commit.message, '[heaven]') && 'heaven' || contains(github.event.head_commit.message, '[gamble]') && 'gamble' || contains(github.event.head_commit.message, '[idle]') && 'idle' || contains(github.event.head_commit.message, '[pack]') && 'perf' || contains(github.event.head_commit.message, '[geto]') && 'geto' || contains(github.event.head_commit.message, '[dagon]') && 'dagon' || contains(github.event.head_commit.message, '[shadows]') && 'shadows' || contains(github.event.head_commit.message, '[yuta]') && 'yuta' || contains(github.event.head_commit.message, '[hanami]') && 'hanami' || contains(github.event.head_commit.message, '[fight]') && 'fight' || '' }}" }
         run: |
           mkdir -p /tmp/out && cp pack.txt server.txt build.log client.log film.log /tmp/film.mp4 /tmp/cues.json /tmp/sheet.jpg run-film/screenshots/*.png /tmp/out/ 2>/dev/null || true
           cp -r run-film/crash-reports /tmp/out/ 2>/dev/null || true
-          bash tools/ci/publish.sh flow-film /tmp/out
+          bash tools/ci/publish.sh "flow-film-${PLAY:-all}" /tmp/out
       - name: Publish jar
         run: mkdir -p /tmp/jar && cp build/libs/*.jar /tmp/jar/ && bash tools/ci/publish.sh flow-jar /tmp/jar
       - name: Fail on problems

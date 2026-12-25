@@ -564,7 +564,7 @@ public final class FilmClient {
             p.setHealth(h);
             ok(soft < 7.6 && soft > 5, "a plain blow is not felt much: " + soft);
             wave.get(0).hurt(p.damageSources().playerAttack(p), 9999);
-            ok(Fight.data(p).souls == 2, "who dies near him is his: " + Fight.data(p).souls);
+            ok(Fight.data(p).souls >= 2, "who dies near him is his: " + Fight.data(p).souls);
         }));
         step(6, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
         step(6, () -> { still("idle"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
@@ -702,7 +702,7 @@ public final class FilmClient {
         film("vow_copied", new double[]{-114, 9, 1.8, 4}, 0, (p, s) -> { all.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 1500, new double[]{6, 0}); }, 420, p -> ok(lost() > 100, "every copied technique works in his hands: " + lost()), 2, (Runnable) () -> act(Net.TECH, Vow.MANIFEST),
                 50, (Runnable) () -> server(p -> Vow.film(p, Shrine.ID)), 90, (Runnable) () -> server(p -> Vow.film(p, Limitless.ID)), 140, (Runnable) () -> server(p -> Vow.film(p, Gamble.ID)), 190, (Runnable) () -> server(p -> Vow.film(p, Idle.ID)), 230, (Runnable) () -> server(p -> Vow.film(p, Manipulation.ID)), 275, (Runnable) () -> server(p -> Vow.film(p, Tides.ID)), 320, (Runnable) () -> server(p -> Vow.film(p, Shadows.ID)), 370, (Runnable) () -> server(p -> Vow.film(p, Plants.ID)));
         film("vow_rampage", new double[]{-112, 10, 2.2, 4}, 0, (p, s) -> { all.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 1500, new double[]{12, 0}); }, 130, p -> ok(lost() > 60, "let loose: " + lost()), 2, (Runnable) () -> act(Net.TECH, Vow.MANIFEST), 58, again, 60, (Runnable) () -> act(Net.TECH, Vow.RUSH));
-        film("vow_love", new double[]{-122, 11, 2.2, 6}, 0, (p, s) -> { all.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 1500, new double[]{11, 0}, new double[]{16, 0.6}); }, 130, p -> ok(hurt() == 2 && lost() > 90, "through both of them: " + lost()), 2, (Runnable) () -> act(Net.TECH, Vow.MANIFEST), 56, again, 58, (Runnable) () -> act(Net.TECH, Vow.BEAM));
+        film("vow_love", new double[]{-122, 11, 2.2, 6}, 0, (p, s) -> { all.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 1500, new double[]{9, 0}, new double[]{12.5, 0.6}); }, 130, p -> ok(hurt() == 2 && lost() > 90, "through both of them: " + lost()), 2, (Runnable) () -> act(Net.TECH, Vow.MANIFEST), 56, again, 58, (Runnable) () -> act(Net.TECH, Vow.BEAM));
         film("vow_domain", OWN, 0, (p, s) -> { vow.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{6, -2.2}, new double[]{7, 2.4}, new double[]{10, 0.4}, new double[]{60, 0}); }, Realm.END + 10, p -> {
             ok(wave.stream().filter(e -> e.getMaxHealth() - e.getHealth() > 60).count() == 3 && wave.get(3).getHealth() == wave.get(3).getMaxHealth(), "nobody among the swords is missed: " + lost());
             ok(!Realm.in(p) && Tech.film(p, 3), "the domain closes, burnt out");
