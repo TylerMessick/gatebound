@@ -1,0 +1,188 @@
+PACK NEAREST sodium sodium-neoforge-0.8.15+mc1.21.1.jar
+PACK exact epic-fight epic-fight-21.17.3.1-mc1.21.1-neoforge.jar
+PACK exact shoulder-surfing-reloaded ShoulderSurfing-NeoForge-1.21.1-5.4.0.jar
+PACK exact geckolib geckolib-neoforge-1.21.1-4.9.6.jar
+PACK exact jei jei-1.21.1-neoforge-19.76.1.484.jar
+PACK exact jade Jade-1.21.1-NeoForge-15.10.6.jar
+PACK NEAREST curios curios-neoforge-9.6.1+1.21.1.jar
+PACK exact balm balm-neoforge-1.21.1-21.0.68.jar
+PACK exact waystones waystones-neoforge-1.21.1-21.1.48.jar
+PACK exact xaeros-minimap xaerominimap-neoforge-1.21.1-26.6.0.jar
+PACK exact xaeros-world-map xaeroworldmap-neoforge-1.21.1-1.47.0.jar
+PACK exact mouse-tweaks MouseTweaks-neoforge-mc1.21-2.26.1.jar
+PACK extra failed mezz-config HTTP Error 404: Not Found
+PACK extra failed mezz_config HTTP Error 404: Not Found
+PACK extra mezzconfig mezz_config-1.21.1-neoforge-0.7.6-standalone.jar
+KEY ShoulderSurf key.shouldersurfing.adjust_camera_left = Adjust Camera Left
+KEY ShoulderSurf key.shouldersurfing.adjust_camera_right = Adjust Camera Right
+KEY ShoulderSurf key.shouldersurfing.adjust_camera_in = Adjust Camera In
+KEY ShoulderSurf key.shouldersurfing.adjust_camera_out = Adjust Camera Out
+KEY ShoulderSurf key.shouldersurfing.adjust_camera_up = Adjust Camera Up
+KEY ShoulderSurf key.shouldersurfing.adjust_camera_down = Adjust Camera Down
+KEY ShoulderSurf key.shouldersurfing.swap_shoulder = Swap Shoulder
+KEY ShoulderSurf key.shouldersurfing.toggle_first_person = Toggle First Person
+KEY ShoulderSurf key.shouldersurfing.toggle_third_person_front = Toggle Third Person (Front)
+KEY ShoulderSurf key.shouldersurfing.toggle_third_person_back = Toggle Third Person (Back)
+KEY ShoulderSurf key.shouldersurfing.free_look = Free Look
+KEY ShoulderSurf key.shouldersurfing.toggle_camera_coupling = Toggle Camera Coupling
+KEY ShoulderSurf key.shouldersurfing.toggle_x_offset_presets = Toggle X-Offset Presets
+KEY ShoulderSurf key.shouldersurfing.toggle_y_offset_presets = Toggle Y-Offset Presets
+KEY ShoulderSurf key.shouldersurfing.toggle_z_offset_presets = Toggle Z-Offset Presets
+KEY ShoulderSurf key.shouldersurfing.enter_first_person = Enter First Person
+KEY ShoulderSurf key.shouldersurfing.enter_third_person_front = Enter Third Person (Front)
+KEY ShoulderSurf key.shouldersurfing.enter_third_person_back = Enter Third Person (Back)
+KEY ShoulderSurf key.shouldersurfing.enter_shoulder_surfing = Enter Shoulder Surfing
+CLASS com/github/exopandora/shouldersurfing/api/client/IClientConfig.class
+CLASS com/github/exopandora/shouldersurfing/api/client/IShoulderSurfing.class
+CLASS com/github/exopandora/shouldersurfing/api/client/IShoulderSurfingCamera.class
+CLASS com/github/exopandora/shouldersurfing/api/config/IClientConfig.class
+CLASS com/github/exopandora/shouldersurfing/api/plugin/IShoulderSurfingPlugin.class
+CLASS com/github/exopandora/shouldersurfing/api/plugin/IShoulderSurfingRegistrar.class
+CLASS com/github/exopandora/shouldersurfing/client/ShoulderSurfingCamera.class
+CLASS com/github/exopandora/shouldersurfing/config/Config$ClientConfig.class
+CLASS com/github/exopandora/shouldersurfing/legacy/adapter/ClientConfigAdapter.class
+CLASS com/github/exopandora/shouldersurfing/legacy/mixin/IShoulderSurfingMixin.class
+CLASS com/github/exopandora/shouldersurfing/legacy/mixin/IShoulderSurfingPluginMixin.class
+CLASS com/github/exopandora/shouldersurfing/legacy/mixinduck/IShoulderSurfingLegacy.class
+CLASS com/github/exopandora/shouldersurfing/legacy/mixinduck/IShoulderSurfingLegacyPlugin.class
+CLASS shouldersurfing.api-legacy.mixins.json
+CLASS shouldersurfing.common.compat.mixins.json
+CLASS shouldersurfing.common.mixins.json
+CLASS shouldersurfing.neoforge.compat.mixins.json
+CLASS shouldersurfing.neoforge.mixins.json
+CLASS META-INF/services/com.github.exopandora.shouldersurfing.api.client.IShoulderSurfing
+KEY epic-fight-2 key.epicfight.combat = Epic Fight Combat
+KEY epic-fight-2 key.epicfight.gui = Epic Fight GUI
+KEY epic-fight-2 key.epicfight.camera = Epic Fight Camera
+KEY epic-fight-2 key.epicfight.system = Epic Fight System
+KEY epic-fight-2 key.epicfight.show_tooltip = Show Weapon Innate Skill Tooltip
+KEY epic-fight-2 key.epicfight.switch_mode = Toggle EpicFight/Vanilla Mode
+KEY epic-fight-2 key.epicfight.attack = Attack
+KEY epic-fight-2 key.epicfight.weapon_innate_skill = Weapon Innate Skill
+KEY epic-fight-2 key.epicfight.skill_gui = Open Skill Editor
+KEY epic-fight-2 key.epicfight.dodge = Dodge Skill
+KEY epic-fight-2 key.epicfight.guard = Guard
+KEY epic-fight-2 key.epicfight.mover_skill = Mobility Skill
+KEY epic-fight-2 key.epicfight.config = Open Configuration Screen
+KEY epic-fight-2 key.epicfight.emote = Open Emote Wheel
+KEY epic-fight-2 key.epicfight.switch_vanilla_model_debug = Switch Vanilla Model Debugging
+KEY epic-fight-2 key.epicfight.lock_on = Lock-on
+KEY epic-fight-2 key.epicfight.lock_on_shift_left = Lock-on Shift Left
+KEY epic-fight-2 key.epicfight.lock_on_shift_right = Lock-on Shift Right
+KEY epic-fight-2 key.epicfight.lock_on_shift_freely = Lock-on Free Shift
+KEY epic-fight-2 key.epicfight.show_tooltip.description = Displays the tooltip of your weapon's innate skill when the inventory screen is open
+KEY epic-fight-2 key.epicfight.switch_mode.description = Switches between combat and mining modes
+KEY epic-fight-2 key.epicfight.attack.description = Performs a basic attack with your equipped weapon
+KEY epic-fight-2 key.epicfight.weapon_innate_skill.description = Activates the innate skill of your equipped weapon
+KEY epic-fight-2 key.epicfight.skill_gui.description = Opens the skill editor GUI to customize your skills
+KEY epic-fight-2 key.epicfight.dodge.description = Performs a dodge maneuver to avoid attacks
+KEY epic-fight-2 key.epicfight.guard.description = Blocks incoming attacks with your weapon
+KEY epic-fight-2 key.epicfight.mover_skill.description = Uses a skill that enhances movement or mobility
+KEY epic-fight-2 key.epicfight.config.description = Opens the mod configuration screen
+KEY epic-fight-2 key.epicfight.emote.description = Opens the emote wheel screen to play player emotes
+KEY epic-fight-2 key.epicfight.switch_vanilla_model_debug.description = Toggles debugging for vanilla player models
+KEY epic-fight-2 key.epicfight.lock_on.description = Locks onto the nearest target for easier combat
+KEY epic-fight-2 key.epicfight.lock_on_shift_left.description = Switches lock-on to the target on the left
+KEY epic-fight-2 key.epicfight.lock_on_shift_right.description = Switches lock-on to the target on the right
+KEY epic-fight-2 key.epicfight.lock_on_shift_freely.description = Lets you freely switch between nearby targets while locked on
+CLASS yesman/epicfight/client/events/engine/RenderEngine.class
+CLASS yesman/epicfight/client/input/EpicFightKeyMappings.class
+CLASS yesman/epicfight/client/world/capabilites/entitypatch/player/AbstractClientPlayerPatch.class
+CLASS yesman/epicfight/client/world/capabilites/entitypatch/player/LocalPlayerPatch.class
+CLASS yesman/epicfight/config/ClientConfig$BlockGuideOptions.class
+CLASS yesman/epicfight/config/ClientConfig$CameraPerspectiveToggleMode.class
+CLASS yesman/epicfight/config/ClientConfig$CanceledVanillaActions.class
+CLASS yesman/epicfight/config/ClientConfig$HealthBarVisibility.class
+CLASS yesman/epicfight/config/ClientConfig$PlayerBehaviorStrategy.class
+CLASS yesman/epicfight/config/ClientConfig$TPSActivationType.class
+CLASS yesman/epicfight/config/ClientConfig.class
+CLASS yesman/epicfight/world/capabilities/entitypatch/player/PlayerPatch.class
+CLASS yesman/epicfight/world/capabilities/entitypatch/player/ServerPlayerPatch.class
+CLASS epicfight-compat.fgm.mixins.json
+CLASS epicfight-compat.geckolib.mixins.json
+CLASS epicfight-compat.skinlayers3d.mixins.json
+CLASS epicfight-compat.vampirism.mixins.json
+CLASS epicfight-compat.werewolves.mixins.json
+CLASS epicfight-platform.neoforge.mixins.json
+CLASS epicfight.mixins.json
+API public abstract class yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch<T extends net.minecraft.world.entity.player.Player> extends yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch<T> {
+API   public void setModelYRot(float, boolean);
+API   public void disableModelYRot(boolean);
+API   public yesman.epicfight.api.utils.math.OpenMatrix4f getModelMatrix(float);
+API   public void toggleMode();
+API   public void toMode(yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch$PlayerMode, boolean);
+API   public yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch$PlayerMode getPlayerMode();
+API   public void toVanillaMode(boolean);
+API   public void toEpicFightMode(boolean);
+API   public boolean isEpicFightMode();
+API   public boolean isVanillaMode();
+API public class yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch extends yesman.epicfight.client.world.capabilites.entitypatch.player.AbstractClientPlayerPatch<net.minecraft.client.player.LocalPlayer> {
+API   public void toVanillaMode(boolean);
+API   public void toEpicFightMode(boolean);
+API   public void setModelYRot(float, boolean);
+API   public float getModelYRot();
+API   public void setModelYRotInGui(float);
+API   public void disableModelYRotInGui(float);
+API   public void disableModelYRot(boolean);
+API public class yesman.epicfight.world.capabilities.EpicFightCapabilities {
+API   public static final net.neoforged.neoforge.capabilities.ItemCapability<yesman.epicfight.world.capabilities.item.CapabilityItem, java.lang.Void> CAPABILITY_ITEM;
+API   public static final yesman.epicfight.world.capabilities.provider.CommonEntityPatchProvider ENTITY_PATCH_PROVIDER;
+API   public static final yesman.epicfight.world.capabilities.provider.CommonItemCapabilityProvider ITEM_CAPABILITY_PROVIDER;
+API   public static yesman.epicfight.world.capabilities.item.CapabilityItem getItemStackCapability(net.minecraft.world.item.ItemStack);
+API   public static java.util.Optional<yesman.epicfight.world.capabilities.item.CapabilityItem> getItemCapability(net.minecraft.world.item.ItemStack);
+API   public static <T extends yesman.epicfight.world.capabilities.entitypatch.EntityPatch<?>> T getEntityPatch(net.minecraft.world.entity.Entity, java.lang.Class<T>);
+API   public static yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch<?> getPlayerPatch(net.minecraft.world.entity.player.Player);
+API   public static yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch getServerPlayerPatch(net.minecraft.server.level.ServerPlayer);
+API   public static yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch getLocalPlayerPatch(net.minecraft.client.player.LocalPlayer);
+API   public static yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch getCachedLocalPlayerPatch();
+API   public static java.util.Optional<yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch> getCachedLocalPlayerPatchAsOptional();
+API   public static <T extends yesman.epicfight.world.capabilities.entitypatch.EntityPatch<?>> java.util.Optional<T> getUnparameterizedEntityPatch(net.minecraft.world.entity.Entity, java.lang.Class<T>);
+API   public static <E extends net.minecraft.world.entity.Entity, T extends yesman.epicfight.world.capabilities.entitypatch.EntityPatch<E>> java.util.Optional<T> getParameterizedEntityPatch(net.minecraft.world.entity.Entity, java.lang.Class<E>, java.lang.Class<?>);
+API   public static java.util.Optional<yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch<?>> getPlayerPatchAsOptional(net.minecraft.world.entity.Entity);
+API   public static java.util.Optional<yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch> getLocalPlayerPatchAsOptional(net.minecraft.world.entity.Entity);
+API   public static java.util.Optional<yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch> getServerPlayerPatchAsOptional(net.minecraft.world.entity.Entity);
+API public class yesman.epicfight.client.ClientEngine {
+API   public static yesman.epicfight.client.ClientEngine getInstance();
+API   public boolean switchVanillaModelDebuggingMode();
+API   public boolean isVanillaModelDebuggingMode();
+API   public boolean isEpicFightMode();
+API   public static java.util.Comparator<net.minecraft.client.particle.ParticleRenderType> makeCustomLowestParticleRenderTypeComparator(java.util.List<net.minecraft.client.particle.ParticleRenderType>);
+BIND 4: ldc           #58                 // String key.epicfight.show_tooltip
+BIND 12: sipush        340
+BIND 15: ldc           #76                 // String key.epicfight.gui
+BIND 30: ldc           #89                 // String key.epicfight.skill_gui
+BIND 38: bipush        75
+BIND 40: ldc           #76                 // String key.epicfight.gui
+BIND 55: ldc           #97                 // String key.epicfight.config
+BIND 64: ldc           #76                 // String key.epicfight.gui
+BIND 79: ldc           #102                // String key.epicfight.emote
+BIND 87: bipush        89
+BIND 89: ldc           #76                 // String key.epicfight.gui
+BIND 104: ldc           #109                // String key.epicfight.dodge
+BIND 106: sipush        342
+BIND 109: ldc           #111                // String key.epicfight.combat
+BIND 124: ldc           #119                // String key.epicfight.guard
+BIND 130: ldc           #111                // String key.epicfight.combat
+BIND 145: ldc           #130                // String key.epicfight.attack
+BIND 151: ldc           #111                // String key.epicfight.combat
+BIND 166: ldc           #135                // String key.epicfight.weapon_innate_skill
+BIND 172: ldc           #111                // String key.epicfight.combat
+BIND 187: ldc           #140                // String key.epicfight.mover_skill
+BIND 189: bipush        32
+BIND 191: ldc           #111                // String key.epicfight.combat
+BIND 206: ldc           #145                // String key.epicfight.switch_mode
+BIND 214: bipush        82
+BIND 216: ldc           #111                // String key.epicfight.combat
+BIND 231: ldc           #150                // String key.epicfight.lock_on
+BIND 239: bipush        71
+BIND 241: ldc           #152                // String key.epicfight.camera
+BIND 256: ldc           #157                // String key.epicfight.lock_on_shift_left
+BIND 264: sipush        263
+BIND 267: ldc           #152                // String key.epicfight.camera
+BIND 282: ldc           #162                // String key.epicfight.lock_on_shift_right
+BIND 290: sipush        262
+BIND 293: ldc           #152                // String key.epicfight.camera
+BIND 308: ldc           #167                // String key.epicfight.lock_on_shift_freely
+BIND 317: ldc           #152                // String key.epicfight.camera
+BIND 332: ldc           #172                // String key.epicfight.switch_vanilla_model_debug
+BIND 341: ldc           #174                // String key.epicfight.system
