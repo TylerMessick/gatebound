@@ -74,6 +74,11 @@ def song():
 def wet(d, k, lo=180, hi=2600):                                         # something soft being moved
     return mix((0, np.zeros(int(SR * d))), *[(rng.uniform(0, d * .8), sweep(rng.uniform(160, 420), rng.uniform(60, 150), rng.uniform(.05, .14), 1.6, .01) * rng.uniform(.4, 1)) for _ in range(k)], *[(rng.uniform(0, d * .8), noise(rng.uniform(.04, .12), lo, hi, 1.8, .012) * rng.uniform(.2, .7)) for _ in range(k)])
 SOUNDS = {
+    'splash': verb(mix((0, noise(.5, 500, 7000, 2.2, .01)), (0, boom(130, 50, .3) * .7), (.08, crackle(.6, 26, 900, 5000) * .35)), .6, .22),
+    'jet': verb(mix((0, noise(.9, 900, 9000, 1.0, .05)), (0, noise(.9, 150, 900, 1.0, .05) * .6), (0, sweep(190, 120, .8, .8, .05) * .3)), .5, .2),
+    'wave': verb(sat(mix((0, noise(2.6, 40, 900, .9, .5) * 1.3), (.1, noise(2.4, 700, 6000, 1.0, .7) * .7), (0, boom(80, 24, 2.0) * 1.2), (.5, crackle(1.8, 60, 700, 6000) * .4)), 1.8), 1.4, .28),
+    'undertow': verb(mix((0, rev(noise(1.0, 120, 3000, 1.1))), (0, sweep(160, 60, 1.0, .5, .3) * .8), (.8, wet(.3, 10) * .8), (.95, boom(110, 34, .5) * 1.2)), .8, .28),
+    'surf': verb(mix((0, noise(2.4, 200, 5000, 1.0, 1.0) * .8), (.2, noise(2.0, 60, 500, 1.0, .8) * .6)), .8, .3),
     'gate': verb(mix((0, rev(noise(.35, 120, 2600, 1.4)) * .8), (0, sweep(210, 60, .5, 1.2, .08)), (.12, growl(52, .5, 8, 1) * .5)), 1.0, .4),
     'swarm': verb(mix(*[(i * .045, growl(rng.uniform(190, 330), .34, rng.uniform(24, 40), 1) * .4) for i in range(7)], (0, noise(.4, 1200, 6000, 1.4, .08) * .35)), .5, .2),
     'bite': verb(sat(mix((0, noise(.03, 1200, 9000, 2, .001)), (.05, noise(.04, 700, 7000, 2, .001) * 1.1), (.05, boom(170, 50, .25) * 1.2), (.06, wet(.25, 8) * .5)), 2), .4, .18),

@@ -10,7 +10,8 @@ public enum Kit {
     HEAVENLY_ARMED(0xE8EDF4, "1 3 10 14 1 25 60",        "60 90 130 160 5 220 1400",            "14 22 20 22 0 32 90"),
     LOVE_TRAIN  (0xFFB52E, "1 3 6 12 20 30 40",          "26 90 160 130 170 340 1500",          "9 20 16 24 28 46 100"),
     IDLE        (0x86A4FF, "1 4 7 10 18 28 45",          "34 60 320 220 260 320 1700",          "10 15 32 18 34 36 125"),
-    MANIPULATION(0x7A4BD8, "1 4 1 2 10 25 45",          "30 90 30 70 200 420 1300",            "9 18 6 12 22 58 95");
+    MANIPULATION(0x7A4BD8, "1 4 1 2 10 25 45",          "30 90 30 70 200 420 1300",            "9 18 6 12 22 58 95"),
+    TIDES       (0x3FA9E0, "1 4 8 12 18 26 45",          "28 70 180 110 170 400 1700",          "9 15 20 20 24 55 125");
 
     public static final int COUNT = 7;
     public final int color;
@@ -34,6 +35,7 @@ public enum Kit {
             case Heaven.ID -> Heaven.tool(p.getMainHandItem()) ? HEAVENLY_ARMED : HEAVENLY;
             case Gamble.ID -> LOVE_TRAIN;
             case Idle.ID -> IDLE;
+            case Tides.ID -> TIDES;
             case Manipulation.ID -> MANIPULATION;
             default -> null;
         };

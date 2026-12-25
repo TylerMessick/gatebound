@@ -140,6 +140,8 @@ public final class Manipulation {
     // ---------------------------------------------------------------- using them
     private static void gate(ServerLevel l, Vec3 at, float yaw, float pitch, double size, int life) { Net.cue(l, Net.GATE, 0, at, yaw, pitch, size, life, 0); }
 
+    static void pool(ServerLevel l, Vec3 at, double size, int life) { Net.cue(l, Net.GATE, 1, at.add(0, 0.07, 0), 0, -90, size, life, 0); }
+
     /** Six small ones, straight at whoever he looks at. */
     private static void swarm(ServerPlayer p, State st) {
         ServerLevel l = p.serverLevel();
@@ -176,23 +178,27 @@ public final class Manipulation {
     public static Vec3 path(int kind, Vec3 at, float yaw, float b, float len, double s) {
         Vec3 f = Tech.flat(yaw), side = new Vec3(-f.z, 0, f.x);
         double u = s / len, in = Mth.clamp(u, 0, 1);
+        if (kind == 2) return at.add(f.scale(s)).add(0, 4.4 * Math.sin(Math.PI * in) * (1 - 0.45 * in) + b * in, 0).add(side.scale(0.9 * Math.sin(2.5 * Math.PI * in)));                 // the eel: out of the floor, over, and in again
         if (kind == 0) return at.add(Vec3.directionFromRotation(b, yaw).scale(s)).add(0, 1.5 * Math.sin(Math.PI * in), 0).add(side.scale(0.55 * Math.sin(2 * Math.PI * in)));
         double down = Mth.clamp(u / 0.40, 0, 1), up = Mth.clamp((u - 0.62) / 0.38, 0, 1);
         return at.add(f.scale(s)).add(0, -b * down * down * (3 - 2 * down) + 7.5 * up * up, 0).add(side.scale(1.9 * Math.sin((u - 0.5) * 11) * Math.sin(Math.PI * in)));
     }
 
-    public static float speed(int kind) { return kind == 0 ? 1.55F : 1.30F; }
-    public static float body(int kind) { return kind == 0 ? 5.6F : 16.5F; }
+    public static float speed(int kind) { return kind == 0 ? 1.55F : kind == 1 ? 1.30F : 1.45F; }
+    public static float body(int kind) { return kind == 0 ? 5.6F : kind == 1 ? 16.5F : 9.5F; }
 
-    private static void serpent(ServerPlayer p, int kind, Vec3 at, float yaw, float b, float len, float bite, float graze) {
+    static void serpent(ServerPlayer p, int kind, Vec3 at, float yaw, float b, float len, float bite, float graze) {
         ServerLevel l = p.serverLevel();
         int life = (int) Math.ceil((len + body(kind)) / speed(kind));
         Net.cue(l, Net.SERPENT, kind, at, yaw, b, len, life, 0);
         Vec3 end = path(kind, at, yaw, b, len, len), before = path(kind, at, yaw, b, len, len - 0.5), d = end.subtract(before);
-        gate(l, at, yaw, kind == 0 ? b * 0.5F : 12, kind == 0 ? 1.7 : 3.4, life);
-        Fight.in((int) (len / speed(kind)) - 4, () -> gate(l, end, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), kind == 0 ? 1.7 : 3.4, (int) (body(kind) / speed(kind)) + 8));
+        if (kind == 2) pool(l, at, 3.4, life);
+        else gate(l, at, yaw, kind == 0 ? b * 0.5F : 12, kind == 0 ? 1.7 : 3.4, life);
+        if (kind == 2) Fight.in((int) (len / speed(kind)) - 4, () -> pool(l, end, 3.4, (int) (body(kind) / speed(kind)) + 8));
+        else Fight.in((int) (len / speed(kind)) - 4, () -> gate(l, end, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), kind == 0 ? 1.7 : 3.4, (int) (body(kind) / speed(kind)) + 8));
         Map<LivingEntity, Integer> done = new HashMap<>();
-        double wide = kind == 0 ? 1.25 : 2.1;
+        double wide = kind == 0 ? 1.25 : kind == 1 ? 2.1 : 1.6;
+        int light = kind == 2 ? Tides.C_SEA : C_HORDE;
         for (int i = 1; i <= life; i++) {
             int t = i;
             Fight.in(i, () -> {
@@ -208,12 +214,12 @@ public final class Manipulation {
                     if (best > wide + q.getBbWidth() / 2 + q.getBbHeight() * 0.2) continue;
                     Integer last = done.get(q);
                     boolean first = last == null;
-                    if (!first && (kind == 0 || t - last < 4 || t - last > 30)) continue;
+                    if (!first && (kind != 1 || t - last < 4 || t - last > 30)) continue;
                     done.put(q, t);
                     Vec3 on = path(kind, at, yaw, b, len, where + 0.5).subtract(path(kind, at, yaw, b, len, where)).normalize();
                     Fight.hold(q, first ? 5 : 4, on.scale(kind == 0 ? 0.9 : 0.75).add(0, kind == 0 ? 0.3 : 0.34, 0));
                     Fight.deal(p, q, (first ? bite : graze) * power(p), p.damageSources().playerAttack(p));
-                    Net.cue(l, Net.SPARK, q.getId(), c, first ? kind == 0 ? 2 : 2.8 : 1.4, on.x, on.z, first ? 1 : 0, first ? C_HORDE : 0xFFFFFF);
+                    Net.cue(l, Net.SPARK, q.getId(), c, first ? kind == 0 ? 2 : 2.8 : 1.4, on.x, on.z, first ? 1 : 0, first ? light : 0xFFFFFF);
                     if (first) {
                         Net.cue(l, Net.SHAKE, 0, c, kind == 0 ? 0.4 : 0.7, 0, 0, 0, 0);
                         Fight.snd(l, c, "bite", 1.3, kind == 0 ? 1 : 0.7);

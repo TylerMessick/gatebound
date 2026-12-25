@@ -273,7 +273,7 @@ public final class ClientEvents {
             float t = Fx.domainTime();
             double f = e.getFOV() * (1 - Fx.kick * 0.07);
             if (Fx.cutIn()) f = 31 - 5 * Mth.clamp(t / 40F, 0, 1);
-            else if (t >= 0 && Fx.mine() && (Fx.hollow || Fx.palms)) f *= 1 + 0.5 * Math.pow(1 - Mth.clamp((t - Fx.burst()) / 18F, 0, 1), 3);
+            else if (t >= 0 && Fx.mine() && (Fx.hollow || Fx.palms || Fx.beach)) f *= 1 + 0.5 * Math.pow(1 - Mth.clamp((t - Fx.burst()) / 18F, 0, 1), 3);
             else if (t >= 0 && Fx.mine()) {
                 float open = Mth.clamp((t - Shrine.BURST) / 22F, 0, 1), hush = Mth.clamp((t - Shrine.HUSH) / 15F, 0, 1) * Mth.clamp((Shrine.LAST + 1 - t) / 1.5F, 0, 1);
                 f *= 1 + 0.38 * Math.pow(1 - open, 3);
@@ -286,7 +286,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void move(net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) {
             float t = Fx.domainTime();
-            boolean opening = t >= 0 && t < (Fx.palms ? Fx.burst() + 6 : Fx.hollow ? Limitless.V_BURST + 8 : Shrine.TOLL - 6) && Fx.mine();
+            boolean opening = t >= 0 && t < (Fx.palms || Fx.beach ? Fx.burst() + 6 : Fx.hollow ? Limitless.V_BURST + 8 : Shrine.TOLL - 6) && Fx.mine();
             if (!opening && Fx.tech.chant() == 0 && !Poses.doing(e.getEntity().getId(), "arrow") && !Poses.doing(e.getEntity().getId(), "web") && !Poses.doing(e.getEntity().getId(), "purple")) return;
             var i = e.getInput();
             i.forwardImpulse = i.leftImpulse = 0;

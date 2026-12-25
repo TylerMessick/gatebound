@@ -53,6 +53,7 @@ import com.messickmedia.cursed.Idle;
 import com.messickmedia.cursed.Limitless;
 import com.messickmedia.cursed.Sorcerer;
 import com.messickmedia.cursed.Tech;
+import com.messickmedia.cursed.Tides;
 
 /** CI only (-Dcursedflow.film=true): uses every move in a real world, checks it worked, and films it in slow motion. */
 @EventBusSubscriber(modid = CursedFlow.ID, value = Dist.CLIENT)
@@ -581,6 +582,23 @@ public final class FilmClient {
         step(30, () -> server(p -> ok(Manipulation.film(p, 0) == 0 && Manipulation.film(p, 2) == 7, "called back, none lost: " + Manipulation.film(p, 2))));
         step(6, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
         step(6, () -> { still("geto"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
+        step(2, () -> server(p -> { place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
+        // ---- Disaster Tides
+        part = "dagon";
+        Set sea = (p, s) -> { s.technique = Tides.ID; s.eyes = false; s.jackpot = 0; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x49AED8; s.dirty = true; Fight.film(p); Tech.film(p); };
+        film("shoal", new double[]{-118, 6.4, 1.4, 3.6}, 0, (p, s) -> { sea.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0}); }, 36, p -> ok(lost() > 20, "a shoal and a shark: " + lost()), 3, (Runnable) () -> act(Net.TECH, Tides.SHOAL));
+        film("jet", new double[]{-110, 6.4, 1.3, 3.8}, 0, (p, s) -> { sea.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{5, 0}, new double[]{8, 0.2}); }, 40, p -> ok(hurt() == 2 && lost() > 40, "the jet goes through: " + lost()), 1, (Runnable) () -> server(p -> turn(p, 0)), 4, (Runnable) () -> act(Net.TECH, Tides.JET));
+        film("shell", new double[]{-40, 5, 0.9, 0.2}, 0, (p, s) -> { sea.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{30, 0}); }, 66, p -> ok(p.getHealth() == p.getMaxHealth(), "no arrow gets through: " + p.getHealth()), 3, (Runnable) () -> act(Net.TECH, Tides.SHELL), 16, (Runnable) () -> server(FilmClient::shoot), 30, (Runnable) () -> server(FilmClient::shoot));
+        film("eel", new double[]{-104, 8.4, 2.0, 4.6}, 0, (p, s) -> { sea.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8.5, 0}); }, 44, p -> ok(lost() > 25, "the eel: " + lost()), 3, (Runnable) () -> act(Net.TECH, Tides.EEL));
+        film("undertow", new double[]{-112, 8, 2.6, 3.4}, 0, (p, s) -> { sea.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, -2}, new double[]{7, 1.6}, new double[]{10, 0.2}); }, 44, p -> ok(hurt() == 3 && lost() > 60, "all three dragged in: " + lost()), 3, (Runnable) () -> act(Net.TECH, Tides.TOW));
+        film("wave", new double[]{-112, 13, 3.6, 8}, 0, (p, s) -> { sea.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{9, -2.4}, new double[]{10, 2.2}, new double[]{12, 0}); }, 68, p -> ok(hurt() == 3 && lost() > 140 && wave.stream().allMatch(e -> e.distanceTo(p) > 14), "the wave carries them off: " + lost()), 3, (Runnable) () -> act(Net.TECH, Tides.WAVE));
+        film("beach", OWN, 0, (p, s) -> { sea.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{6, -2.2}, new double[]{7, 2.4}, new double[]{10, 0.4}, new double[]{60, 0}); }, Tides.END + 10, p -> {
+            ok(wave.stream().filter(e -> e.getMaxHealth() - e.getHealth() > 60).count() == 3 && wave.get(3).getHealth() == wave.get(3).getMaxHealth(), "nobody on the beach is missed, nobody else is touched: " + lost());
+            ok(!Tides.inDomain(p) && Tech.film(p, 3), "the sea is gone, and so is the technique for a while");
+        }, 3, (Runnable) () -> act(Net.TECH, Tides.DOMAIN), 100, (Runnable) () -> act(Net.TECH, Tides.SHOAL));
+        step(2, () -> { rate(20); view = null; Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK); server(p -> { place(p); sea.up(p, Fight.data(p)); wave(p, CursedFlow.GAUNT.get(), false, 100, new double[]{30, 0}); }); });
+        step(12, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
+        step(6, () -> { still("dagon"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
         step(2, () -> server(p -> { place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
         // ---- what cannot be seen
         step(4, () -> {

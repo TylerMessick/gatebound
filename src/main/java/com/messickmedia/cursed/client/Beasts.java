@@ -28,7 +28,7 @@ final class Beasts {
 
     private record Serpent(int start, Vec3 at, float yaw, float b, float len, int kind, int life) {}
     private record Fly(int start, Vec3 at, Vec3 to, int target, int life, int seed) {}
-    private record Gate(int start, Vec3 at, float yaw, float pitch, float size, int life) {}
+    private record Gate(int start, Vec3 at, float yaw, float pitch, float size, int life, boolean sea) {}
     private record Relic(int start, Vec3 at, int life) {}
     private record Eat(int start, Vec3 from, boolean quick, int life) {}
 
@@ -41,16 +41,18 @@ final class Beasts {
 
     static void cue(Net.Cue q, Vec3 at, int now) {
         switch (q.kind()) {
-            case Net.GATE -> GATES.add(new Gate(now, at, q.a(), q.b(), q.c(), q.n()));
+            case Net.GATE -> GATES.add(new Gate(now, at, q.a(), q.b(), q.c(), q.n(), q.id() == 1));
             case Net.SWARM -> FLIES.add(new Fly(now, at, at.add(q.a(), q.b(), q.c()), q.id(), q.n(), q.color()));
             case Net.SERPENT -> SERPENTS.add(new Serpent(now, at, q.a(), q.b(), q.c(), q.id(), q.n()));
             case Net.RELIC -> { if (q.n() == 0) RELICS.remove(q.id()); else RELICS.put(q.id(), new Relic(now, at, q.n())); }
             case Net.EAT -> EATS.computeIfAbsent(q.id(), k -> new ArrayList<>()).add(new Eat(now + (int) q.a(), at, q.b() > 0, q.n()));
+            case Net.WAVE, Net.JET, Net.SHELL, Net.TOW -> Water.cue(q, at, now);
             default -> VORTEX.put(q.id(), now);
         }
     }
 
     static void tick(int now) {
+        Water.tick(now);
         SERPENTS.removeIf(s -> now - s.start > s.life);
         FLIES.removeIf(s -> now - s.start > s.life);
         GATES.removeIf(s -> now - s.start > s.life);
@@ -60,6 +62,7 @@ final class Beasts {
     }
 
     static void clear() {
+        Water.clear();
         SERPENTS.clear();
         FLIES.clear();
         GATES.clear();
@@ -68,9 +71,9 @@ final class Beasts {
         VORTEX.clear();
     }
 
-    private static float hash(int i) { return Mth.frac(Mth.sin(i * 12.9898F) * 43758.547F); }
+    static float hash(int i) { return Mth.frac(Mth.sin(i * 12.9898F) * 43758.547F); }
 
-    private static int light(Vec3 at) {
+    static int light(Vec3 at) {
         int l = LevelRenderer.getLightColor(Minecraft.getInstance().level, BlockPos.containing(at));
         return Fx.domainTime() > Fx.burst() ? LightTexture.pack(Math.max(11, LightTexture.block(l)), LightTexture.sky(l)) : l;
     }
@@ -78,7 +81,7 @@ final class Beasts {
     private static int tint(float r, float g, float b) { return 0xFF000000 | (int) (r * 255) << 16 | (int) (g * 255) << 8 | (int) (b * 255); }
 
     /** Stands a piece at a place relative to the eye, looking along yaw and pitch, the way mobs are stood up. */
-    private static void stand(PoseStack ps, double x, double y, double z, float yaw, float pitch, float roll, float size) {
+    static void stand(PoseStack ps, double x, double y, double z, float yaw, float pitch, float roll, float size) {
         ps.pushPose();
         ps.translate(x, y, z);
         ps.mulPose(Axis.YP.rotationDegrees(180 - yaw));
@@ -92,7 +95,7 @@ final class Beasts {
 
     // ---------------------------------------------------------------- in the world
     static void world(Vec3 cam, float now) {
-        if (SERPENTS.isEmpty() && FLIES.isEmpty() && GATES.isEmpty() && RELICS.isEmpty() && Fx.RIVERS.isEmpty()) return;
+        if (Water.none() && SERPENTS.isEmpty() && FLIES.isEmpty() && GATES.isEmpty() && RELICS.isEmpty() && Fx.RIVERS.isEmpty()) return;
         MultiBufferSource.BufferSource b = Minecraft.getInstance().renderBuffers().bufferSource();
         PoseStack ps = new PoseStack();
         BoxModel.Kit relic = BoxModel.Kit.of("relic");
@@ -100,10 +103,11 @@ final class Beasts {
             float t = now - g.start, open = Mth.clamp(t / 5, 0, 1), shut = Mth.clamp((g.life - t) / 5, 0, 1), k = (1 - (1 - open) * (1 - open)) * shut;
             if (k < 0.02F) continue;
             Vec3 at = g.at.subtract(cam);
-            relic.rest();
+            (g.sea ? BoxModel.Kit.of("tide") : relic).rest();
             // turned in steps of a sixteenth: pixels should not swim
             stand(ps, at.x, at.y, at.z, g.yaw, g.pitch, Math.round(t * 0.9F) * 11.25F, g.size / 1.7F * k);
-            relic.draw("gate", ps, b, light(g.at), -1, true);
+            if (g.sea) BoxModel.Kit.of("tide").draw("pool", ps, b, light(g.at), -1, false);
+            else relic.draw("gate", ps, b, light(g.at), -1, true);
             ps.popPose();
         }
         for (Relic r : RELICS.values()) {
@@ -118,27 +122,36 @@ final class Beasts {
         if (!FLIES.isEmpty()) flies(ps, b, cam, now);
         for (Serpent s : SERPENTS) serpent(ps, b, cam, s, now);
         for (Fx.River r : Fx.RIVERS) river(ps, b, cam, r, now);
+        Water.world(ps, b, cam, now);
+        BoxModel.Kit.of("tide").flush(b);
     }
 
     private static void flies(PoseStack ps, MultiBufferSource.BufferSource b, Vec3 cam, float now) {
-        BoxModel.Kit k = BoxModel.Kit.of("flyer");
+        BoxModel.Kit k = null;
         for (Fly f : FLIES) {
+            int sort = f.seed / 1000;                                                                // 0 what Geto sends, 1 fish, 2 sharks
+            BoxModel.Kit was = k;
+            k = BoxModel.Kit.of(sort == 0 ? "flyer" : sort == 1 ? "fish" : "shark");
+            if (was != null && was != k) was.flush(b);
             float t = now - f.start, u = Mth.clamp(t / f.life, 0, 1);
             var e = f.target == 0 ? null : Minecraft.getInstance().level.getEntity(f.target);
             Vec3 to = e != null ? e.getBoundingBox().getCenter() : f.to;
             Vec3 at = along(f, to, u), d = along(f, to, Math.min(1, u + 0.05F)).subtract(along(f, to, Math.max(0, u - 0.05F))), q = at.subtract(cam);
             k.rest();
-            for (int i = -1; i <= 1; i += 2) {
+            if (sort > 0) {
+                BoxModel.turn(k.p.get("tail"), 0, Mth.sin(t * 1.9F + f.seed) * 30, 0);
+                if (sort == 2) BoxModel.turn(k.p.get("tail2"), 0, Mth.sin(t * 1.9F + f.seed - 0.9F) * 26, 0);
+            } else for (int i = -1; i <= 1; i += 2) {
                 String s = i < 0 ? "R" : "L";
                 BoxModel.turn(k.p.get("wing" + s), 0, 0, i * Mth.sin(t * 2.6F + f.seed) * 42);
                 BoxModel.turn(k.p.get("wingb" + s), 0, 0, i * Mth.cos(t * 2.6F + f.seed) * 38);
             }
             BoxModel.turn(k.p.get("jaw"), 10 + 26 * u, 0, 0);
-            stand(ps, q.x, q.y, q.z, yaw(d), pitch(d), Mth.sin(t * 0.8F + f.seed) * 20, 0.95F * Math.min(1, 0.4F + t * 0.3F));
+            stand(ps, q.x, q.y, q.z, yaw(d), pitch(d), Mth.sin(t * 0.8F + f.seed) * 20, (sort == 2 ? 1.6F : sort == 1 ? 1.15F : 0.95F) * Math.min(1, 0.4F + t * 0.3F));
             k.draw("body", ps, b, light(at), -1, true);
             ps.popPose();
         }
-        k.flush(b);
+        if (k != null) k.flush(b);
     }
 
     private static Vec3 along(Fly f, Vec3 to, float u) {
@@ -150,14 +163,15 @@ final class Beasts {
     /** Head, then piece after piece on the same line. Only what is between the two holes can be seen. */
     private static void serpent(PoseStack ps, MultiBufferSource.BufferSource b, Vec3 cam, Serpent s, float now) {
         boolean dragon = s.kind == 1;
-        BoxModel.Kit k = BoxModel.Kit.of(dragon ? "dragon" : "worm");
-        float t = now - s.start, head = t * Manipulation.speed(s.kind), size = dragon ? 1.65F : 1.2F, gap = size * (dragon ? 8.4F : 6.4F) / 16;
-        int n = dragon ? 18 : 11;
+        BoxModel.Kit k = BoxModel.Kit.of(dragon ? "dragon" : s.kind == 2 ? "eel" : "worm");
+        boolean eel = s.kind == 2;
+        float t = now - s.start, head = t * Manipulation.speed(s.kind), size = dragon ? 1.65F : eel ? 1.5F : 1.2F, gap = size * (dragon ? 8.4F : eel ? 6.0F : 6.4F) / 16;
+        int n = dragon ? 18 : eel ? 16 : 11;
         for (int i = 0; i <= n; i++) {
-            float at = head - (i == 0 ? 0 : (dragon ? 0.10F : -0.08F) + i * gap);
+            float at = head - (i == 0 ? 0 : (dragon ? 0.10F : eel ? -0.12F : -0.08F) + i * gap);
             if (at < 0 || at > s.len) continue;
             Vec3 p = Manipulation.path(s.kind, s.at, s.yaw, s.b, s.len, at), d = Manipulation.path(s.kind, s.at, s.yaw, s.b, s.len, at + 0.3).subtract(Manipulation.path(s.kind, s.at, s.yaw, s.b, s.len, at - 0.3)), q = p.subtract(cam);
-            float z = size * Mth.clamp(0.35F + Math.min(at, s.len - at) * 0.6F, 0, 1);
+            float z = size * Mth.clamp((eel ? 0.6F : 0.35F) + Math.min(at, s.len - at) * 0.6F, 0, 1);
             k.rest();
             int light = light(p);
             stand(ps, q.x, q.y, q.z, yaw(d), pitch(d), dragon ? Mth.sin(at * 0.35F) * 10 : Mth.sin(at * 0.7F) * 8, z);
@@ -166,7 +180,8 @@ final class Beasts {
                     float near = Mth.clamp(1 - Math.abs(at / s.len - 0.46F) * 4.5F, 0, 1);
                     BoxModel.turn(k.p.get("jaw"), 6 + 34 * near, 0, 0);
                     for (int j = -1; j <= 1; j += 2) BoxModel.turn(k.p.get("whisk" + (j < 0 ? "R" : "L")), Mth.sin(t * 0.5F) * 9, j * (Mth.sin(t * 0.35F) * 12 + 14), 0);
-                } else {
+                } else if (eel) BoxModel.turn(k.p.get("jaw"), 8 + 34 * Mth.clamp(1.3F - Math.abs(at / s.len - 0.62F) * 5, 0, 1), 0, 0);
+                else {
                     float snap = Math.max(0, Mth.sin(t * 0.9F)) * 26 + 8;
                     BoxModel.turn(k.p.get("fang0"), 0, snap, 0);
                     BoxModel.turn(k.p.get("fang1"), 0, -snap, 0);
@@ -180,7 +195,7 @@ final class Beasts {
                     int h = Mth.hsvToRgb(Mth.frac(i / 17F), 0.42F, 1);
                     c = 0xFF000000 | h;
                 }
-                if (!dragon) for (int j = -1; j <= 1; j += 2) BoxModel.turn(k.p.get("foot" + (j < 0 ? "R" : "L")), 0, Mth.sin(t * 1.6F - i * 1.1F + j) * 24, j * Mth.cos(t * 1.6F - i * 1.1F + j) * 14);
+                if (!dragon && !eel) for (int j = -1; j <= 1; j += 2) BoxModel.turn(k.p.get("foot" + (j < 0 ? "R" : "L")), 0, Mth.sin(t * 1.6F - i * 1.1F + j) * 24, j * Mth.cos(t * 1.6F - i * 1.1F + j) * 14);
                 k.draw(i == n ? "tail" : "seg", ps, b, light, c, false);
                 if (dragon && (i == 3 || i == 11)) for (int j = -1; j <= 1; j += 2) {
                     ModelPart limb = k.p.get("limb" + (j < 0 ? "R" : "L"));

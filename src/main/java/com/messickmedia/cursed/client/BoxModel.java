@@ -105,7 +105,7 @@ abstract class BoxModel<E extends Entity> extends HierarchicalModel<E> {
         private Kit(String n) {
             p = parts(build(n).bakeRoot(), n);
             ResourceLocation t = CursedFlow.id("textures/entity/" + n + ".png");
-            skin = RenderType.entityCutoutNoCull(t);
+            skin = n.equals("tide") ? RenderType.entityTranslucentCull(t) : RenderType.entityCutoutNoCull(t);
             glow = RenderType.eyes(CursedFlow.id("textures/entity/" + n + "_glow.png"));
         }
 

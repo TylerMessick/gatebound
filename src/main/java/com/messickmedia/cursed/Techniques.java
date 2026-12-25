@@ -8,7 +8,7 @@ import net.minecraft.util.RandomSource;
 public final class Techniques {
     private Techniques() {}
 
-    public static final List<String> ALL = List.of(Shrine.ID, Limitless.ID, Heaven.ID, Gamble.ID, Idle.ID, Manipulation.ID);
+    public static final List<String> ALL = List.of(Shrine.ID, Limitless.ID, Heaven.ID, Gamble.ID, Idle.ID, Manipulation.ID, Tides.ID);
     /** One in this many of those born with Limitless has the Six Eyes as well. */
     static final int EYES = 6;
 

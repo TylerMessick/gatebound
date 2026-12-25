@@ -13,7 +13,7 @@ class Stage:
     def __init__(s, w=1280, h=720, sky=(.45, .60, .84)):
         s.c = moderngl.create_standalone_context(backend='egl'); s.w, s.h, s.sky = w, h, sky; s.f = s.c.framebuffer(s.c.renderbuffer((w, h), 4, samples=4), s.c.depth_renderbuffer((w, h), samples=4)); s.out = s.c.simple_framebuffer((w, h), 4); s.tex = {}; s.jobs = {}; s.model = {}
         s.p = s.c.program(vertex_shader='#version 330\nuniform mat4 V; in vec3 P; in vec2 U; in vec3 N; in vec4 C; out vec2 u; out vec3 n; out vec4 k; out float z; void main(){u=U;n=N;k=C;gl_Position=V*vec4(P,1);z=gl_Position.w;}',
-         fragment_shader='#version 330\nuniform sampler2D T; uniform vec3 Sky; in vec2 u; in vec3 n; in vec4 k; in float z; out vec4 o; void main(){vec4 c=texture(T,u)*vec4(k.rgb,1); if(c.a<.1)discard; vec3 m=normalize(n); float l=k.a>1.5?1.:min(1.,.42+.6*max(0.,dot(m,normalize(vec3(.2,1,-.7))))+.6*max(0.,dot(m,normalize(vec3(-.2,1,.7))))); o=vec4(mix(c.rgb*l,Sky,smoothstep(40.,90.,z)),1);}')
+         fragment_shader='#version 330\nuniform sampler2D T; uniform vec3 Sky; in vec2 u; in vec3 n; in vec4 k; in float z; out vec4 o; void main(){vec4 c=texture(T,u)*vec4(k.rgb,1); if(c.a<.1)discard; vec3 m=normalize(n); float l=k.a>1.5?1.:min(1.,.42+.6*max(0.,dot(m,normalize(vec3(.2,1,-.7))))+.6*max(0.,dot(m,normalize(vec3(-.2,1,.7))))); o=vec4(mix(c.rgb*l,Sky,smoothstep(40.,90.,z)),c.a);}')
         g = np.random.default_rng(3); q = g.integers(0, 5, (64, 64)); s._t('grass', np.array([(92, 140, 62), (84, 128, 56), (100, 150, 68), (78, 120, 52), (106, 156, 74)], 'u1')[q]); s._t('white', np.full((1, 1, 3), 255, 'u1'))
     def _t(s, n, a): t = s.c.texture(a.shape[1::-1], a.shape[2], a.astype('u1').tobytes()); t.filter = moderngl.NEAREST, moderngl.NEAREST; s.tex[n] = t
     def quad(s, tex, pts, uv, col=(1, 1, 1), lit=False):
@@ -34,11 +34,13 @@ class Stage:
                 F = [((d, 0, w, d), [(x, y, Z), (X, y, Z), (X, y, z), (x, y, z)]), ((d + w, 0, w, d), [(x, Y, z), (X, Y, z), (X, Y, Z), (x, Y, Z)]), ((0, d, d, h), [(x, y, Z), (x, y, z), (x, Y, z), (x, Y, Z)]), ((d, d, w, h), [(x, y, z), (X, y, z), (X, Y, z), (x, Y, z)]), ((d + w, d, d, h), [(X, y, z), (X, y, Z), (X, Y, Z), (X, Y, z)]), ((2 * d + w, d, w, h), [(X, y, Z), (x, y, Z), (x, Y, Z), (X, Y, Z)])]
                 for (fx, fy, fw, fh), c in F:
                     if not fw or not fh: continue
+                    flat = not (w and h and d)
+                    if flat and (fx, fy) in ((2 * d + w, d), (d + w, 0)): continue                       # one side is enough, evenly lit
                     p = (np.array([(*k, 1) for k in c], float) @ W[n].T)[:, :3]; a, b, e, g = (u + fx) / S, (v + fy) / S, (u + fx + fw) / S, (v + fy + fh) / S; uv = [(a, b), (e, b), (e, g), (a, g)]
                     if np.linalg.det(W[n][:3, :3]) < 0: pass
                     ctr = p.mean(0); o = (np.array([(x + X) / 2, (y + Y) / 2, (z + Z) / 2, 1]) @ W[n].T)[:3]; n_ = np.cross(p[1] - p[0], p[3] - p[0])
                     if n_ @ (ctr - o) > 0: p, uv = p[[1, 0, 3, 2]], [uv[i] for i in (1, 0, 3, 2)]
-                    s.quad(name, p, uv, tint); s.quad(name + '_glow', p + (ctr - o) * .002, uv, (1, 1, 1), True)
+                    s.quad(name, p, uv, tint, flat); s.quad(name + '_glow', p + (ctr - o) * .002, uv, (1, 1, 1), True)
         return W
     def man(s, v, mat):
         """the player, in the pose v of tools/rig.py"""
@@ -58,6 +60,8 @@ class Stage:
         if floor:
             for i in range(-10, 10):
                 for j in range(-10, 10): x, z = i * 8, j * 8; s.quad('grass', np.array([(x, 0, z), (x + 8, 0, z), (x + 8, 0, z + 8), (x, 0, z + 8)], float), [(0, 0), (2, 0), (2, 2), (0, 2)], lit=True)
-        s.f.use(); s.f.clear(*s.sky); s.c.enable(moderngl.DEPTH_TEST); s.p['V'].write((P @ V).T.astype('f4').tobytes()); s.p['Sky'].value = s.sky
-        for n, d in s.jobs.items(): s.tex[n].use(0); s.c.vertex_array(s.p, [(s.c.buffer(np.array(d, 'f4').tobytes()), '3f 2f 3f 4f', 'P', 'U', 'N', 'C')]).render()
+        s.f.use(); s.f.clear(*s.sky); back = getattr(s, 'back', None)
+        if back: back(eye, r, u, f, 1 / k, s)
+        s.c.enable(moderngl.BLEND); s.c.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA; s.c.enable(moderngl.DEPTH_TEST); s.p['V'].write((P @ V).T.astype('f4').tobytes()); s.p['Sky'].value = s.sky
+        for n, d in sorted(s.jobs.items(), key=lambda q: q[0].startswith('tide')): s.tex[n].use(0); s.c.vertex_array(s.p, [(s.c.buffer(np.array(d, 'f4').tobytes()), '3f 2f 3f 4f', 'P', 'U', 'N', 'C')]).render()
         s.jobs = {}; s.c.copy_framebuffer(s.out, s.f); return Image.frombytes('RGB', (s.w, s.h), s.out.read()).transpose(Image.FLIP_TOP_BOTTOM)

@@ -101,13 +101,102 @@ def s_uzumaki(S, t):
     river(S, (0, 1.6, 1.6), 0, 1, 17, t - 32, 40, True); k = ss(28, 38, t); return (-7.4 - 4.6 * k, 2.8 + 1.2 * k, 5.0 + 3 * k), (0, 2.2 - .4 * k, .6 + 8.4 * k), 56
 def s_repel(S, t):
     man(S, 'repel', t); curse(S, 'gaunt', (0, 0, 9 + 4 * ss(18, 24, t)), 180, 0, {'torso': (-40 * ss(17, 21, t), 0, 0)}); river(S, (0, 1.2, .9), 0, 0, 12, t - 14, 30, False); return (-9.0, 3.0, 4.6), (0, 1.2, 6), 58
-SC = [('MAHITO  Stored Souls and Soul Isomer', 92, s_souls), ('MAHITO  Arm Blade', 24, s_blade), ('MAHITO  Body Repel', 48, s_repel), ('GETO  Absorb Curse', 44, s_eat), ('GETO  Release Curses', 66, s_release), ('GETO  Curse Swarm', 24, s_swarm), ('GETO  Devouring Worm', 30, s_worm), ('GETO  Flying Ray', 60, s_ray), ('GETO  Rainbow Dragon', 58, s_dragon), ('GETO  Maximum: Uzumaki', 74, s_uzumaki)]
+# ---- Dagon
+reach = lambda t: 24 * (1 - (1 - cl(t / 34)) ** 1.35); tallw = lambda t: 5.2 * cl(t / 7) * (1 - cl((t - 14) / 26) ** 1.6)
+def cube(S, p, yaw, pitch, roll, w, h, d, foam=False):
+    if w > .02 and h > .02: S.add('tide', stand(p, yaw, pitch, roll, 1) @ Sc(w, h, d), only=['foam' if foam else 'sea'])
+def pool(S, p, size, t, life):
+    k = (1 - (1 - cl(t / 5)) ** 2) * cl((life - t) / 5)
+    if t > 0 and k > .02: S.add('tide', stand(np.array(p) + [0, .07, 0], 0, -90, round(t * .9) * 11.25, size / 1.7 * k), only=['pool'])
+def fishy(S, a, to, t, life, seed, shark=False):
+    if not 0 < t < life: return
+    a, to = np.array(a, float), np.array(to, float); d = to - a; L = np.linalg.norm(d); sd = np.array([-d[2], 0, d[0]]); sd /= np.linalg.norm(sd) + 1e-9; h = hs(seed) * 2 * math.pi; al = lambda u: a + d * u + (sd * cs(h) + [0, .4 + .6 * sn(h), 0]) * L * .16 * 4 * u * (1 - u); u = t / life; v = al(min(1, u + .05)) - al(max(0, u - .05))
+    S.add('shark' if shark else 'fish', stand(al(u), *yp(v), sn(t * .8 + seed) * 20, (1.6 if shark else 1.15) * min(1, .4 + t * .3)), {'jaw': (10 + 26 * u, 0, 0), 'tail': (0, sn(t * 1.9 + seed) * 30, 0), 'tail2': (0, sn(t * 1.9 + seed - .9) * 26, 0)})
+def wavew(S, z0, t, life=42):
+    fr, tl = reach(t), tallw(t) * cl((life - t) / 5)
+    if t < 0 or tl < .05: return
+    half = 5 + int(fr * .09)
+    for r in range(6):
+        for i in range(-half, half + 1):
+            b = fr - r * .98
+            if b < -.5: continue
+            e = 1 - (abs(i) / (half + 1)) ** 3; ch = .86 + .14 * sn(i * 1.3 + t * .55 + r) + .08 * sn(i * 2.9 - t * .8); sh = .8 if r == 0 else 1. if r == 1 else .7 ** (r - 1); h = max(.12, round(tl * sh * e * ch * 8) / 8); z = z0 + b; n = math.ceil(h)
+            for k in range(n):
+                top = k == n - 1; pt = min(1, h - k)
+                if r > 1 and k < n - 2 and r < 5 and abs(i) < half: continue
+                cube(S, (-i, k + pt / 2, z), 0, 0, 0, 1, pt, 1)
+            if r < 2:
+                cube(S, (-i, h + .08, z + (.55 if r == 0 else .12)), 0, 0, 0, 1.02, .42 + .22 * hs(i * 7 + r), 1.02, True)
+                if r == 0 and tl > 1.5: cube(S, (-i, h - .34 - .2 * hs(i + 31), z + 1.15), 0, 0, 0, .86, .5, .5, True)
+            elif r == 5: cube(S, (-i, .05, z - .7), 0, 0, 0, 1, .10, .35 + .75 * hs(i * 5 + int(t / 4)), True)
+    for i in range(22):
+        a = (t * .07 + hs(i)) % 1; q = .16 + .22 * hs(i + 80); y = tl * .9 + 1.5 * a - 3.4 * a * a
+        if y > 0: cube(S, (-(hs(i + 40) - .5) * 2 * half, y, z0 + fr + .6 + a * 1.8), i * 40, a * 200, 0, q, q, q, True)
+def s_shoal(S, t):
+    man(S, 'scatter', t); curse(S, 'gaunt', (0, 0, 9), 180); pool(S, (0, 0, 1.7), 2.6, t, 20)
+    for i in range(7): fishy(S, (-(i % 3 - 1) * .6, .2, 1.7), (0, 1.4, 9), t - 3 - i, 6, i * 37 + 5, i == 6)
+    return (-7.2, 2.6, 2.6), (0, 1.4, 4.8), 54
+def s_jet(S, t):
+    o, m = man(S, 'jet', t); q = t - 7; far = 7.4; curse(S, 'gaunt', (0, 0, 8.6 + .8 * ss(10, 20, t)), 180, 0, {'torso': (-24 * ss(9, 12, t) * (1 - ss(22, 26, t)), 0, 0)})
+    if 0 < q < 14:
+        a = np.array([0, 1.22, 1.0]); to = min(far, q * 4.5); fr = max(0, (q - 10) * 4.5); x = fr
+        while x < to: w = .34 + .1 * sn(x * 2.1 - q * 2.4); cube(S, a + [0, 0, x], 0, 0, x * 24 - q * 30, w, w, .66); x += .62
+        for i in range(9):
+            r = (q * .21 + i * .37) % 1; g = i * 2.4; z = .3 * (1 - r) + .06
+            if to > fr: cube(S, a + [cs(g) * r * 1.1, sn(g) * r * 1.1, to - r * 1.2], i * 33, 0, i * 50, z, z, z, True)
+    return (-6.6, 2.4, 2.4), (0, 1.3, 4.6), 54
+def s_shell(S, t):
+    man(S, 'release', t); up, out = ss(0, 7, t), ss(45, 52, t)
+    for r in range(5):
+        rad = (1.45, 1.55, 1.45, 1.15, .62)[r] * (1 + out * .7); y = .25 + r * .52; sz = .58 * (1 - out); n = 5 if r == 4 else 9 if r == 3 else 12
+        if y > up * 2.7: continue
+        for i in range(n): a = i * 2 * math.pi / n + (1 if r % 2 == 0 else -1) * t * .085; w = sz * (.82 + .25 * sn(t * .4 + i * 1.7 + r)); cube(S, (cs(a) * rad, y + .06 * sn(t * .3 + i), sn(a) * rad), math.degrees(a), 0, 0, w * .45, w, w * 1.1, (i * 5 + r * 3) % 13 == 0)
+    return (-3.6, 2.5, 4.2), (0, 1.25, 0), 50
+def s_eel(S, t):
+    man(S, 'sic', t); L = 9.; q = t - 5; k = ss(9, 13, q); curse(S, 'gaunt', (0, -1.2 * k * 0, 8.6), 180, 0, {'torso': (30 * k, 0, 0)}); life = math.ceil((L + 9.5) / 1.45)
+    if q < 0: return (-9.0, 3.2, 3.4), (0, 1.8, 5.4), 56
+    pt = lambda s: np.array([-.9 * sn(2.5 * math.pi * cl(s / L)), 4.4 * sn(math.pi * cl(s / L)) * (1 - .45 * cl(s / L)), 2.2 + s]); pool(S, pt(0), 3.4, q, life); pool(S, pt(L), 3.4, q - (int(L / 1.45) - 4), int(9.5 / 1.45) + 8)
+    for i in range(17):
+        a = q * 1.45 - (0 if i == 0 else -.12 + i * 1.5 * 6.0 / 16)
+        if a < 0 or a > L: continue
+        d = pt(a + .3) - pt(a - .3); S.add('eel', stand(pt(a), *yp(d), sn(a * .7) * 8, 1.5 * cl(.6 + min(a, L - a) * .6)), {'jaw': (8 + 34 * cl(1.3 - abs(a / L - .62) * 5), 0, 0)}, only=['head' if i == 0 else 'tail' if i == 16 else 'seg'])
+    return (-9.0, 3.2, 3.4), (0, 1.8, 5.4), 56
+def s_tow(S, t):
+    man(S, 'haul', t); g, sh, go = ss(0, 5, t), ss(12, 20, t), ss(20, 24, t)
+    for i, (x, z) in enumerate(((-2.6, 9), (1.8, 7.4), (.2, 10.4))): k = ss(4 + i, 17, t); j = ss(21, 25, t); curse(S, 'gaunt', (x * (1 - k * .75), 1.2 * j * (1 - ss(28, 34, t)), z + (1.9 + i * .4 - z) * k), 180, 0, {'torso': (24 * k * (1 - j), 0, 0)}, .8)
+    for r in range(13):
+        run = (r / 13 - t * .075) % 1 * 12.5 + 1.2
+        if run > 1.6 + 12.5 * g * (1 - sh * .9): continue
+        for i in range(-1 - int(run * .36), 2 + int(run * .36)): h = (.22 + .26 * sn(run * 1.1 + i * .8) * sn(run * .5) + .28 * (1 - run / 14)) * (1 - go); cube(S, (-i, h / 2, run), 0, 0, 0, 1, max(.1, h), 1, (r * 5 + i * 3) % 13 == 0) if go < 1 else None
+    lu = ss(10, 19, t) * (1 - go)
+    for i in range(16):
+        if lu > .03: a = i * 2.4 + t * .4; y = i % 4 * .55; w = (1.35 - abs(y - .8) * .5) * (1.7 - .7 * lu); cube(S, (cs(a) * w, .35 + y, 1.9 + sn(a) * w), math.degrees(a), 0, 0, .8 * lu, .7 * lu, .8 * lu, i % 5 == 0)
+    return (-7.6, 4.4, .8), (0, .9, 4.4), 56
+def s_wave(S, t):
+    man(S, 'tide', t); q = t - 12
+    for i, (x, z) in enumerate(((-2.4, 9), (2.2, 10), (0, 12))): f = 1.6 + reach(max(0, q)); h = next((k for k in range(60) if 1.6 + reach(k) > z), 60); a = max(0, q - h); k = cl(a / 6); curse(S, 'gaunt', (x, 1.6 * k * cl((34 - q) / 6), z + (min(f, 25) - z - .6) * (k if q > h else 0)), 180, 0, {'torso': (-46 * k, 0, 30 * k)})
+    wavew(S, 1.6, q); k = ss(14, 40, t); return (-12.5, 5.2, 3 + 9 * k), (0, 2.2, 6.5 + 9 * k), 60
+BEACH = []
+def beach(eye, r, u, f, w, S):
+    if not BEACH:
+        src = open(A + 'shaders/core/domain.fsh').read(); src = src[:src.index('void main() {')] + 'in vec2 q; uniform vec3 X, Y, Z, E; uniform float W; void main(){ vec3 d = normalize(Z + X * q.x * W * 1.77778 + Y * q.y * W); fragColor = vec4(d.y < 0. ? beachFloor(E + d * (E.y / -d.y), E, d) : beachSky(E, d), 1.); }'
+        p = S.c.program(vertex_shader='#version 150\nin vec2 P; out vec2 q; out vec2 uv; void main(){q=P;uv=P;gl_Position=vec4(P,0,1);}', fragment_shader=src); n = np.random.default_rng(11).integers(0, 256, (256, 256), dtype=np.uint8); T = S.c.texture((256, 256), 4, np.dstack([n, np.roll(np.roll(n, -17, 0), -37, 1), n, np.full_like(n, 255)]).tobytes()); T.filter = (moderngl.LINEAR,) * 2; BEACH.extend([p, T, S.c.vertex_array(p, [(S.c.buffer(np.array([-1, -1, 3, -1, -1, 3], 'f4').tobytes()), '2f', 'P')])])
+    p, T, v = BEACH; loc = lambda a: (-a[0], a[1], -a[2]); T.use(5); p['Sampler5'].value = 5; p['X'].value, p['Y'].value, p['Z'].value, p['E'].value, p['W'].value, p['Time'].value = loc(r), loc(u), loc(f), loc(eye), w, S.now / 20; S.c.disable(moderngl.DEPTH_TEST | moderngl.BLEND); v.render()
+def s_beach(S, t):
+    S.back = beach; S.now = t; man(S, 'command', t - 30) if t > 30 else man(S, 'stance', t % 20); foes = ((-2.4, 6.6), (2.6, 7.6), (.2, 9))
+    for i, (x, z) in enumerate(foes): curse(S, 'gaunt', (x, 0, z), 180, 0, {'torso': (12 * sn(t * .9 + i * 2), 0, 14 * sn(t * .7 + i)), 'armR': (-60 + 40 * sn(t * .6 + i), 0, 10)})
+    for i, (x, z) in enumerate(foes):
+        for n in range(26):
+            st = n * (9 / 2) - 4 if n < 14 else 38 + n - 14; sk = n % 6 == 5; a = hs(n * 3 + i * 50) * 6.283; r = 6.5 if sk else 4.5; fishy(S, (x + cs(a) * r, .8 + hs(n + i * 9) * 3, z + sn(a) * r), (x, 1.5, z), t - st, 8 if sk else 6, n * 11 + i, sk)
+    k = t / 66; return (-5.4 + 2.2 * k, 3.0, -6.2), (0, 2.1, 5), 62
+SC = [('MAHITO  Stored Souls and Soul Isomer', 92, s_souls), ('MAHITO  Arm Blade', 24, s_blade), ('MAHITO  Body Repel', 48, s_repel), ('GETO  Absorb Curse', 44, s_eat), ('GETO  Release Curses', 66, s_release), ('GETO  Curse Swarm', 24, s_swarm), ('GETO  Devouring Worm', 30, s_worm), ('GETO  Flying Ray', 60, s_ray), ('GETO  Rainbow Dragon', 58, s_dragon), ('GETO  Maximum: Uzumaki', 74, s_uzumaki), ('DAGON  Shikigami Shoal', 24, s_shoal), ('DAGON  Water Jet', 28, s_jet), ('DAGON  Water Shell', 54, s_shell), ('DAGON  Giant Eel', 32, s_eel), ('DAGON  Undertow', 36, s_tow), ('DAGON  Disaster Tides', 54, s_wave), ('DAGON  Horizon of the Captivating Skandha', 66, s_beach)]
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 24)
-def frame(S, sc, t): im = S.shot(*sc[2](S, t)); d = ImageDraw.Draw(im); d.text((28, S.h - 52), sc[0], font=F, fill='white', stroke_width=3, stroke_fill=(20, 18, 28)); return im
+def frame(S, sc, t):
+    S.back = None; a = sc[2](S, t); im = S.shot(*a, floor=not S.back); d = ImageDraw.Draw(im); d.text((28, S.h - 52), sc[0], font=F, fill='white', stroke_width=3, stroke_fill=(20, 18, 28)); return im
 if __name__ == '__main__':
     S = Stage(1280, 720)
     if sys.argv[1] == 'sheet':
-        fr = {0: (20, 53, 72), 1: (5, 9), 2: (10, 24), 3: (4, 18, 28), 4: (12, 60), 5: (8,), 6: (12, 17), 7: (30,), 8: (22, 30, 42), 9: (16, 29, 40, 56)}; c = [frame(S, SC[i], t).resize((640, 360), Image.LANCZOS) for i, q in fr.items() for t in q]; w = 4; o = Image.new('RGB', (640 * w, 360 * math.ceil(len(c) / w)))
+        fr = {0: (20, 53, 72), 1: (5, 9), 2: (10, 24), 3: (4, 18, 28), 4: (12, 60), 5: (8,), 6: (12, 17), 7: (30,), 8: (22, 30, 42), 9: (16, 29, 40, 56), 10: (8,), 11: (12,), 12: (20,), 13: (10, 15), 14: (8, 19), 15: (16, 24, 32), 16: (26, 50)}; only = [int(q) for q in sys.argv[3].split(',')] if len(sys.argv) > 3 else list(fr); fr = {k: fr[k] for k in only}; c = [frame(S, SC[i], t).resize((640, 360), Image.LANCZOS) for i, q in fr.items() for t in q]; w = 4; o = Image.new('RGB', (640 * w, 360 * math.ceil(len(c) / w)))
         for i, a in enumerate(c): o.paste(a, (i % w * 640, i // w * 360))
         o.save(sys.argv[2], quality=90)
     else:
@@ -116,4 +205,4 @@ if __name__ == '__main__':
             slow = 1.0 if i in (0, 4, 7) else .7; n = int(sc[1] / 20 / slow * 30); p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1280x720', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', f'/tmp/seg{i}.mp4'], stdin=subprocess.PIPE)
             for f in range(n): p.stdin.write(frame(S, sc, f / 30 * 20 * slow).tobytes())
             p.stdin.close(); p.wait()
-        open('/tmp/segs.txt', 'w').write(''.join(f"file '/tmp/seg{i}.mp4'\n" for i in range(len(SC)))); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', '/tmp/segs.txt', '-c', 'copy', '-movflags', '+faststart', sys.argv[2]], check=True)
+        open('/tmp/segs.txt', 'w').write(''.join(f"file '/tmp/seg{i}.mp4'\n" for i in (map(int, sys.argv[3].split(',')) if len(sys.argv) > 3 else range(len(SC))))); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', '/tmp/segs.txt', '-c', 'copy', '-movflags', '+faststart', sys.argv[2]], check=True)

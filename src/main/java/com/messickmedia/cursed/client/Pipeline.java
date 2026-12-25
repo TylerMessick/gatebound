@@ -181,7 +181,7 @@ final class Pipeline {
             domain.safeGetUniform("Cam").set((float) (cam.x - Fx.centre.x), (float) (cam.y - Fx.centre.y), (float) (cam.z - Fx.centre.z));
             domain.safeGetUniform("Fwd").set(fwd.x, fwd.z);
             domain.safeGetUniform("Rad").set(r);
-            domain.safeGetUniform("Kind").set(Fx.palms ? 3F : Fx.gamble ? 2F : Fx.hollow ? 1F : 0F);
+            domain.safeGetUniform("Kind").set(Fx.beach ? 4F : Fx.palms ? 3F : Fx.gamble ? 2F : Fx.hollow ? 1F : 0F);
             if (Fx.gamble) {
                 float pt = mc.getTimer().getGameTimeDeltaPartialTick(false);
                 Vec3 lamp = Fx.lamp();
@@ -639,7 +639,7 @@ final class Pipeline {
         if (glow) {
             a2.bindWrite(true);
             RenderSystem.setShaderTexture(0, copy.getColorTextureId());
-            bright.safeGetUniform("Cut").set(cut ? 0.35F : full ? Fx.closed() ? 0.72F : 0.60F : 0.93F);
+            bright.safeGetUniform("Cut").set(cut ? 0.35F : full ? Fx.beach ? 0.985F : Fx.closed() ? 0.72F : 0.60F : 0.93F);
             full(bright);
             blurInto(a2, a1, a2, 2);
             blurInto(a1, b1, b2, 1);

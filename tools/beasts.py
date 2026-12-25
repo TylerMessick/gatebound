@@ -6,7 +6,7 @@ C = lambda s: [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in s.split()]
 RAMP = dict(skin=C('4a3f57 6d5d74 92808f b5a2a6 d3c3bb'), skinb=C('39404f 56606f 77838d 9aa6a8 bcc6bf'), sore=C('4b2438 72364a 9c5060 c0767a dba096'), bone=C('6f6358 978a74 bcae90 d9cda9 f0e8c8'), nail=C('1d1a22 332e38 504852 776c70 a59a94'),
             plate=C('1f2233 343a50 505a74 76839b a4b1c0'), plateb=C('2b1f33 4a3450 6d4f70 957592 bda0b2'), black=C('07060c 0f0c18 1a1527 2a2140 43345f'), shell=C('14171c 232a2c 37433d 526252 7a8a66'), rust=C('28130f 47201a 6d3426 965038 c07c50'),
             hide=C('101a24 1b2c39 2a4552 40666f 65908f'), pale=C('6b7470 8d9890 b0b9a9 cdd2bd e8ead6'), scale=C('78828c 9aa6ac bcc7c8 dae2de f6faf2'), belly=C('8c8478 b0a690 cfc6a8 e6dfc2 f8f4de'), mane=C('5e6a7c 8290a0 a9b7c0 cddadb f2fafa'), wing=C('30404a 4b6068 6d858a 97b0b0 c2d6d0'),
-            flesh=C('3a0a16 5c1220 86202e b03a40 d4625a'), hand=C('3a3046 564a60 766879 968791 b5a6a6'), horn=C('2a201c 48382c 6c573e 957d56 c4ad7a'), violet=C('150c26 28174a 432a74 6a47a4 9c78d8'))
+            flesh=C('3a0a16 5c1220 86202e b03a40 d4625a'), hand=C('3a3046 564a60 766879 968791 b5a6a6'), fish=C('1c3340 2f5563 4d7f88 7faea8 c2ddcf'), eel=C('16241c 263c2a 3f5c38 647f4a 9aa862'), shark=C('26333f 3c4e5e 586e80 7c92a2 a9bac4'), white=C('8f9a9c b2bcba d0d6d0 e6e9e2 f8f8f2'), sea=C('1d5c9c 2674b4 3190c8 49aed8 8fdcec'), foam=C('9fd4e6 c4e6f0 dcf2f6 eefafc ffffff'), horn=C('2a201c 48382c 6c573e 957d56 c4ad7a'), violet=C('150c26 28174a 432a74 6a47a4 9c78d8'))
 KEY = {'#': (13, 9, 17), 'o': (238, 230, 208), 'w': (250, 247, 236), 't': (222, 208, 172), 'T': (176, 156, 122), 'm': (70, 10, 24), 'M': (116, 24, 38), 'r': (206, 40, 46), 'y': (255, 204, 84), 'v': (150, 96, 255), 'b': (134, 170, 255), 'g': (160, 255, 150), 'k': (34, 24, 40)}
 LIT = 'yvbgR'; KEY['R'] = (255, 64, 58)
 # faces, drawn. A dot leaves the skin as it is, a digit is a tone of it.
@@ -24,11 +24,13 @@ ART = {
  ('dragface', 'e'): '222333333333|234444433333|2344#yy#3333|2344##y#3333|233334443333|223333333332|222222333322|122222222221',
  ('snout', 'n'): '33333333|3#3333#3|33333333|tkkkkkkt|tkTkkTkt', ('snout', 'e'): '3333333|3333333|3333333|kkkkkkk|TkTkTkT',
  ('djaw', 'n'): 'tkTkkTkt|22222222|11111111', ('djaw', 't'): 'MmMMMMmM|' * 6 + 'MmMMMMmM', ('djaw', 'e'): 'TkTkTkT|2222222|1111111',
+ ('fishface', 'n'): '1333|#33#|R33R|kkkk|tkTt', ('sharkface', 'n'): '23333332|33333333|#R3333R#|33333333|tTkttkTt|kmMMMMmk',
+ ('eelface', 'n'): '2333332|3333333|y#333#y|3333333|kkkkkkk|tkTkTkt',
  ('rayface', 'n'): '2333333332|3#g3333g#3|22kkkkkk22',
 }
 ART['dragface', 'w'] = '|'.join(r[::-1] for r in ART['dragface', 'e'].split('|'))
 for k in ('snout', 'djaw'): ART[k, 'w'] = '|'.join(r[::-1] for r in ART[k, 'e'].split('|'))
-BASE = dict(face='skin', faceb='skinb', facec='skin', faced='skinb', gash='skinb', jaw='skin', eyeball='hide', mask='bone', snap='shell', bug='shell', wormface='rust', dragface='scale', snout='scale', djaw='scale', rayface='hide', seam='skin', seamb='skinb', ridge='plate', ridgeb='plateb', chitin='rust', fur='mane', back='hide', scaleb='scale')
+BASE = dict(face='skin', faceb='skinb', facec='skin', faced='skinb', gash='skinb', jaw='skin', eyeball='hide', mask='bone', snap='shell', bug='shell', wormface='rust', dragface='scale', snout='scale', djaw='scale', rayface='hide', fishface='fish', sharkface='shark', eelface='eel', spots='eel', seam='skin', seamb='skinb', ridge='plate', ridgeb='plateb', chitin='rust', fur='mane', back='hide', scaleb='scale')
 def smooth(rng, h, w, k):
     a = rng.random((h // k + 2, w // k + 2)).astype(np.float32); return cv2.resize(a, (w + k, h + k), interpolation=cv2.INTER_LINEAR)[:h, :w]
 def paint(mat, side, w, h, rng):
@@ -54,8 +56,21 @@ def paint(mat, side, w, h, rng):
                 if mat == 'webw' and (side in 'tb') and (x in (0, w - 1) and y in (0, h - 1)): continue
                 v = 1 + (x % 3 == 0) * 2 + int(rng.random() < .3) + (y > h // 2) * -1; img[y, x] = (*t[max(0, min(4, v))], 255)
         return img, glow
+    if mat in ('sea', 'foam', 'pool'):                                      # water: see-through, brighter where it breaks
+        t = RAMP['foam' if mat == 'foam' else 'sea']; v = smooth(rng, h, w, 8) * .6 + smooth(rng, h, w, 4) * .3 + rng.random((h, w)) * .12
+        if mat != 'pool' and side not in 'tb': v += np.linspace(.22, -.16, h)[:, None]
+        if side == 't': v += .10
+        q = np.clip(v * 5, 0, 4.99).astype(int); c = (w - 1) / 2
+        for y in range(h):
+            for x in range(w):
+                img[y, x] = (*t[q[y, x]], 235 if mat == 'foam' else 200 if q[y, x] < 4 else 232)
+                if mat == 'pool':
+                    r = np.hypot(x - c, y - c) / (w / 2) / (.88 + .08 * np.sin(np.arctan2(y - c, x - c) * 5)); img[y, x] = (0, 0, 0, 0) if r > 1 else (*(RAMP['foam'][3] if r > .90 else RAMP['sea'][q[y, x] // 2 if r < .6 else q[y, x]]), 240)
+        return img, glow
     t = RAMP[BASE.get(mat, mat)]; v = smooth(rng, h, w, 4) * .50 + smooth(rng, h, w, 2) * .38 + rng.random((h, w)) * .10
     v += .16 if side == 't' else -.24 if side == 'b' else np.linspace(.14, -.14, h)[:, None]
+    if mat == 'spots':
+        for _ in range(w * h // 9): v[int(rng.integers(0, h)), int(rng.integers(0, w))] -= .5
     if mat in ('fur',):
         for x in range(w): v[:, x] += (-.22, .16, .02)[x % 3]
     if mat in ('chitin', 'shell', 'ridge', 'ridgeb') and side not in 'tb' and h > 3: v[h // 2] -= .30; v[h // 2 + 1 if h // 2 + 1 < h else h - 1] += .18
@@ -135,6 +150,14 @@ M['dragon'] = [('head', '', (0, 0, 0), (0, 0, 0), [B('dragface', -5, -6, -10, 10
 M['ray'] = [('body', '', (0, 18, 0), (0, 0, 0), [B('back', -7, -2, -9, 14, 4, 18), B('pale', -6, 2, -8, 12, 1, 15), B('rayface', -5, -1, -12, 10, 3, 3), B('back', -4, -3, -6, 8, 1, 12)]), *two(lambda s, n: [('wing' + n, 'body', (s * 7, 0, 0), (0, 0, 0), [B('back', 0 if s > 0 else -8, -1.5, -8, 8, 3, 15)]), ('wing2' + n, 'wing' + n, (s * 8, 0, 0), (0, 0, 0), [B('back', 0 if s > 0 else -7, -1, -6, 7, 2, 11)]), ('wing3' + n, 'wing2' + n, (s * 7, 0, 0), (0, 0, 0), [B('back', 0 if s > 0 else -6, -.5, -3, 6, 1, 6)]), ('lobe' + n, 'body', (s * 3.5, 0, -12), (0, s * 8, 0), [B('hide', -1, -1, -5, 2, 2, 5)])]),
  ('tail', 'body', (0, 0, 9), (0, 0, 0), [B('back', -2, -1.5, 0, 4, 3, 7)]), ('tail2', 'tail', (0, 0, 7), (0, 0, 0), [B('hide', -1, -1, 0, 2, 2, 9)]), ('tail3', 'tail2', (0, 0, 9), (0, 0, 0), [B('hide', -.5, -.5, 0, 1, 1, 10), B('horn', -.5, -2, 3, 1, 2, 4)])]
 M['relic'] = [('orb', '', (0, 0, 0), (0, 0, 0), [B('black', -3, -3, -3, 6, 6, 6), B('black', -4, -2, -2, 8, 4, 4), B('black', -2, -4, -2, 4, 8, 4), B('black', -2, -2, -4, 4, 4, 8)]), ('gate', '', (0, 0, 0), (0, 0, 0), [B('gate', -16, -16, 0, 32, 32, 0)])]
+# ---- what lives in Dagon's water, and the water
+M['fish'] = [('body', '', (0, 0, 0), (0, 0, 0), [B('fishface', -2, -3, -4, 4, 5, 5), B('fish', -1.5, -2.5, 1, 3, 4, 3), B('fin', -.5, -5, -1, 1, 2, 4)]), ('jaw', 'body', (0, 2, 0), (14, 0, 0), [B('fish', -2, 0, -5, 4, 1, 5), B('teethu', -2, -1, -5, 4, 1, 1)]), ('tail', 'body', (0, 0, 4), (0, 0, 0), [B('fish', -1, -1.5, 0, 2, 2, 2), B('fin', -.5, -4, 2, 1, 6, 3)]),
+ *two(lambda s, n: [('fin' + n, 'body', (s * 2, 1, 0), (0, s * 30, s * 20), [B('fin', 0 if s > 0 else -3, 0, 0, 3, 1, 2)])])]
+M['shark'] = [('body', '', (0, 0, 0), (0, 0, 0), [B('sharkface', -4, -3, -9, 8, 6, 9), B('white', -3, 3, -7, 6, 1, 7), B('shark', -4, -4, 0, 8, 7, 8), B('white', -3, 3, 0, 6, 1, 7), B('shark', -1, -9, 1, 2, 5, 4), B('shark', -1, -7, 5, 2, 3, 2)]), ('jaw', 'body', (0, 3, -2), (16, 0, 0), [B('white', -3, 0, -6, 6, 2, 6), B('teethu', -3, -2, -6, 6, 2, 1)]),
+ *two(lambda s, n: [('fin' + n, 'body', (s * 4, 1, 1), (0, s * 26, s * 22), [B('shark', 0 if s > 0 else -7, 0, 0, 7, 1, 4)])]), ('tail', 'body', (0, -1, 8), (0, 0, 0), [B('shark', -3, -2, 0, 6, 5, 6)]), ('tail2', 'tail', (0, 0, 6), (0, 0, 0), [B('shark', -1.5, -1, 0, 3, 3, 5), B('shark', -.5, -8, 3, 1, 8, 4), B('shark', -.5, 1, 3, 1, 4, 3)])]
+M['eel'] = [('head', '', (0, 0, 0), (0, 0, 0), [B('eelface', -3.5, -4, -10, 7, 6, 11), B('spots', -4, -5, -4, 8, 8, 6), B('fin', -.5, -8, -5, 1, 4, 7)]), ('jaw', 'head', (0, 2, -2), (14, 0, 0), [B('eel', -3, 0, -8, 6, 2, 9), B('teethu', -3, -2, -8, 6, 2, 1), B('teethu', -3, -2, -6, 6, 2, 1)]),
+ ('seg', '', (0, 0, 0), (0, 0, 0), [B('spots', -3.5, -4, -4.5, 7, 8, 9), B('fin', -.5, -8, -4.5, 1, 4, 9), B('fin', -.5, 4, -4.5, 1, 2, 9)]), ('tail', '', (0, 0, 0), (0, 0, 0), [B('spots', -2.5, -3, -4.5, 5, 6, 9), B('spots', -1.5, -2, 4, 3, 4, 7), B('fin', -.5, -7, -4, 1, 4, 18), B('fin', -.5, 2, 2, 1, 4, 12)])]
+M['tide'] = [('sea', '', (0, 0, 0), (0, 0, 0), [B('sea', -8, -8, -8, 16, 16, 16)]), ('foam', '', (0, 0, 0), (0, 0, 0), [B('foam', -8, -8, -8, 16, 16, 16)]), ('pool', '', (0, 0, 0), (0, 0, 0), [B('pool', -16, -16, 0, 32, 32, 0)])]
 def pack(parts):
     boxes = sorted(((int(2 * (np.ceil(b[4]) + np.ceil(b[6]))), int(b[5] + np.ceil(b[6])), pi, bi) for pi, p in enumerate(parts) for bi, b in enumerate(p[4])), key=lambda q: -q[1])
     for S in (64, 128, 256):

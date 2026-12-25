@@ -17,7 +17,7 @@ uniform vec3 Look;
 uniform float Orb;
 uniform float Eyes;
 uniform float Wake;  // rings spreading from the shrine
-uniform float Kind;   // 0 the shrine, 1 the void, 2 the gamble, 3 the hands
+uniform float Kind;   // 0 the shrine, 1 the void, 2 the gamble, 3 the hands, 4 the beach
 uniform vec3 Reels;   // where each reel stands, in symbols
 uniform vec3 Blur;
 uniform vec3 Lamp;    // the color of the chance
@@ -274,8 +274,8 @@ vec3 platform(vec3 w, vec3 o, vec3 d) {
     return mix(c, vec3(.006, .006, .012), smoothstep(40., 160., far));
 }
 // ---- Self-Embodiment of Perfection: he holds all of it in his hands
-float bone(vec3 p, vec3 a, vec3 b, float ra, float rb) { vec3 q = p - a, e = b - a; float k = clamp(dot(q, e) / dot(e, e), 0., 1.); return length(q - e * k) - mix(ra, rb, k); }
-float melt(float a, float b, float k) { float q = max(k - abs(a - b), 0.) / k; return min(a, b) - q * q * k * .25; }
+float bone(vec3 p, vec3 a, vec3 b, float ra, float rb) { vec3 e = b - a, c = p - (a + b) * .5; float L = length(e); e /= L; vec3 x = normalize(vec3(1., 0., 0.) - e * e.x), y = cross(e, x); float r = (ra + rb) * .5; return max(abs(dot(c, e)) - L * .5 - r * .35, max(abs(dot(c, x)), abs(dot(c, y))) - r * .92); }
+float melt(float a, float b, float k) { return min(a, b); }
 // one hand standing on its wrist at the origin, palm toward +z, tall as a house; curl closes the fingers
 float hand(vec3 p, float curl) {
     float d = bone(p, vec3(0., -6., -.8), vec3(0., 2.2, 0.), 1.35, 1.25);
@@ -311,7 +311,7 @@ vec3 weave(vec3 d) {                                                            
     float best = -9.; vec3 c = vec3(0.);
     for (int i = 0; i < 4; i++) {
         float a = float(i) * .82 + .3; vec2 r = vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));
-        r.y += sin(r.x * 1.1 + float(i) * 2. + Time * .12) * .30;
+        r = floor(r * 9.) / 9.; r.y += sin(r.x * 1.1 + float(i) * 2. + Time * .12) * .30;
         float lane = floor(r.y / .92 + .5), f = r.y - lane * .92, wide = .25 + .05 * sin(r.x * 2.3 + lane * 4.) + .03 * n(vec2(r.x * 3., lane)), hgt = sqrt(max(0., wide * wide - f * f)) + .28 * sin(r.x * 1.7 + lane * 2.6 + float(i) * 1.6);
         if (abs(f) > wide || hgt < best || h2(vec2(lane, float(i))) < .22) continue;
         best = hgt;
@@ -328,8 +328,7 @@ vec3 palmSky(vec3 o, vec3 d) {
     if (t > 62. || r.x > .3) return c;
     vec3 p = o + d * t; vec2 e = vec2(.05, 0.);
     vec3 N = normalize(vec3(ring(p + e.xyy).x - r.x, ring(p + e.yxy).x - r.x, ring(p + e.yyx).x - r.x));
-    float big = fb(p.xy * .35 + p.z * .3), fine = .6 * fb(p.xy * 1.9 + p.z) + .4 * fb(p.zy * 1.9 + p.x);
-    N = normalize(N + (vec3(n(p.xy * 3.), n(p.yz * 3.), n(p.zx * 3.)) - .5) * .20);
+    vec3 px = floor(p * 2.4 - N * .02) / 2.4; float big = fb(px.xy * .35 + px.z * .3), fine = .55 + .5 * h(px * 7.);   // squares, like any skin here
     float up = max(0., dot(N, normalize(vec3(-p.x * .02, 1., -p.z * .02)))), mid = max(0., dot(N, normalize(vec3(0., 1.5, 0.) - p))), rim = pow(1. - max(0., dot(N, -d)), 3.);
     vec3 skin = mix(vec3(.40, .39, .50), vec3(.80, .73, .74), big * 1.4) * (.78 + .42 * fine);
     vec3 col = skin * (up * vec3(.35, .38, .55) + mid * vec3(.62, .78, 1.25) * (.45 + 7. / (4. + length(p.xz) * .35)) * .55 + .05) + vec3(.35, .52, 1.) * rim * .40;
@@ -337,7 +336,7 @@ vec3 palmSky(vec3 o, vec3 d) {
     return mix(col, vec3(.030, .044, .100), smoothstep(26., 66., t) * .85 + .12 * smoothstep(3., -1., p.y));
 }
 vec3 palmFloor(vec3 w, vec3 o, vec3 d) {                                                     // skin, with its lines, and light in them
-    float far = length(w.xz - o.xz), rc = length(w.xz);
+    float far = length(w.xz - o.xz); w.xz = floor(w.xz * 8.) / 8.; float rc = length(w.xz);                    // squares
     vec2 q = w.xz * .16; float a = fb(q * 1.3 + 3.), l1 = abs(fract(a * 3.2 + q.x * .35) - .5), l2 = abs(fract(fb(q * .8 + 20.) * 2.6 - q.y * .5) - .5), crease = min(l1, l2);
     float whorl = sin((rc + fb(w.xz * .5) * 2.4) * 9.) * .5 + .5, line = smoothstep(.085, .0, crease);
     vec3 N = normalize(vec3((fb(w.xz * .8) - .5) * .5, 1., (fb(w.zx * .8 + 9.) - .5) * .5));
@@ -347,6 +346,47 @@ vec3 palmFloor(vec3 w, vec3 o, vec3 d) {                                        
     c += vec3(.38, .56, 1.) * line * line * (.55 + .45 * sin(Time * 2. - rc * .7)) * exp(-rc * .055) * (.6 + 1.2 * Wake);
     c += weave(normalize(reflect(d, N) * vec3(1., 1., 1.))) * fr * .35 + vec3(.10, .15, .32) * fr * .5;
     return mix(c, vec3(.030, .044, .100), smoothstep(16., 60., far));
+}
+
+// ---- Horizon of the Captivating Skandha: noon on a beach, all of it squares
+vec2 slab(vec3 o, vec3 iv, vec3 lo, vec3 hi) { vec3 a = (lo - o) * iv, b = (hi - o) * iv, m = min(a, b), M = max(a, b); return vec2(max(m.x, max(m.y, m.z)), min(M.x, min(M.y, M.z))); }
+void block(vec3 o, vec3 d, vec3 iv, vec3 lo, vec3 hi, vec3 tone, inout float best, inout vec3 col) {
+    vec2 t = slab(o, iv, lo, hi); if (t.x > t.y || t.x < .05 || t.x > best) return;
+    best = t.x; vec3 q = o + d * t.x, m = min(abs(q - lo), abs(q - hi)); float up = m.y < m.x && m.y < m.z ? (abs(q.y - hi.y) < abs(q.y - lo.y) ? 1. : .42) : m.x < m.z ? .62 : .78;
+    float g = h(floor((q + 64.) * 5. + .01) * 1.37); col = tone * up * (.80 + .20 * floor(g * 4.) / 3.) * (.86 + .14 * smoothstep(0., .3, min(max(m.x, m.y), max(m.y, m.z))));
+}
+vec4 palms(vec3 o, vec3 d, float far) {
+    float best = far; vec3 col = vec3(0.), iv = 1. / (d + vec3(1e-5));
+    for (int i = 0; i < 12; i++) {
+        float k = float(i), s = i % 2 == 0 ? 1. : -1., a = h2(vec2(k, 3.)), b = h2(vec2(k, 8.)); vec3 p = vec3(s * (9.5 + 9. * a + k * .6), 0., -8. + k * 2.3 + 2. * b); if (i > 8) p = vec3((k - 10.) * 9., 0., 19. + 6. * a); if (i > 9) p = vec3(-19. + (k - 10.) * 7., 1., -48. - (k - 10.) * 4.);
+        float tall = 7. + floor(b * 4.), lean = (a - .5) * 2.4; vec2 t = slab(o, iv, p - vec3(5.6, 0., 5.6), p + vec3(5.6, tall + 2.5, 5.6)); if (t.x > t.y || t.y < 0. || t.x > best) continue;
+        for (int j = 0; j < 5; j++) { float u = float(j) / 5., x = floor(lean * u * u * 8.) / 8.; block(o, d, iv, p + vec3(x - .42 + u * .1, u * tall - .05, -.42 + u * .1), p + vec3(x + .42 - u * .1, (u + .2) * tall, .42 - u * .1), vec3(.60, .43, .27) * (j % 2 == 0 ? 1. : .86), best, col); }
+        vec3 c = p + vec3(lean, tall, 0.); vec3 g = vec3(.27, .60, .20);
+        block(o, d, iv, c - vec3(.75, .3, .75), c + vec3(.75, .45, .75), g * 1.1, best, col); block(o, d, iv, c + vec3(.45, -.85, -.25), c + vec3(.95, -.3, .25), vec3(.42, .27, .16), best, col);
+        for (int j = 0; j < 4; j++) { vec2 e = j == 0 ? vec2(1., 0.) : j == 1 ? vec2(-1., 0.) : j == 2 ? vec2(0., 1.) : vec2(0., -1.), w = abs(e.yx) * .62; float sw = .10 * floor(3. * sin(Time * 1.3 + k + float(j))) / 3.;
+            for (int m = 0; m < 3; m++) { float r = .7 + float(m) * 1.45, y = .35 - float(m * m) * .42 + sw * float(m); vec2 A = e * r, B = e * (r + 1.5), lo = min(A, B) - w * (1. - .22 * float(m)), hi = max(A, B) + w * (1. - .22 * float(m)); block(o, d, iv, c + vec3(lo.x, y - .16, lo.y), c + vec3(hi.x, y + .16, hi.y), g * (1.05 - .10 * float(m)), best, col); } }
+    }
+    block(o, d, iv, vec3(-27., -1., -58.), vec3(-5., .7, -43.), vec3(.93, .84, .62), best, col); block(o, d, iv, vec3(-24., .7, -56.), vec3(-9., 1.5, -46.), vec3(.36, .64, .26), best, col);
+    return vec4(col, best);
+}
+float shore(float x) { return -9.5 + floor(2.2 * sin(x * .21) + 1.4 * sin(x * .47 + 2.) + 1.1 * sin(Time * .55) * 2.) * .5; }
+vec3 beachSky(vec3 o, vec3 d) {
+    vec3 c = mix(vec3(.66, .84, .94), vec3(.20, .47, .86), smoothstep(0., .62, d.y));
+    vec3 sc = normalize(vec3(.42, .62, -1.)), r = normalize(cross(sc, vec3(0., 1., 0.))), u = cross(r, sc); vec2 q = abs(vec2(dot(d, r), dot(d, u)) / max(.01, dot(d, sc)));
+    float m = max(q.x, q.y); if (dot(d, sc) > 0.) c = mix(c, m < .058 ? vec3(1., .99, .90) : vec3(1., .95, .72), m < .075 ? 1. : .22 * step(m, .13));
+    if (d.y > .03) { vec2 p = (o.xz + d.xz * (34. / d.y) + vec2(Time * .5, 0.)) / 5.; vec2 g = floor(p); float v = n(g * .31 + 9.) * .7 + n(g * .8) * .3; if (v > .56) c = mix(c, vec3(.97, .985, 1.) * (n((g + vec2(0., 1.)) * .31 + 9.) > .5 ? 1. : .92), .92 * smoothstep(.03, .16, d.y)); }
+    vec4 t = palms(o, d, 90.); return t.w < 90. ? t.rgb : c;
+}
+vec3 beachFloor(vec3 w, vec3 o, vec3 d) {
+    float far = length(w.xz - o.xz), cut = far > 40. ? 2. : far > 16. ? 8. : 16.; vec2 p = floor(w.xz * cut) / cut; float g = h2(p * 3.17 + 5.), soft = n(p * .7) * .6 + n(p * 2.3) * .4, line = shore(p.x), s = line - p.y; vec3 c;
+    if (s < 0.) {
+        float v = floor(clamp(soft * .75 + g * .35, 0., .99) * 4.) / 3.; c = mix(vec3(.80, .70, .49), vec3(.965, .895, .70), v); c *= mix(1., .74, smoothstep(-2.6, -1.6, s)); if (g > .994) c = vec3(.98, .93, .88);
+    } else {
+        float deep = smoothstep(0., 22., s), wave = sin(p.y * .85 + Time * 1.5 + 2.4 * n(vec2(p.x * .16, Time * .15))) * .5 + .5, tile = floor((n(p * vec2(.55, 1.5) + vec2(Time * .35, Time * .5)) * .75 + g * .25) * 4.) / 3.;
+        c = mix(vec3(.30, .78, .76), vec3(.05, .30, .56), deep) * (.80 + .26 * tile + .10 * wave); if (wave > .93 && tile > .55 && s > 2.) c = mix(c, vec3(.90, .98, 1.), .75);
+        if (s < .55 + .5 * g) c = vec3(.96, .99, 1.); c = mix(c, vec3(.60, .82, .94), .55 * pow(1. - max(0., -d.y), 6.)); if (g > .985 && far > 6.) c += .35;
+    }
+    vec4 t = palms(o, d, length(w - o)); return t.w < length(w - o) - .02 ? t.rgb : mix(c, vec3(.62, .82, .93), smoothstep(60., 170., far) * .7);
 }
 
 void main() {
@@ -401,8 +441,8 @@ void main() {
                     vec3 hit = dir * t;
                     vec4 cl = Mat * vec4(hit, 1.);
                     outD = clamp(cl.z / cl.w * .5 + .5, 0., .999999);
-                    col = Kind > 2.5 ? palmFloor(local(hit + Cam), local(Cam), d) : Kind > 1.5 ? platform(local(hit + Cam), local(Cam), d) : Kind > .5 ? voidFloor(local(hit + Cam), d) : water(local(hit + Cam), d, uv, hit);
-                } else { outD = 1.; col = Kind > 2.5 ? palmSky(local(Cam), d) : Kind > 1.5 ? hall(local(Cam), d) : Kind > .5 ? voidSky(d) : sky(d); }
+                    col = Kind > 3.5 ? beachFloor(local(hit + Cam), local(Cam), d) : Kind > 2.5 ? palmFloor(local(hit + Cam), local(Cam), d) : Kind > 1.5 ? platform(local(hit + Cam), local(Cam), d) : Kind > .5 ? voidFloor(local(hit + Cam), d) : water(local(hit + Cam), d, uv, hit);
+                } else { outD = 1.; col = Kind > 3.5 ? beachSky(local(Cam), d) : Kind > 2.5 ? palmSky(local(Cam), d) : Kind > 1.5 ? hall(local(Cam), d) : Kind > .5 ? voidSky(d) : sky(d); }
             } else {
                 vec3 xa = rayAt(uv + vec2(px.x, 0), texture(Sampler1, uv + vec2(px.x, 0)).r) - rel, xb = rel - rayAt(uv - vec2(px.x, 0), texture(Sampler1, uv - vec2(px.x, 0)).r);
                 vec3 ya = rayAt(uv + vec2(0, px.y), texture(Sampler1, uv + vec2(0, px.y)).r) - rel, yb = rel - rayAt(uv - vec2(0, px.y), texture(Sampler1, uv - vec2(0, px.y)).r);
@@ -415,11 +455,12 @@ void main() {
                 c *= .40 + key * 1.35 + fill * .70;
                 c += vec3(1.000, 0.157, 0.096) * pow(1. - max(0., dot(N, -dir)), 3.) * .62 * smoothstep(.1, .5, ln.y + .6);
                 c += vec3(1., .5, .16) * lum * max(0., -ln.z) * .22 * smoothstep(34., 6., length(lp - vec3(0., 4., -34.)));
-                if (Kind > 2.5) c = src.rgb * (.40 + .55 * fill) * vec3(.88, .94, 1.12) + vec3(.32, .48, 1.) * pow(1. - max(0., dot(N, -dir)), 2.5) * .55;
+                if (Kind > 3.5) c = src.rgb * (.82 + .30 * key) + vec3(.05, .05, .03);
+                else if (Kind > 2.5) c = src.rgb * (.40 + .55 * fill) * vec3(.88, .94, 1.12) + vec3(.32, .48, 1.) * pow(1. - max(0., dot(N, -dir)), 2.5) * .55;
                 else if (Kind > 1.5) c = src.rgb * (.62 + .5 * key) + (Lamp * .22 + vec3(.10, .12, .15)) * pow(1. - max(0., dot(N, -dir)), 2.5) + Lamp * lum * .25;
                 else if (Kind > .5) c = mix(src.rgb * .55, c.bgr, .55) + vec3(.30, .50, .9) * pow(1. - max(0., dot(N, -dir)), 2.5) * .7;
-                if (ln.y > .8 && P.y < .12) c = mix(c, Kind > 2.5 ? palmFloor(lp, local(Cam), d) : Kind > 1.5 ? platform(lp, local(Cam), d) : Kind > .5 ? voidFloor(lp, d) : water(lp, d, uv, rel), .9);
-                col = c * (1. - .35 * smoothstep(14., 30., dist));
+                if (ln.y > .8 && P.y < .12) c = mix(c, Kind > 3.5 ? beachFloor(lp, local(Cam), d) : Kind > 2.5 ? palmFloor(lp, local(Cam), d) : Kind > 1.5 ? platform(lp, local(Cam), d) : Kind > .5 ? voidFloor(lp, d) : water(lp, d, uv, rel), .9);
+                col = c * (1. - (Kind > 3.5 ? 0. : .35) * smoothstep(14., 30., dist));
             }
         }
         float w = exp(-abs(edge) * (edge > 0. ? 2.6 : .8)) * step(Rad, 135.);
