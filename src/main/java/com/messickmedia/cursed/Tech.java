@@ -309,6 +309,7 @@ public final class Tech {
         if (what == 6) seal(p, 60);
         if (what == 7) return st.aloft;
         if (what == 8) return st.gliding;
+        if (what == 9) return st.burnt > p.level().getGameTime() - 300;                     // burnt out now, or a moment ago
         return what == 3 ? st.burnt > p.level().getGameTime() : what == 4 ? st.infinity : Shrine.open(p);
     }
 }
