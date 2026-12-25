@@ -46,7 +46,7 @@ final class Beasts {
             case Net.SERPENT -> SERPENTS.add(new Serpent(now, at, q.a(), q.b(), q.c(), q.id(), q.n()));
             case Net.RELIC -> { if (q.n() == 0) RELICS.remove(q.id()); else RELICS.put(q.id(), new Relic(now, at, q.n())); }
             case Net.EAT -> EATS.computeIfAbsent(q.id(), k -> new ArrayList<>()).add(new Eat(now + (int) q.a(), at, q.b() > 0, q.n()));
-            case Net.WAVE, Net.JET, Net.SHELL, Net.TOW -> Water.cue(q, at, now);
+            case Net.WAVE, Net.JET, Net.SHELL, Net.TOW, Net.SURGE -> Water.cue(q, at, now);
             default -> VORTEX.put(q.id(), now);
         }
     }
@@ -281,6 +281,19 @@ final class Beasts {
                 k.rest();
                 stand(q, c.x + Mth.cos(a) * w, c.y + Mth.sin(a * 1.3F) * w * 0.7F, c.z + Mth.sin(a) * w, a * 57, 0, t * 12, (0.35F + 0.45F * g) * (Poses.inside ? 0.7F : 1));
                 k.draw("b" + i % 3, q, b, light, -1, true);
+                q.popPose();
+            }
+        }
+        if (move.equals("reef") && t > 5 && t < 30) {                                           // the first drops of a sea
+            float g = Pipeline.ss(5, 24, t);
+            Vector3f c = new Vector3f(Flames.palm(ps, m.rightArm, -1, 11)).add(Flames.palm(ps, m.leftArm, 1, 11)).mul(0.5F).add(e.getViewVector(1).toVector3f().mul(0.18F));
+            BoxModel.Kit k = BoxModel.Kit.of("tide");
+            PoseStack q = new PoseStack();
+            for (int i = 0; i < 11; i++) {
+                float a = i * 2.4F + t * 0.45F, w = 0.42F - 0.10F * g;
+                k.rest();
+                stand(q, c.x + Mth.cos(a) * w, c.y + (i % 5 - 2) * 0.10F, c.z + Mth.sin(a) * w, (float) Math.toDegrees(a), 0, t * 14, 0.05F + 0.06F * g);
+                k.draw(i % 5 == 0 ? "foam" : "sea", q, b, 15728880, -1, false);
                 q.popPose();
             }
         }

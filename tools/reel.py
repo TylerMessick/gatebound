@@ -189,14 +189,38 @@ def s_beach(S, t):
         for n in range(26):
             st = n * (9 / 2) - 4 if n < 14 else 38 + n - 14; sk = n % 6 == 5; a = hs(n * 3 + i * 50) * 6.283; r = 6.5 if sk else 4.5; fishy(S, (x + cs(a) * r, .8 + hs(n + i * 9) * 3, z + sn(a) * r), (x, 1.5, z), t - st, 8 if sk else 6, n * 11 + i, sk)
     k = t / 66; return (-5.4 + 2.2 * k, 3.0, -6.2), (0, 2.1, 5), 62
-SC = [('MAHITO  Stored Souls and Soul Isomer', 92, s_souls), ('MAHITO  Arm Blade', 24, s_blade), ('MAHITO  Body Repel', 48, s_repel), ('GETO  Absorb Curse', 44, s_eat), ('GETO  Release Curses', 66, s_release), ('GETO  Curse Swarm', 24, s_swarm), ('GETO  Devouring Worm', 30, s_worm), ('GETO  Flying Ray', 60, s_ray), ('GETO  Rainbow Dragon', 58, s_dragon), ('GETO  Maximum: Uzumaki', 74, s_uzumaki), ('DAGON  Shikigami Shoal', 24, s_shoal), ('DAGON  Water Jet', 28, s_jet), ('DAGON  Water Shell', 54, s_shell), ('DAGON  Giant Eel', 32, s_eel), ('DAGON  Undertow', 36, s_tow), ('DAGON  Disaster Tides', 54, s_wave), ('DAGON  Horizon of the Captivating Skandha', 66, s_beach)]
+def surge(S, t, L=17, life=34):
+    out = 1 - (1 - cl(t / 17)) ** 2; rad = 1.4 + (L - 1.6) * out; tl = 6.2 * cl(t / 4) * (1 - ss(16, life, t))
+    if t < 0 or tl < .08: return
+    for r in range(3):
+        at = rad - r * .95
+        if at < .6: continue
+        n = max(6, math.ceil(2 * math.pi * at / 1.02))
+        for i in range(n):
+            a = i * 2 * math.pi / n; h = max(.12, round(tl * (1, .62, .3)[r] * (.8 + .2 * sn(a * 9 + t * .7) + .1 * sn(a * 23 - t)) * 8) / 8); w = math.ceil(h); y = math.degrees(a) + 90
+            for k in range(w):
+                if r and k < w - 2: continue
+                q = min(1, h - k); cube(S, (cs(a) * at, k + q / 2, sn(a) * at), y, 0, 0, 1.03, q, 1)
+            if r < 2: cube(S, (cs(a) * (at + .45), h + .1, sn(a) * (at + .45)), y, 0, 0, 1.03, .35 + .25 * hs(i * 3 + r), 1.05, True)
+    for i in range(36): a = hs(i) * 6.283; u = (t * .05 + hs(i + 60)) % 1; z = .16 + .24 * hs(i + 90); at = rad + .4 + u * 1.4; cube(S, (cs(a) * at, tl + 1.8 * u - 4 * u * u, sn(a) * at), i * 40, u * 200, 0, z, z, z, True)
+def dark(eye, r, u, f, w, S): S.f.clear(.004, .008, .02)
+def s_open(S, t):
+    v = rig.sample(moves.MOVES['reef']['keys'], min(t, 54)); m = MOB(0, 0, 0, 180); S.now = t
+    if t < 30:
+        S.back = dark; g = ss(3, 14, t); o = S.man(v, m, .10 + .75 * g, .8); c = (palm(o, m, 'R', 11) + palm(o, m, 'L', 11)) / 2 + [0, 0, .25]; k = ss(12, 28, t)
+        for i in range(10): a = i * 2.4 + t * .5; w = .42 - .10 * k; z = .05 + .06 * k; cube(S, c + [cs(a) * w, (i % 5 - 2) * .10, sn(a) * w], math.degrees(a), 0, t * 14, z, z, z, i % 5 == 0)
+        return (.25 * (1 - t / 30), 1.45, 4.4 - .9 * ss(0, 30, t)), (0, 1.3, 0), 34 - 6 * ss(0, 28, t)
+    S.back = beach; S.man(v, m); q = t - 30; foes = ((-2.4, 6.6), (2.6, 7.6), (.2, 9))
+    for i, (x, z) in enumerate(foes): curse(S, 'gaunt', (x, 0, z), 180, 0, {'torso': (6 * sn(t * .3 + i), 0, 0)})
+    surge(S, q); k = ss(0, 26, q); return (-1.5 - 5.5 * k, 2.2 + 3.4 * k, -3.4 - 6.0 * k), (0, 1.8 + .6 * k, 3.5), 68 - 4 * k
+SC = [('MAHITO  Stored Souls and Soul Isomer', 92, s_souls), ('MAHITO  Arm Blade', 24, s_blade), ('MAHITO  Body Repel', 48, s_repel), ('GETO  Absorb Curse', 44, s_eat), ('GETO  Release Curses', 66, s_release), ('GETO  Curse Swarm', 24, s_swarm), ('GETO  Devouring Worm', 30, s_worm), ('GETO  Flying Ray', 60, s_ray), ('GETO  Rainbow Dragon', 58, s_dragon), ('GETO  Maximum: Uzumaki', 74, s_uzumaki), ('DAGON  Shikigami Shoal', 24, s_shoal), ('DAGON  Water Jet', 28, s_jet), ('DAGON  Water Shell', 54, s_shell), ('DAGON  Giant Eel', 32, s_eel), ('DAGON  Undertow', 36, s_tow), ('DAGON  Disaster Tides', 54, s_wave), ('DAGON  Horizon of the Captivating Skandha', 66, s_beach), ('DAGON  Horizon of the Captivating Skandha', 72, s_open)]
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 24)
 def frame(S, sc, t):
     S.back = None; a = sc[2](S, t); im = S.shot(*a, floor=not S.back); d = ImageDraw.Draw(im); d.text((28, S.h - 52), sc[0], font=F, fill='white', stroke_width=3, stroke_fill=(20, 18, 28)); return im
 if __name__ == '__main__':
     S = Stage(1280, 720)
     if sys.argv[1] == 'sheet':
-        fr = {0: (20, 53, 72), 1: (5, 9), 2: (10, 24), 3: (4, 18, 28), 4: (12, 60), 5: (8,), 6: (12, 17), 7: (30,), 8: (22, 30, 42), 9: (16, 29, 40, 56), 10: (8,), 11: (12,), 12: (20,), 13: (10, 15), 14: (8, 19), 15: (16, 24, 32), 16: (26, 50)}; only = [int(q) for q in sys.argv[3].split(',')] if len(sys.argv) > 3 else list(fr); fr = {k: fr[k] for k in only}; c = [frame(S, SC[i], t).resize((640, 360), Image.LANCZOS) for i, q in fr.items() for t in q]; w = 4; o = Image.new('RGB', (640 * w, 360 * math.ceil(len(c) / w)))
+        fr = {0: (20, 53, 72), 1: (5, 9), 2: (10, 24), 3: (4, 18, 28), 4: (12, 60), 5: (8,), 6: (12, 17), 7: (30,), 8: (22, 30, 42), 9: (16, 29, 40, 56), 10: (8,), 11: (12,), 12: (20,), 13: (10, 15), 14: (8, 19), 15: (16, 24, 32), 16: (26, 50), 17: (6, 18, 28, 33, 38, 44, 52, 66)}; only = [int(q) for q in sys.argv[3].split(',')] if len(sys.argv) > 3 else list(fr); fr = {k: fr[k] for k in only}; c = [frame(S, SC[i], t).resize((640, 360), Image.LANCZOS) for i, q in fr.items() for t in q]; w = 4; o = Image.new('RGB', (640 * w, 360 * math.ceil(len(c) / w)))
         for i, a in enumerate(c): o.paste(a, (i % w * 640, i // w * 360))
         o.save(sys.argv[2], quality=90)
     else:

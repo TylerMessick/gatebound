@@ -260,7 +260,9 @@ public final class Tides {
         }
         if (t < BURST) p.setDeltaMovement(0, Math.min(0, p.getDeltaMovement().y), 0);
         if (t == 10) Tech.say(p, "beach", C_SEA);
+        if (t == 12) Fight.snd(l, v.centre, "undertow", 1.6, 0.8);
         if (t == BURST) {
+            Net.cue(l, Net.SURGE, p.getId(), v.centre, 0, 0, RADIUS, 34, C_SEA);
             Fight.snd(l, v.centre, "wave", 2, 1.2);
             Net.cue(l, Net.SHAKE, 0, v.centre, 0.7, 0, 0, 0, 0);
             v.in.addAll(Tech.foes(p, v.centre, RADIUS, RADIUS));

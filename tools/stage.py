@@ -42,7 +42,7 @@ class Stage:
                     if n_ @ (ctr - o) > 0: p, uv = p[[1, 0, 3, 2]], [uv[i] for i in (1, 0, 3, 2)]
                     s.quad(name, p, uv, tint, flat); s.quad(name + '_glow', p + (ctr - o) * .002, uv, (1, 1, 1), True)
         return W
-    def man(s, v, mat):
+    def man(s, v, mat, dim=1, blue=0):
         """the player, in the pose v of tools/rig.py"""
         import preview, rig
         o = rig.solve(v); q = []; add = lambda b, f, R_, p, cs: q.extend((b[list(i)] @ R_.T + p, c) for i, c in zip(f, cs))
@@ -52,7 +52,7 @@ class Stage:
         for k in 'RL':
             R_, p, bd = o['arm' + k]; preview.limb(q, R_, p, (-2, -2, -2), (2, 10, 2), 4.6, 0, bd, -1, ((58, 62, 88), (204, 158, 128))); R_, p, bd = o['leg' + k]; preview.limb(q, R_, p, (-2, 0, -2), (2, 12, 2), 6, 0, bd, 1, ((38, 38, 52), (30, 28, 34)))
         for w, c in q:
-            w = (np.c_[w, np.ones(len(w))] @ mat.T)[:, :3]; m = np.cross(w[1] - w[0], w[2] - w[0]); s.quad('white', w, [(0, 0)] * 4, tuple(i / 255 for i in c))
+            w = (np.c_[w, np.ones(len(w))] @ mat.T)[:, :3]; m = np.cross(w[1] - w[0], w[2] - w[0]); s.quad('white', w, [(0, 0)] * 4, tuple(i / 255 * dim * (1 + blue * g) for i, g in zip(c, (-.4, .1, .9))))
         return o
     def shot(s, eye, at, fov=50, floor=True):
         eye, at = np.array(eye, float), np.array(at, float); f = at - eye; f /= np.linalg.norm(f); r = np.cross(f, (0, 1, 0)); r /= np.linalg.norm(r); u = np.cross(r, f); V = np.eye(4); V[:3, :3] = r, u, -f; V[:3, 3] = -V[:3, :3] @ eye

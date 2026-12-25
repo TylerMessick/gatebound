@@ -14,7 +14,7 @@ public final class Net {
 
     /** SLASH a roll b size c yaw n life. RING a radius n life. SHAKE a. BURST a power n cubes. FRAME a ticks n dark. STOP id n ticks.
      *  SPARK a size n style (0 blow, 1 the late one, 2 dying curse). FLASH a size. */
-    public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7, WEB = 8, BLAST = 9, DOMAIN = 10, RIPPLE = 11, BLINK = 12, VANISH = 13, CHAIN = 14, DOOR = 15, WARP = 16, REPEL = 17, GATE = 18, SWARM = 19, SERPENT = 20, RELIC = 21, EAT = 22, VORTEX = 23, WAVE = 24, JET = 25, SHELL = 26, TOW = 27;
+    public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7, WEB = 8, BLAST = 9, DOMAIN = 10, RIPPLE = 11, BLINK = 12, VANISH = 13, CHAIN = 14, DOOR = 15, WARP = 16, REPEL = 17, GATE = 18, SWARM = 19, SERPENT = 20, RELIC = 21, EAT = 22, VORTEX = 23, WAVE = 24, JET = 25, SHELL = 26, TOW = 27, SURGE = 28;
     public static final int STRIKE = 0, HEAVY = 1, LAUNCH = 2, DASH = 3, STEP = 4, BLOCK = 5, FLOW = 6, SPEND = 7, TECH = 8;
 
     public record Cue(int kind, int id, double x, double y, double z, float a, float b, float c, int n, int color) implements CustomPacketPayload {

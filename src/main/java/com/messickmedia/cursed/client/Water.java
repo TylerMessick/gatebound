@@ -42,6 +42,7 @@ final class Water {
             if (t < 0) continue;
             switch (f.kind) {
                 case Net.WAVE -> wave(ps, b, cam, f, t);
+                case Net.SURGE -> surge(ps, b, cam, f, t);
                 case Net.JET -> jet(ps, b, cam, f, t);
                 case Net.SHELL -> shell(ps, b, cam, f, t);
                 default -> tow(ps, b, cam, f, t);
@@ -85,6 +86,34 @@ final class Water {
             float a = Mth.frac(t * 0.07F + Beasts.hash(i)), w = (Beasts.hash(i + 40) - 0.5F) * 2 * half, z = 0.16F + 0.22F * Beasts.hash(i + 80);
             Vec3 p = f.at.add(d.scale(front + 0.6 + a * 1.8)).add(s.scale(w)).add(0, tall * 0.9 + 1.5 * a - 3.4 * a * a, 0);
             if (p.y > f.at.y) cube(ps, b, cam, p.x, p.y, p.z, f.yaw + i * 40, a * 200, 0, z, z, z, true, light);
+        }
+    }
+
+    /** The sea comes out of him on all sides, stands like a wall at the edge, and falls: behind it is the beach. */
+    private static void surge(PoseStack ps, MultiBufferSource b, Vec3 cam, Flow f, float t) {
+        float out = 1 - (1 - Mth.clamp(t / 17, 0, 1)) * (1 - Mth.clamp(t / 17, 0, 1)), rad = 1.4F + (f.len - 1.6F) * out, tall = 6.2F * Mth.clamp(t / 4, 0, 1) * (1 - Pipeline.ss(16, f.life, t));
+        if (tall < 0.08F) return;
+        int light = Beasts.light(f.at.add(0, 1, 0));
+        for (int r = 0; r < (Settings.low() ? 2 : 3); r++) {
+            float at = rad - r * 0.95F;
+            if (at < 0.6F) continue;
+            int n = Math.max(6, Mth.ceil(Mth.TWO_PI * at / 1.02F));
+            for (int i = 0; i < n; i++) {
+                float a = i * Mth.TWO_PI / n, h = Math.max(0.12F, Math.round(tall * (r == 0 ? 1 : r == 1 ? 0.62F : 0.3F) * (0.80F + 0.20F * Mth.sin(a * 9 + t * 0.7F) + 0.10F * Mth.sin(a * 23 - t)) * 8) / 8F);
+                double x = f.at.x + Mth.cos(a) * at, z = f.at.z + Mth.sin(a) * at;
+                float yaw = (float) Math.toDegrees(a) + 90;
+                int whole = Mth.ceil(h);
+                for (int k = 0; k < whole; k++) {
+                    float part = Math.min(1, h - k);
+                    if (r > 0 && k < whole - 2) continue;
+                    cube(ps, b, cam, x, f.at.y + k + part / 2, z, yaw, 0, 0, 1.03F, part, 1, false, light);
+                }
+                if (r < 2) cube(ps, b, cam, x + Mth.cos(a) * 0.45, f.at.y + h + 0.1, z + Mth.sin(a) * 0.45, yaw, 0, 0, 1.03F, 0.35F + 0.25F * Beasts.hash(i * 3 + r), 1.05F, true, light);
+            }
+        }
+        for (int i = 0; i < (Settings.low() ? 12 : 36); i++) {
+            float a = Beasts.hash(i) * Mth.TWO_PI, u = Mth.frac(t * 0.05F + Beasts.hash(i + 60)), z = 0.16F + 0.24F * Beasts.hash(i + 90), at = rad + 0.4F + u * 1.4F;
+            cube(ps, b, cam, f.at.x + Mth.cos(a) * at, f.at.y + tall + 1.8F * u - 4 * u * u, f.at.z + Mth.sin(a) * at, i * 40, u * 200, 0, z, z, z, true, light);
         }
     }
 
