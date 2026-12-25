@@ -110,7 +110,7 @@ final class Pipeline {
         return Fx.centre.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 17.5;
     }
 
-    private static boolean realm() { return !outside() && Fx.domainTime() >= 0 && !Settings.low() && !Settings.pack() && domain != null && Fx.centre.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < 100; }
+    private static boolean realm() { return !outside() && Fx.domainTime() >= 0 && !Settings.pack() && domain != null && Fx.centre.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < 100; }
 
     /** Remembers where the ground was before anything living is drawn, so the flood takes the one and spares the other. */
     static void ground() {

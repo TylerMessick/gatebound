@@ -24,6 +24,7 @@ public final class Settings {
     private static int down;
     private static long last, held;
     private static double slow = 10;
+    private static int drops;
 
     static boolean shoulder() { return SHOULDER; }
 
@@ -33,6 +34,7 @@ public final class Settings {
 
     /** Called once a picture while something of ours is drawn. Steps down fast, comes back slowly, never above what he chose. */
     static void pace() {
+        if (FilmClient.ON && !FilmClient.perf()) return;                         // the test machine has no graphics card at all
         long now = System.nanoTime();
         double ms = (now - last) / 1e6;
         last = now;
@@ -41,8 +43,9 @@ public final class Settings {
         if (now - held < 1_500_000_000L) return;
         if (slow > 24 && down < 2) {
             down++;
+            drops++;
             held = now;
-        } else if (slow < 11 && down > 0 && now - held > 12_000_000_000L) {
+        } else if (slow < 18.5 && down > 0 && now - held > 10_000_000_000L * Math.min(12, drops)) {
             down--;
             held = now;
         }

@@ -252,6 +252,8 @@ public final class FilmClient {
 
     private static void still(String n) { Screenshot.grab(Minecraft.getInstance().gameDirectory, n + ".png", Minecraft.getInstance().getMainRenderTarget(), c -> {}); }
 
+    static boolean perf() { return PLAY.equals("perf"); }
+
     private static int seen;
     private static long since;
 
