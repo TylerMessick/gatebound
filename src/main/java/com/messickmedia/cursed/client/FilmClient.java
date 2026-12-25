@@ -330,6 +330,10 @@ public final class FilmClient {
         film("bellows", new double[]{-138, 4.6, 1.3, 2}, 0, (p, s) -> wave(p, CursedFlow.BELLOWS.get(), true, 110, new double[]{7, 0}), 90, p -> ok(p.getHealth() < p.getMaxHealth(), "bellows hits: " + p.getHealth()));
         Set nobody = (p, s) -> { s.technique = Shrine.ID; s.eyes = false; s.jackpot = 0; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x3FA2FF; s.dirty = true; Fight.film(p); Tech.film(p); };
         java.util.function.Function<String, Set> as = n -> (p, s) -> { nobody.up(p, s); s.technique = n; Fight.film(p); Tech.film(p); };
+        if (PLAY.equals("perf")) step(2, () -> {
+            for (var ours : List.of(ClientEvents.FLOW, ClientEvents.HEAVY, ClientEvents.LAUNCH, ClientEvents.DASH, ClientEvents.STEP, ClientEvents.SHEET, ClientEvents.TECH)) for (var k : Minecraft.getInstance().options.keyMappings)
+                if (k != ours && k.getDefaultKey().equals(ours.getDefaultKey())) log("CLASH " + ours.getName() + " with " + k.getName() + " on " + k.getDefaultKey().getName() + " " + k.getKeyConflictContext());
+        });
         perf("nothing_off", 0, false, nobody, -1);
         perf("nothing", 0, false, nobody, -1);
         perf("fists", 1, false, nobody, -1);

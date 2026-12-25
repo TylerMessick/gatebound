@@ -17,10 +17,12 @@ for slug, name in WANT.items():
         if not best: print('PACK none', slug, file=note); continue
         open(os.path.join(out, best[0]['filename']), 'wb').write(get(best[0]['url'])); print('PACK', 'exact' if same else 'NEAREST', slug, best[0]['filename'], file=note)
     except Exception as e: print('PACK failed', slug, e, file=note)
-for f in os.listdir(out):
-    if 'epic' in f.lower() or 'shoulder' in f.lower():
-        z = zipfile.ZipFile(os.path.join(out, f)); lang = [n for n in z.namelist() if n.endswith('lang/en_us.json')]
-        for n in lang:
-            for k, v in json.loads(z.read(n)).items():
-                if k.startswith('key.'): print('KEY', f[:12], k, '=', v, file=note)
-        print('\n'.join('CLASS ' + n for n in z.namelist() if any(w in n for w in ('KeyMappings', 'PlayerPatch.class', 'RenderEngine.class', 'ShoulderSurfingImpl', 'ShoulderSurfingCamera', 'IShoulderSurfing', 'ClientConfig', 'mixins.json'))), file=note)
+try:
+    for f in os.listdir(out):
+        if 'epic' in f.lower() or 'shoulder' in f.lower():
+            z = zipfile.ZipFile(os.path.join(out, f)); lang = [n for n in z.namelist() if n.endswith('lang/en_us.json')]
+            for n in lang:
+                for k, v in json.loads(z.read(n).decode('utf8', 'replace'), strict=False).items():
+                    if k.startswith('key.'): print('KEY', f[:12], k, '=', v, file=note)
+            print('\n'.join('CLASS ' + n for n in z.namelist() if any(w in n for w in ('KeyMappings', 'PlayerPatch.class', 'RenderEngine.class', 'ShoulderSurfingImpl', 'ShoulderSurfingCamera', 'IShoulderSurfing', 'ClientConfig', 'mixins.json'))), file=note)
+except Exception as e: print('PACK notes failed', e, file=note)
