@@ -110,6 +110,7 @@ public final class ClientEvents {
             if (mc.level == null || mc.player == null || mc.isPaused() || !mc.level.tickRateManager().runsNormally()) return;
             Fx.tick();
             BoxModel.Kit.warm();
+            if (!Fx.way.chosen() && mc.screen == null && mc.player.isAlive() && mc.player.tickCount > 10) mc.setScreen(new ChooseScreen());
             if (mc.player.tickCount == 60) Temple.load();
             LocalPlayer p = mc.player;
             boolean free = mc.screen == null && !p.isSpectator(), hands = free && p.getVehicle() == null && (p.getMainHandItem().isEmpty() || Fight.blade(p));

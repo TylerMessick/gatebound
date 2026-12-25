@@ -30,6 +30,12 @@ public final class Sorcerer {
     /** Copy: the techniques Rika has eaten a piece of, and which one is ready. */
     public final java.util.List<String> copied = new java.util.ArrayList<>();
     public int pick;
+    /** Whether he has picked his technique himself; his grade, 0 to 4; what he has done; and how good he is at each move. */
+    public boolean chosen;
+    public int rank;
+    public final int[] feats = new int[Path.FEATS];
+    public final int[][] mastery = new int[Kit.values().length][Kit.COUNT];
+    public boolean path = true;
     public boolean dirty = true, forceFlash;
 
     public float max() { return 100 + 2 * level + 9 * reserves; }
@@ -41,20 +47,23 @@ public final class Sorcerer {
     /** Until his control is good enough the energy arrives late: two impacts. */
     public boolean late() { return control < 10; }
     /** 4, 3, 2, 1, 0 = special. */
-    public int grade() { return level >= 85 ? 0 : level >= 60 ? 1 : level >= 40 ? 2 : level >= 20 ? 3 : 4; }
+    public int grade() { return 4 - rank; }
+    static int rankFor(int level) { return level > 85 ? 4 : level > 60 ? 3 : level > 40 ? 2 : level > 20 ? 1 : 0; }
 
     public boolean covers(boolean legs) { return flow == FULL || flow == (legs ? LEGS : FISTS); }
 
     public boolean gain(int amount) {
         if (level >= TOP) return false;
         xp += amount;
+        int top = Path.CAP[rank];
         boolean up = false;
-        while (level < TOP && xp >= need()) {
+        while (level < top && xp >= need()) {
             xp -= need();
             level++;
             points++;
             up = true;
         }
+        if (level >= top) xp = Math.min(xp, need());                                  // it waits there until he is promoted
         dirty = true;
         return up;
     }
@@ -88,6 +97,12 @@ public final class Sorcerer {
             s.tamed = t.getBoolean("tamed");
             for (String q : t.getString("copied").split(" ")) if (Vow.LENT.containsKey(q)) s.copied.add(q);
             s.pick = t.getInt("pick");
+            s.chosen = t.getBoolean("chosen");
+            s.rank = t.contains("rank") ? Mth.clamp(t.getInt("rank"), 0, 4) : rankFor(s.level);
+            int[] f = t.getIntArray("feats");
+            System.arraycopy(f, 0, s.feats, 0, Math.min(f.length, s.feats.length));
+            CompoundTag m = t.getCompound("mastery");
+            for (Kit k : Kit.values()) if (m.getIntArray(k.id()) instanceof int[] q && q.length == Kit.COUNT) System.arraycopy(q, 0, s.mastery[k.ordinal()], 0, Kit.COUNT);
             if (t.contains("shadow")) net.minecraft.world.ContainerHelper.loadAllItems(t.getCompound("shadow"), s.shadow, p);
             return s;
         }
@@ -113,6 +128,12 @@ public final class Sorcerer {
             t.putBoolean("tamed", s.tamed);
             t.putString("copied", String.join(" ", s.copied));
             t.putInt("pick", s.pick);
+            t.putBoolean("chosen", s.chosen);
+            t.putInt("rank", s.rank);
+            t.putIntArray("feats", s.feats.clone());
+            CompoundTag m = new CompoundTag();
+            for (Kit k : Kit.values()) if (java.util.Arrays.stream(s.mastery[k.ordinal()]).anyMatch(q -> q > 0)) m.putIntArray(k.id(), s.mastery[k.ordinal()].clone());
+            t.put("mastery", m);
             t.put("shadow", net.minecraft.world.ContainerHelper.saveAllItems(new CompoundTag(), s.shadow, p));
             return t;
         }

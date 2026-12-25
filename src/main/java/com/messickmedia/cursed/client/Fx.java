@@ -65,6 +65,11 @@ public final class Fx {
     static final List<Lens> LENSES = new ArrayList<>();
     private static final Net.Tech NONE = new Net.Tech(-1, new int[Kit.COUNT], new int[Kit.COUNT], 0, 0, 0, false, 0, 0, 0);
     static Net.Tech tech = NONE;
+    private static final Net.Way NOWHERE = new Net.Way(true, -1, 0, new int[com.messickmedia.cursed.Path.FEATS], new int[0], new int[0]);
+    static Net.Way way = NOWHERE;
+
+    public static void way(Net.Way q) { way = q; }
+
     static float techAt;
     // the domain
     static float domainStart = -9999;
@@ -421,6 +426,7 @@ public final class Fx {
         ORBS.clear();
         LENSES.clear();
         tech = NONE;
+        way = NOWHERE;
         LOOKS.clear();
         Poses.TRACKS.clear();
         trauma = kick = 0;

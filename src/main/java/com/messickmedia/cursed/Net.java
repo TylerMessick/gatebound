@@ -15,7 +15,7 @@ public final class Net {
     /** SLASH a roll b size c yaw n life. RING a radius n life. SHAKE a. BURST a power n cubes. FRAME a ticks n dark. STOP id n ticks.
      *  SPARK a size n style (0 blow, 1 the late one, 2 dying curse). FLASH a size. */
     public static final int SLASH = 0, RING = 1, SHAKE = 2, BURST = 3, FRAME = 4, STOP = 5, SPARK = 6, FLASH = 7, WEB = 8, BLAST = 9, DOMAIN = 10, RIPPLE = 11, BLINK = 12, VANISH = 13, CHAIN = 14, DOOR = 15, WARP = 16, REPEL = 17, GATE = 18, SWARM = 19, SERPENT = 20, RELIC = 21, EAT = 22, VORTEX = 23, WAVE = 24, JET = 25, SHELL = 26, TOW = 27, SURGE = 28, BEAST = 29, BOLTS = 30, SPIKES = 31;
-    public static final int STRIKE = 0, HEAVY = 1, LAUNCH = 2, DASH = 3, STEP = 4, BLOCK = 5, FLOW = 6, SPEND = 7, TECH = 8;
+    public static final int STRIKE = 0, HEAVY = 1, LAUNCH = 2, DASH = 3, STEP = 4, BLOCK = 5, FLOW = 6, SPEND = 7, TECH = 8, CHOOSE = 9;
 
     public record Cue(int kind, int id, double x, double y, double z, float a, float b, float c, int n, int color) implements CustomPacketPayload {
         public static final Type<Cue> TYPE = new Type<>(CursedFlow.id("cue"));
@@ -56,6 +56,21 @@ public final class Net {
                 b -> new Self(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readFloat(), b.readByte(), b.readInt(), b.readVarInt()));
 
         public Type<Self> type() { return TYPE; }
+    }
+
+    /** How far he has come. Asks for his choice if he has not made it. */
+    public record Way(boolean chosen, int technique, int rank, int[] feats, int[] kits, int[] mastery) implements CustomPacketPayload {
+        public static final Type<Way> TYPE = new Type<>(CursedFlow.id("way"));
+        public static final StreamCodec<FriendlyByteBuf, Way> CODEC = StreamCodec.of((b, q) -> { b.writeBoolean(q.chosen); b.writeVarInt(q.technique + 1); b.writeByte(q.rank); b.writeVarIntArray(q.feats); b.writeVarIntArray(q.kits); b.writeVarIntArray(q.mastery); },
+                b -> new Way(b.readBoolean(), b.readVarInt() - 1, b.readByte(), b.readVarIntArray(), b.readVarIntArray(), b.readVarIntArray()));
+
+        /** 1 to 5, or 0 if it is not one of his. */
+        public int level(Kit k, int slot) {
+            for (int i = 0; i < kits.length; i++) if (kits[i] == k.ordinal()) return Path.level(mastery[i * Kit.COUNT + slot]);
+            return 0;
+        }
+
+        public Type<Way> type() { return TYPE; }
     }
 
     /** A straight cut: where it is, which way it faces and leans, and how fast it flies. */
@@ -113,7 +128,7 @@ public final class Net {
     }
 
     static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("9");
+        var r = e.registrar("10");
         r.playToClient(Cue.TYPE, Cue.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.cue(q)));
         r.playToClient(Pose.TYPE, Pose.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.pose(q)));
         r.playToClient(Look.TYPE, Look.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.look(q)));
@@ -122,6 +137,7 @@ public final class Net {
         r.playToClient(Bolt.TYPE, Bolt.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.bolt(q)));
         r.playToClient(Reel.TYPE, Reel.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.reel(q)));
         r.playToClient(Orb.TYPE, Orb.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.orb(q)));
+        r.playToClient(Way.TYPE, Way.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.way(q)));
         r.playToClient(Tech.TYPE, Tech.CODEC, (q, c) -> c.enqueueWork(() -> com.messickmedia.cursed.client.Fx.tech(q)));
         r.playToServer(Act.TYPE, Act.CODEC, (q, c) -> c.enqueueWork(() -> { if (c.player() instanceof ServerPlayer p) Fight.act(p, q.what(), q.arg()); }));
     }

@@ -64,8 +64,8 @@ final class Hud {
         Ui.bar(g, bx, y + 14, bw, 5, k, bar);
         if (won > 0) Ui.bar(g, bx, y + 19, bw, 1, won / (float) com.messickmedia.cursed.Gamble.JACKPOT, 0xFFFFC24A);
         if (s.zone() > 0) Ui.bar(g, bx, y + 19, bw, 1, s.zone() / 600F, 0xFFFF2A3A);
-        Ui.text(g, Component.translatable("cursedflow.standing", Component.translatable("cursedflow.grade." + grade(s.level())), s.level()), bx, y + 22, bw, small, 0, Ui.SOFT);
-        Ui.bar(g, bx, y + 31, bw, 1, s.xp() / (30F + s.level() * 9), Ui.WHITE);
+        Ui.text(g, Component.translatable("cursedflow.standing", Component.translatable("cursedflow.grade." + (4 - Fx.way.rank())), s.level()), bx, y + 22, bw, small, 0, Ui.SOFT);
+        Ui.bar(g, bx, y + 31, bw, 1, s.xp() / (30F + s.level() * 9), s.level() >= com.messickmedia.cursed.Path.CAP[Fx.way.rank()] && Fx.way.rank() < 4 ? 0xFFFFE08A : Ui.WHITE);
     }
 
     /** The numbers, for whoever is inside. */
@@ -117,6 +117,7 @@ final class Hud {
             Ui.text(g, key, x + 5, q + 4 + low_, 30, small, 0, no ? Ui.DIM : soft);
             Ui.text(g, Component.translatable("cursedflow.move." + k.id() + "." + i + (k == Kit.IDLE && i == com.messickmedia.cursed.Idle.RESHAPE && Fx.self.zone() > 0 ? ".form" : k == Kit.MANIPULATION && i == 0 && (t.souls() >> 24 & 1) != 0 ? ".drawn" : k == Kit.TIDES && i == 0 && t.souls() == 1 ? ".swarm" : k == Kit.COPY_WHOLE && i == 0 ? "." + (t.souls() >> 8 & 15) : "")).append(k == Kit.COPY_WHOLE && i == com.messickmedia.cursed.Vow.COPIED ? lent(t.souls()) : Component.empty()), x + 38, q + 4, w - 82, 1, 0, no && !held ? Ui.DIM : Ui.WHITE);
             Component why = held && t.air() > 0 ? Component.translatable("cursedflow.air", (int) Math.ceil(t.air() / 20F)) : held ? Component.translatable("cursedflow.held") : low ? Component.translatable("cursedflow.need.level", k.level[i]) : left > 0 ? Component.literal(String.format("%.1f", left / 20)) : shut ? k == Kit.MANIPULATION ? Component.translatable("cursedflow.need.curses", i == com.messickmedia.cursed.Manipulation.UZUMAKI ? com.messickmedia.cursed.Manipulation.NEEDS : 1) : Component.translatable(k == Kit.IDLE ? "cursedflow.need.souls" : "cursedflow.need.both", k == Kit.IDLE ? com.messickmedia.cursed.Idle.NEEDS[i] : 0) : null;
+            if (why == null && Fx.way.level(k, i) > 1) Ui.text(g, Component.translatable("cursedflow.roman." + Fx.way.level(k, i)), x + w - 6, q + 4 + low_, 20, small, 2, Fx.way.level(k, i) == 5 ? 0xFFFFE08A : soft);
             if (why != null) Ui.text(g, why, x + w - 4, q + 4 + low_, 38, small, 2, Ui.SOFT);
         }
     }
@@ -128,6 +129,4 @@ final class Hud {
         int i = bits & 15;
         return Component.literal(": ").append((bits >> 24 & 1) != 0 ? Component.translatable("cursedflow.anysword") : i == 0 ? Component.translatable("cursedflow.nothing") : Component.translatable("cursedflow.move." + LENT[Math.min(LENT.length, i) - 1]));
     }
-
-    static int grade(int l) { return l >= 85 ? 0 : l >= 60 ? 1 : l >= 40 ? 2 : l >= 20 ? 3 : 4; }
 }

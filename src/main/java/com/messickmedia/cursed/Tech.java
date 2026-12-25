@@ -39,6 +39,9 @@ public final class Tech {
         long shield;                                        // doors between him and them
         Vec3 shieldAt, shieldWay;
         Kit seen;
+        Kit kit;                                            // the move he used last, when, and how often it has hit since
+        int slot, landed;
+        long cast;
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -86,15 +89,16 @@ public final class Tech {
         if (!all && s.level < k.level[slot]) { no(p, "level", k.level[slot]); return; }
         if ((shut(p, k) >> slot & 1) != 0) { no(p, k == Kit.IDLE ? "souls" : k == Kit.MANIPULATION ? "curses" : "arrow"); return; }
         if (slot == 6 && (Shrine.inDomain(p) || Limitless.inDomain(p) || Gamble.inDomain(p) || Idle.inDomain(p) || Tides.inDomain(p) || Shadows.inDomain(p) || Realm.in(p) || Fight.data(p).jackpot > 0)) return;
-        float cost = k.cost[slot] * s.waste();
+        float cost = k.cost[slot] * s.waste() * Path.ease(s, k, slot);
         if (!all && s.energy < cost) { no(p, Heaven.has(p) ? "breath" : "energy"); return; }
         if (!all) s.energy -= cost;
         s.dirty = true;
-        st.full[k.ordinal()][slot] = all ? Math.min(20, k.cooldown[slot]) : k.cooldown[slot];
+        st.full[k.ordinal()][slot] = all ? Math.min(20, k.cooldown[slot]) : Math.round(k.cooldown[slot] * Path.ease(s, k, slot));
         st.ready[k.ordinal()][slot] = now + st.full[k.ordinal()][slot];
         st.dirty = true;
         Fight.stopMove(p);
         Plants.used(p);
+        Path.cast(p, st, k, slot);
         if (k == Kit.SHRINE) Shrine.cast(p, st, slot);
         else if (k == Kit.HEAVENLY || k == Kit.HEAVENLY_ARMED) Heaven.cast(p, st, k, slot);
         else if (k == Kit.IDLE) Idle.cast(p, st, slot);
@@ -190,6 +194,7 @@ public final class Tech {
         Shadows.tick(p, st);
         Vow.tick(p, st);
         Plants.tick(p, st);
+        if (p.tickCount % 10 == 0) Path.tell(p);
         if (st.dirty || p.tickCount % 20 == 0) {
             st.dirty = false;
             PacketDistributor.sendToPlayer(p, view(p));
@@ -220,6 +225,9 @@ public final class Tech {
         if (!p.isCreative()) s.energy = Math.min(s.max(), s.energy + k.cost[slot] * s.waste());
         s.dirty = true;
     }
+
+    /** His own domain stands round him. */
+    static boolean home(ServerPlayer p) { return Shrine.inDomain(p) || Limitless.inDomain(p) || Gamble.inDomain(p) || Idle.inDomain(p) || Tides.inDomain(p) || Shadows.inDomain(p) || Realm.in(p); }
 
     static void refresh(ServerPlayer p) { state(p).dirty = true; }
 

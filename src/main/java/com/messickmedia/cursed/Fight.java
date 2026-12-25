@@ -58,7 +58,7 @@ public final class Fight {
 
     private static final class Hold { int left; Vec3 release; boolean still; }
 
-    private static final boolean FILM = Boolean.getBoolean("cursedflow.film");
+    static final boolean FILM = Boolean.getBoolean("cursedflow.film");
     private static final Map<UUID, State> STATES = new HashMap<>();
     private static final List<Task> TASKS = new ArrayList<>();
     private static final Map<LivingEntity, Hold> HELD = new HashMap<>();
@@ -139,6 +139,7 @@ public final class Fight {
                 Net.pose(p, on ? "block" : "");
             }
             case Net.FLOW -> flow(p, arg);
+            case Net.CHOOSE -> Path.choose(p, arg);
             case Net.SPEND -> {
                 if (s.points <= 0) return;
                 if (arg == 0 && s.reserves < Sorcerer.CAP) s.reserves++;
@@ -324,6 +325,7 @@ public final class Fight {
             s.zone = 600;
             s.energy = Math.min(s.max(), s.energy + s.max() * 0.3F);
             s.gain(25 + s.level * 2);
+            Path.flashed(p);
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, Net.look(p, s));
             p.displayClientMessage(Component.translatable("cursedflow.flash").withColor(0xFF4048), true);
         }
@@ -334,7 +336,7 @@ public final class Fight {
     static void deal(ServerPlayer p, LivingEntity t, float damage, net.minecraft.world.damagesource.DamageSource by) {
         cursed = true;
         t.invulnerableTime = 0;
-        t.hurt(by, damage);
+        t.hurt(by, Path.dealt(p, damage));
         t.invulnerableTime = 0;
         cursed = false;
     }
@@ -465,6 +467,7 @@ public final class Fight {
 
     /** For the test film: his body as his data says it is now. */
     public static void film(ServerPlayer p) {
+        data(p).path = true;
         body(p, data(p));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, Net.look(p, data(p)));
         p.setHealth(p.getMaxHealth());
@@ -477,7 +480,7 @@ public final class Fight {
         set(p, Attributes.MOVEMENT_SPEED, "legs", legs * (0.30 + 0.004 * s.output), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(p, Attributes.JUMP_STRENGTH, "jump", legs * 0.22, AttributeModifier.Operation.ADD_VALUE);
         set(p, Attributes.SAFE_FALL_DISTANCE, "fall", heaven ? 60 : legs * 12, AttributeModifier.Operation.ADD_VALUE);
-        set(p, Attributes.MAX_HEALTH, "level", Math.floor(s.level * 0.3) + (heaven ? 10 : 0), AttributeModifier.Operation.ADD_VALUE);
+        set(p, Attributes.MAX_HEALTH, "level", Math.floor(s.level * 0.3) + 4 * s.rank + (heaven ? 10 : 0), AttributeModifier.Operation.ADD_VALUE);
     }
 
     // ---------------------------------------------------------------- being hit
@@ -492,6 +495,10 @@ public final class Fight {
         if (t instanceof Curse && !cursed && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setAmount(e.getAmount() * 0.25F);
         if (!(t instanceof ServerPlayer p) || e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         Sorcerer s = data(p);
+        if (!s.chosen) {                                                                             // he is still reading
+            e.setCanceled(true);
+            return;
+        }
         State st = state(p);
         if (st.stepLeft > 1 && e.getSource().getEntity() != null) {
             e.setCanceled(true);
@@ -538,18 +545,21 @@ public final class Fight {
         LivingEntity t = e.getEntity();
         Idle.took(p, t);
         Manipulation.died(p, t);
+        Path.exorcised(p, t);
         Sorcerer s = data(p);
         if (!s.gain((int) Math.ceil(t.getMaxHealth() * (t instanceof Curse ? 1.4 : 0.5)))) return;
         body(p, s);
         snd(p.serverLevel(), p.position(), "level", 0.8, 1);
         p.displayClientMessage(Component.translatable("cursedflow.level", s.level, Component.translatable("cursedflow.grade." + s.grade())), true);
+        Path.trial(p);
+        if (s.rank < 4 && s.level == Path.CAP[s.rank]) p.displayClientMessage(Component.translatable("cursedflow.capped", Component.translatable("cursedflow.grade." + (s.grade() - 1))).withColor(0xFFE08A), false);
     }
 
     // ---------------------------------------------------------------- coming and going
     static void welcome(ServerPlayer p) {
         Sorcerer s = data(p);
         if (s.color == 0) s.color = Sorcerer.randomColor(p.getRandom());                              // once, for life
-        if (s.technique.isEmpty()) Techniques.roll(s, p.getRandom());                     // once, for life
+        s.path = true;                                                                              // what his technique is, he says himself, once
         s.flow = 0;
         s.dirty = true;
         Tech.refresh(p);

@@ -42,6 +42,13 @@ public final class Curse extends Monster {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, hp).add(Attributes.MOVEMENT_SPEED, speed).add(Attributes.ATTACK_DAMAGE, damage).add(Attributes.KNOCKBACK_RESISTANCE, heavy).add(Attributes.FOLLOW_RANGE, 28).add(Attributes.STEP_HEIGHT, 1.1);
     }
 
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor l, net.minecraft.world.DifficultyInstance d, net.minecraft.world.entity.MobSpawnType t, net.minecraft.world.entity.SpawnGroupData g) {
+        var r = super.finalizeSpawn(l, d, t, g);
+        com.messickmedia.cursed.Path.meet(this);
+        return r;
+    }
+
     /** From now on it is his, for so many ticks at a time. */
     public void own(net.minecraft.server.level.ServerPlayer p, int ticks) {
         owner = p;
