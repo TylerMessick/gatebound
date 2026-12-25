@@ -45,6 +45,8 @@ public final class CursedFlow {
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.cursed.curse.Ray>> RAY = ENTITIES.register("ray", () -> EntityType.Builder.<com.messickmedia.cursed.curse.Ray>of(com.messickmedia.cursed.curse.Ray::new, MobCategory.MISC).sized(1.7F, 0.6F).clientTrackingRange(10).updateInterval(2).noSave().build("ray"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.cursed.curse.Shade>> SHADE = ENTITIES.register("shade", () -> EntityType.Builder.<com.messickmedia.cursed.curse.Shade>of(com.messickmedia.cursed.curse.Shade::new, MobCategory.MISC).sized(0.8F, 1.1F).clientTrackingRange(10).noSave().build("shade"));
+
     public static final DeferredItem<Item> KATANA = ITEMS.register("cursed_katana", () -> new Item(new Item.Properties().stacksTo(1).durability(900).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> CLOUD = tool("playful_cloud", 1600), SOUL = tool("split_soul_katana", 1300), SPEAR = tool("inverted_spear", 1100), CHAIN = tool("thousand_mile_chain", 0);
 
@@ -65,7 +67,7 @@ public final class CursedFlow {
         ITEMS.register("wretch_spawn_egg", () -> new DeferredSpawnEggItem(WRETCH, 0x2B2433, 0xD8C7A0, new Item.Properties()));
         ITEMS.register("gaunt_spawn_egg", () -> new DeferredSpawnEggItem(GAUNT, 0xD9D2C3, 0x5A1E2A, new Item.Properties()));
         ITEMS.register("bellows_spawn_egg", () -> new DeferredSpawnEggItem(BELLOWS, 0x4A5A48, 0xE8D9B5, new Item.Properties()));
-        for (String s : new String[]{"whoosh", "whoosh_heavy", "hit", "hit_heavy", "divergent", "black_flash", "ignite", "fade", "block", "parry", "step", "slam", "cut", "level", "curse_idle", "curse_hurt", "curse_die", "curse_roar", "windup", "dash", "slice", "cleave", "web", "fire_draw", "fire_loose", "fire_blast", "chant", "world", "still", "orb", "ring", "drone", "rise", "bell", "storm", "silence", "last", "blue", "blue_end", "blue_max", "red_charge", "red", "red_blast", "purple_charge", "purple", "infinity", "ripple", "blink", "void", "void_hum", "staff", "undo", "links", "swap", "ball", "ball_hit", "ball_shot", "payout", "scrape", "door", "door_hit", "door_slam", "machine", "reels", "riichi", "tension", "fail", "jackpot", "song", "soul_touch", "soul_break", "flesh", "repel_wind", "repel", "palms", "heart", "gate", "swarm", "bite", "gulp", "dragon", "wings", "uzumaki", "uzumaki_go", "splash", "jet", "wave", "undertow", "surf"})
+        for (String s : new String[]{"whoosh", "whoosh_heavy", "hit", "hit_heavy", "divergent", "black_flash", "ignite", "fade", "block", "parry", "step", "slam", "cut", "level", "curse_idle", "curse_hurt", "curse_die", "curse_roar", "windup", "dash", "slice", "cleave", "web", "fire_draw", "fire_loose", "fire_blast", "chant", "world", "still", "orb", "ring", "drone", "rise", "bell", "storm", "silence", "last", "blue", "blue_end", "blue_max", "red_charge", "red", "red_blast", "purple_charge", "purple", "infinity", "ripple", "blink", "void", "void_hum", "staff", "undo", "links", "swap", "ball", "ball_hit", "ball_shot", "payout", "scrape", "door", "door_hit", "door_slam", "machine", "reels", "riichi", "tension", "fail", "jackpot", "song", "soul_touch", "soul_break", "flesh", "repel_wind", "repel", "palms", "heart", "gate", "swarm", "bite", "gulp", "dragon", "wings", "uzumaki", "uzumaki_go", "splash", "jet", "wave", "undertow", "surf", "shade", "dogs", "owl", "thunder", "toad", "elephant", "hooves", "wheel", "general", "heal"})
             SOUNDS.register(s, () -> SoundEvent.createVariableRangeEvent(id(s)));
     }
 
@@ -82,6 +84,7 @@ public final class CursedFlow {
         bus.addListener(Net::register);
         bus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(REMADE.get(), com.messickmedia.cursed.curse.Remade.attributes().build());
+            e.put(SHADE.get(), com.messickmedia.cursed.curse.Shade.attributes().build());
             e.put(RAY.get(), com.messickmedia.cursed.curse.Ray.attributes().build());
             e.put(WRETCH.get(), Curse.attributes(16, 0.34, 3, 0).build());
             e.put(GAUNT.get(), Curse.attributes(38, 0.25, 8, 0.4).build());

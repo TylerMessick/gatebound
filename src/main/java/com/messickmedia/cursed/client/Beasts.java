@@ -28,7 +28,7 @@ final class Beasts {
 
     private record Serpent(int start, Vec3 at, float yaw, float b, float len, int kind, int life) {}
     private record Fly(int start, Vec3 at, Vec3 to, int target, int life, int seed) {}
-    private record Gate(int start, Vec3 at, float yaw, float pitch, float size, int life, boolean sea) {}
+    private record Gate(int start, Vec3 at, float yaw, float pitch, float size, int life, int sort) {}
     private record Relic(int start, Vec3 at, int life) {}
     private record Eat(int start, Vec3 from, boolean quick, int life) {}
 
@@ -41,18 +41,21 @@ final class Beasts {
 
     static void cue(Net.Cue q, Vec3 at, int now) {
         switch (q.kind()) {
-            case Net.GATE -> GATES.add(new Gate(now, at, q.a(), q.b(), q.c(), q.n(), q.id() == 1));
+            case Net.GATE -> GATES.add(new Gate(now, at, q.a(), q.b(), q.c(), q.n(), q.id()));
             case Net.SWARM -> FLIES.add(new Fly(now, at, at.add(q.a(), q.b(), q.c()), q.id(), q.n(), q.color()));
             case Net.SERPENT -> SERPENTS.add(new Serpent(now, at, q.a(), q.b(), q.c(), q.id(), q.n()));
             case Net.RELIC -> { if (q.n() == 0) RELICS.remove(q.id()); else RELICS.put(q.id(), new Relic(now, at, q.n())); }
             case Net.EAT -> EATS.computeIfAbsent(q.id(), k -> new ArrayList<>()).add(new Eat(now + (int) q.a(), at, q.b() > 0, q.n()));
-            case Net.WAVE, Net.JET, Net.SHELL, Net.TOW, Net.SURGE -> Water.cue(q, at, now);
+            case Net.WAVE, Net.JET, Net.SHELL, Net.TOW -> Water.cue(q, at, now);
+            case Net.SURGE -> Water.cue(q, at, now);
+            case Net.BEAST, Net.BOLTS, Net.SPIKES -> Menagerie.cue(q, at, now);
             default -> VORTEX.put(q.id(), now);
         }
     }
 
     static void tick(int now) {
         Water.tick(now);
+        Menagerie.tick(now);
         SERPENTS.removeIf(s -> now - s.start > s.life);
         FLIES.removeIf(s -> now - s.start > s.life);
         GATES.removeIf(s -> now - s.start > s.life);
@@ -63,6 +66,7 @@ final class Beasts {
 
     static void clear() {
         Water.clear();
+        Menagerie.clear();
         SERPENTS.clear();
         FLIES.clear();
         GATES.clear();
@@ -95,7 +99,7 @@ final class Beasts {
 
     // ---------------------------------------------------------------- in the world
     static void world(Vec3 cam, float now) {
-        if (Water.none() && SERPENTS.isEmpty() && FLIES.isEmpty() && GATES.isEmpty() && RELICS.isEmpty() && Fx.RIVERS.isEmpty()) return;
+        if (Water.none() && Menagerie.none() && SERPENTS.isEmpty() && FLIES.isEmpty() && GATES.isEmpty() && RELICS.isEmpty() && Fx.RIVERS.isEmpty()) return;
         MultiBufferSource.BufferSource b = Minecraft.getInstance().renderBuffers().bufferSource();
         PoseStack ps = new PoseStack();
         BoxModel.Kit relic = BoxModel.Kit.of("relic");
@@ -103,10 +107,11 @@ final class Beasts {
             float t = now - g.start, open = Mth.clamp(t / 5, 0, 1), shut = Mth.clamp((g.life - t) / 5, 0, 1), k = (1 - (1 - open) * (1 - open)) * shut;
             if (k < 0.02F) continue;
             Vec3 at = g.at.subtract(cam);
-            (g.sea ? BoxModel.Kit.of("tide") : relic).rest();
+            (g.sort == 1 ? BoxModel.Kit.of("tide") : g.sort == 2 ? BoxModel.Kit.of("shade") : relic).rest();
             // turned in steps of a sixteenth: pixels should not swim
             stand(ps, at.x, at.y, at.z, g.yaw, g.pitch, Math.round(t * 0.9F) * 11.25F, g.size / 1.7F * k);
-            if (g.sea) BoxModel.Kit.of("tide").draw("pool", ps, b, light(g.at), -1, false);
+            if (g.sort == 2) BoxModel.Kit.of("shade").draw("pool", ps, b, light(g.at), -1, false);
+            else if (g.sort == 1) BoxModel.Kit.of("tide").draw("pool", ps, b, light(g.at), -1, false);
             else relic.draw("gate", ps, b, light(g.at), -1, true);
             ps.popPose();
         }
@@ -123,6 +128,8 @@ final class Beasts {
         for (Serpent s : SERPENTS) serpent(ps, b, cam, s, now);
         for (Fx.River r : Fx.RIVERS) river(ps, b, cam, r, now);
         Water.world(ps, b, cam, now);
+        Menagerie.world(ps, b, cam, now);
+        BoxModel.Kit.of("shade").flush(b);
         BoxModel.Kit.of("tide").flush(b);
     }
 
@@ -163,9 +170,9 @@ final class Beasts {
     /** Head, then piece after piece on the same line. Only what is between the two holes can be seen. */
     private static void serpent(PoseStack ps, MultiBufferSource.BufferSource b, Vec3 cam, Serpent s, float now) {
         boolean dragon = s.kind == 1;
-        BoxModel.Kit k = BoxModel.Kit.of(dragon ? "dragon" : s.kind == 2 ? "eel" : "worm");
-        boolean eel = s.kind == 2;
-        float t = now - s.start, head = t * Manipulation.speed(s.kind), size = dragon ? 1.65F : eel ? 1.5F : 1.2F, gap = size * (dragon ? 8.4F : eel ? 6.0F : 6.4F) / 16;
+        BoxModel.Kit k = BoxModel.Kit.of(dragon ? "dragon" : s.kind == 2 ? "eel" : s.kind == 3 ? "snake" : "worm");
+        boolean eel = s.kind >= 2;
+        float t = now - s.start, head = t * Manipulation.speed(s.kind), size = dragon ? 1.65F : s.kind == 3 ? 1.75F : eel ? 1.5F : 1.2F, gap = size * (dragon ? 8.4F : s.kind == 3 ? 5.4F : eel ? 6.0F : 6.4F) / 16;
         int n = dragon ? 18 : eel ? 16 : 11;
         for (int i = 0; i <= n; i++) {
             float at = head - (i == 0 ? 0 : (dragon ? 0.10F : eel ? -0.12F : -0.08F) + i * gap);

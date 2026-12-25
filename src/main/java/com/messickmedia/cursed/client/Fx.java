@@ -72,16 +72,16 @@ public final class Fx {
     static float yaw;
     static int caster;
     /** Which one: the shrine, Unlimited Void, or Idle Death Gamble, which ends when it wants to. */
-    static boolean hollow, gamble, palms, beach;
+    static boolean hollow, gamble, palms, beach, garden;
 
     /** All but the shrine have a wall round them. */
-    static boolean closed() { return hollow || gamble || palms || beach; }
+    static boolean closed() { return hollow || gamble || palms || beach || garden; }
 
     private static int closing = -1;
 
-    static int burst() { return beach ? com.messickmedia.cursed.Tides.BURST : palms ? com.messickmedia.cursed.Idle.P_BURST : gamble ? Gamble.BURST : hollow ? Limitless.V_BURST : Shrine.BURST; }
-    static int fade() { return beach ? com.messickmedia.cursed.Tides.FADE : palms ? com.messickmedia.cursed.Idle.P_FADE : gamble ? closing < 0 ? 1 << 20 : closing : hollow ? Limitless.V_FADE : Shrine.FADE; }
-    static int end() { return beach ? com.messickmedia.cursed.Tides.END : palms ? com.messickmedia.cursed.Idle.P_END : gamble ? fade() + 24 : hollow ? Limitless.V_END : Shrine.END; }
+    static int burst() { return garden ? com.messickmedia.cursed.Shadows.BURST : beach ? com.messickmedia.cursed.Tides.BURST : palms ? com.messickmedia.cursed.Idle.P_BURST : gamble ? Gamble.BURST : hollow ? Limitless.V_BURST : Shrine.BURST; }
+    static int fade() { return garden ? com.messickmedia.cursed.Shadows.FADE : beach ? com.messickmedia.cursed.Tides.FADE : palms ? com.messickmedia.cursed.Idle.P_FADE : gamble ? closing < 0 ? 1 << 20 : closing : hollow ? Limitless.V_FADE : Shrine.FADE; }
+    static int end() { return garden ? com.messickmedia.cursed.Shadows.END : beach ? com.messickmedia.cursed.Tides.END : palms ? com.messickmedia.cursed.Idle.P_END : gamble ? fade() + 24 : hollow ? Limitless.V_END : Shrine.END; }
 
     // ---- the machine
     static Net.Reel reel;
@@ -282,6 +282,7 @@ public final class Fx {
                 gamble = q.n() == 2;
                 palms = q.n() == 3;
                 beach = q.n() == 4;
+                garden = q.n() == 5;
                 closing = -1;
                 if (gamble) {
                     reel = null;
@@ -304,7 +305,7 @@ public final class Fx {
             case Net.BLINK -> LENSES.add(new Lens(5, ticks, at, null, 0.62F, q.n(), RND.nextInt(50)));
             case Net.WARP -> WARPS.put(q.id(), new Warp(ticks, q.a(), q.b() > 0, q.n()));
             case Net.REPEL -> RIVERS.add(new River(ticks, at, q.a(), q.b(), q.c(), q.n(), q.color() == com.messickmedia.cursed.Manipulation.C_HORDE));
-            case Net.GATE, Net.SWARM, Net.SERPENT, Net.RELIC, Net.EAT, Net.VORTEX, Net.WAVE, Net.JET, Net.SHELL, Net.TOW, Net.SURGE -> Beasts.cue(q, at, ticks);
+            case Net.GATE, Net.SWARM, Net.SERPENT, Net.RELIC, Net.EAT, Net.VORTEX, Net.WAVE, Net.JET, Net.SHELL, Net.TOW, Net.SURGE, Net.BEAST, Net.BOLTS, Net.SPIKES -> Beasts.cue(q, at, ticks);
             case Net.DOOR -> DOORS.add(new Door(ticks, at, q.a(), (int) q.b(), q.c(), q.n(), q.color()));
             case Net.VANISH -> GONE.put(q.id(), ticks + q.n());
             case Net.CHAIN -> CHAINS.put(q.id(), new Chain((int) q.a(), q.b() > 0, ticks + q.n()));

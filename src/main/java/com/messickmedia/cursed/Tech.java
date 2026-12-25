@@ -85,7 +85,7 @@ public final class Tech {
         if (!all && st.burnt > now) { no(p, "burnt", (st.burnt - now + 19) / 20); return; }
         if (!all && s.level < k.level[slot]) { no(p, "level", k.level[slot]); return; }
         if ((shut(p, k) >> slot & 1) != 0) { no(p, k == Kit.IDLE ? "souls" : k == Kit.MANIPULATION ? "curses" : "arrow"); return; }
-        if (slot == 6 && (Shrine.inDomain(p) || Limitless.inDomain(p) || Gamble.inDomain(p) || Idle.inDomain(p) || Tides.inDomain(p) || Fight.data(p).jackpot > 0)) return;
+        if (slot == 6 && (Shrine.inDomain(p) || Limitless.inDomain(p) || Gamble.inDomain(p) || Idle.inDomain(p) || Tides.inDomain(p) || Shadows.inDomain(p) || Fight.data(p).jackpot > 0)) return;
         float cost = k.cost[slot] * s.waste();
         if (!all && s.energy < cost) { no(p, Heaven.has(p) ? "breath" : "energy"); return; }
         if (!all) s.energy -= cost;
@@ -97,6 +97,7 @@ public final class Tech {
         if (k == Kit.SHRINE) Shrine.cast(p, st, slot);
         else if (k == Kit.HEAVENLY || k == Kit.HEAVENLY_ARMED) Heaven.cast(p, st, k, slot);
         else if (k == Kit.IDLE) Idle.cast(p, st, slot);
+        else if (k == Kit.TEN_SHADOWS || k == Kit.TEN_SHADOWS_DEEP) Shadows.cast(p, st, k == Kit.TEN_SHADOWS_DEEP, slot);
         else if (k == Kit.TIDES) Tides.cast(p, st, slot);
         else if (k == Kit.MANIPULATION) Manipulation.cast(p, st, slot);
         else if (k == Kit.LOVE_TRAIN) Gamble.cast(p, st, slot);
@@ -156,6 +157,7 @@ public final class Tech {
         Idle.tick();
         Manipulation.tick();
         Tides.tick();
+        Shadows.tick();
         for (int i = 0; i < 90 && !CARVE.isEmpty(); i++) CARVE.poll().run();
         if (CARVE.size() > 9000) CARVE.clear();
     }
@@ -180,6 +182,7 @@ public final class Tech {
         Idle.tick(p, st);
         Manipulation.tick(p, st);
         Tides.tick(p, st);
+        Shadows.tick(p, st);
         if (st.dirty || p.tickCount % 20 == 0) {
             st.dirty = false;
             PacketDistributor.sendToPlayer(p, view(p));
@@ -196,7 +199,7 @@ public final class Tech {
             no(p, "broken");
         }
         if (st.guarded > p.level().getGameTime()) return 0;
-        return Shrine.hurt(p) * Limitless.hurt(p) * Idle.hurt(p) * Tides.hurt(p);
+        return Shrine.hurt(p) * Limitless.hurt(p) * Idle.hurt(p) * Tides.hurt(p) * Shadows.hurt(p);
     }
 
     /** It came to nothing: he may try again at once, and keeps what it would have cost. */
@@ -230,6 +233,7 @@ public final class Tech {
         Idle.leave(p);
         Manipulation.leave(p);
         Tides.leave(p);
+        Shadows.leave(p);
         State st = state(p);
         st.sealed = p.level().getGameTime() + ticks;
         st.chant = 0;
@@ -244,6 +248,7 @@ public final class Tech {
         Idle.leave(p);
         Manipulation.leave(p);
         Tides.leave(p);
+        Shadows.leave(p);
         STATES.remove(p.getUUID());
     }
 
@@ -255,6 +260,7 @@ public final class Tech {
         Idle.clear();
         Manipulation.clear();
         Tides.clear();
+        Shadows.clear();
         STATES.clear();
         CARVE.clear();
     }

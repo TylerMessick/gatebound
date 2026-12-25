@@ -213,14 +213,149 @@ def s_open(S, t):
     S.back = beach; S.man(v, m); q = t - 30; foes = ((-2.4, 6.6), (2.6, 7.6), (.2, 9))
     for i, (x, z) in enumerate(foes): curse(S, 'gaunt', (x, 0, z), 180, 0, {'torso': (6 * sn(t * .3 + i), 0, 0)})
     surge(S, q); k = ss(0, 26, q); return (-1.5 - 5.5 * k, 2.2 + 3.4 * k, -3.4 - 6.0 * k), (0, 1.8 + .6 * k, 3.5), 68 - 4 * k
-SC = [('MAHITO  Stored Souls and Soul Isomer', 92, s_souls), ('MAHITO  Arm Blade', 24, s_blade), ('MAHITO  Body Repel', 48, s_repel), ('GETO  Absorb Curse', 44, s_eat), ('GETO  Release Curses', 66, s_release), ('GETO  Curse Swarm', 24, s_swarm), ('GETO  Devouring Worm', 30, s_worm), ('GETO  Flying Ray', 60, s_ray), ('GETO  Rainbow Dragon', 58, s_dragon), ('GETO  Maximum: Uzumaki', 74, s_uzumaki), ('DAGON  Shikigami Shoal', 24, s_shoal), ('DAGON  Water Jet', 28, s_jet), ('DAGON  Water Shell', 54, s_shell), ('DAGON  Giant Eel', 32, s_eel), ('DAGON  Undertow', 36, s_tow), ('DAGON  Disaster Tides', 54, s_wave), ('DAGON  Horizon of the Captivating Skandha', 66, s_beach), ('DAGON  Horizon of the Captivating Skandha', 72, s_open)]
+# ---- Ten Shadows
+def dusk(S, p, size, t, life):
+    k = (1 - (1 - cl(t / 5)) ** 2) * cl((life - t) / 5)
+    if t > 0 and k > .02: S.add('shade', stand(np.array(p) + [0, .05, 0], 0, -90, round(t * .9) * 11.25, size / 1.7 * k), only=['pool'])
+def foot(p, yaw, s): return Tr(*p) @ R(0, 180 - yaw, 0) @ Sc(-s / 16, -s / 16, s / 16) @ Tr(0, -24, 0)
+def gait(w, much, knee, gal):
+    ph = (0, .5, math.pi + .4, math.pi + .9) if gal else (0, math.pi, math.pi, 0); T = {}
+    for i, n in enumerate(('fr', 'fl', 'br', 'bl')): T[n] = (sn(w + ph[i]) * much, 0, 0); T[n + '2'] = (max(0, (1 if i < 2 else -1) * cs(w + ph[i])) * (knee if i < 2 else -knee), 0, 0)
+    return T
+def hunter(S, n, p, yaw, age, run, q=-9, s=1.12, up=1):
+    b = ss(0, 2.5, q) * (1 - ss(2.5, 4.5, q)) if q < 9 else 0; g = ss(2.5, 4.5, q) * (1 - ss(6, 11, q)) if q < 11 else 0; w = age * .75; T = gait(w, 50 * run, 44 * run, True); br = sn(age * .12)
+    for k in ('fr', 'fl'): T[k] = (T[k][0] + b * 24 - g * 30, 0, 0)
+    for k in ('br', 'bl'): T[k] = (T[k][0] - b * 18 + g * 20, 0, 0)
+    T.update(body=(sn(w + .6) * 8 * run - b * 6 + g * 12, 0, 0), neck=(-b * 16 + g * 22 - sn(w + .6) * 6 * run, 0, 0), head=(-g * 12, 0, sn(age * .07) * 4 + g * 10), jaw=(3 + br * 3 + b * 34 + g * 6 + run * 5, 0, 0), tail=(br * 3 - run * 10, sn(age * .23) * 14, 0), tail2=(0, sn(age * .23 - .9) * 18, 0)); S.add(n, foot((p[0], p[1] - 2.4 * (1 - up) + .1 * abs(sn(w)) * run, p[2]), yaw, s), T)
+LANDS, ENDS = (0, 13, 18, 17, 24), (0, 26, 34, 32, 40)
+def click(q): u = cl((q - 1) / 7); return 1 + .07 * math.exp(-(q - 8) * .5) * cs((q - 8) * 1.4) if u >= 1 else u ** 3 * 1.07
+def general(S, p, yaw, age, run=0, act=0, t=0, wheel=0, wq=99, up=1):
+    L, E = LANDS[act], ENDS[act]; b = ss(0, L - 5, t) * (1 - ss(L - 4, L, t)) if act else 0; g = ss(L - 4, L, t) * (1 - ss(L + 5, E, t)) if act else 0; w = age * .28; s, c = sn(w), cs(w); br = sn(age * .07); rise = 1 - ss(22, 46, age); T = {'legR': [s * 32 * run, 0, 0], 'legL': [-s * 32 * run, 0, 0], 'shinR': [max(0, -c) * 38 * run, 0, 0], 'shinL': [max(0, c) * 38 * run, 0, 0]}
+    tr = 0; le = 6 * run + br
+    if act == 1: tr = -46 * b + 58 * g; le += 8 * g
+    elif act == 2: le += -16 * b + 34 * g
+    elif act == 3: le += -10 * b + 40 * g; tr = 24 * b - 26 * g
+    T['body'] = [le + 24 * rise, tr, s * 3 * run]; T['head'] = [-le * .5 + 26 * rise, -tr * .7, br * 1.5]; idle = 1 - max(b, g); R_, L_, fR, fL = [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]
+    if act == 1: R_ = [-62 * b - 84 * g, -30 * b + 24 * g, 78 * b - 26 * g]; fR[0] = -40 * b + 10 * g
+    elif act == 2: R_ = [-186 * b - 58 * g, 0, 8 * b]; fR[0] = -36 * b + 12 * g; L_[0] = -30 * b + 20 * g
+    elif act == 3: L_ = [-172 * b - 44 * g, 0, -10 * b]; fL[0] = -50 * b + 14 * g; R_ = [30 * g, 0, 20 * g]
+    R_[0] += -s * 22 * run * idle; R_[2] += 4 * idle; L_[0] += s * 22 * run * idle; L_[2] -= 4 * idle; fR[0] -= 10 * run * idle; fL[0] -= 18 * run * idle; st = 0 if wheel == 0 else wheel - 1 + (click(wq) if wq >= 0 else 0); pop = 1 + .22 * sn(cl(wq / 14) * math.pi) if 0 <= wq < 14 else 1
+    T.update(armR=R_, armL=L_, foreR=fR, foreL=fL, wheel=[0, 0, st * 45]); S.add('general', Tr(p[0], p[1] - 6.4 * (1 - up) - .1 * abs(c) * run, p[2]) @ R(0, 180 - yaw, 0) @ Sc(-1.45 / 16, -1.45 / 16, 1.45 / 16) @ Tr(0, -24, 0), T, scale={'wheel': pop})
+def bolt(S, a, z, seed, n, th):
+    a, z = np.array(a, float), np.array(z, float); wd = np.linalg.norm(z - a) * .13; l = a
+    for i in range(1, n + 1):
+        x = a + (z - a) * i / n
+        if i < n: x = x + [(hs(seed + i * 3) - .5) * 2 * wd, (hs(seed + i * 5) - .5) * wd, (hs(seed + i * 7) - .5) * 2 * wd]
+        d = x - l; S.add('shade', stand((l + x) / 2, *yp(d), 0, 1) @ Sc(th, th, np.linalg.norm(d) * 1.06), only=['spark']); l = x
+def bolts(S, p, t, hi=9, r=3.2, life=12):
+    if not 0 <= t < life: return
+    f = 1 - ss(3, life, t); q = int(t / 2) * 31 + 5; p = np.array(p, float)
+    for i in range(3): bolt(S, p + [(hs(q + i) - .5) * 3, hi, (hs(q + i + 9) - .5) * 3], p + [(hs(q + i + 4) - .5) * 1.2, 0, (hs(q + i + 5) - .5) * 1.2], q + i * 17, 7, (1.5 if i == 0 else .8) * f)
+    for i in range(7): w = i * .9 + hs(q + i) * .7; k = r * (.5 + .5 * hs(q + i + 20)) * min(1, t / 3); bolt(S, p + [0, .25, 0], p + [cs(w) * k, .15 + .5 * hs(q + i + 30), sn(w) * k], q + i * 13, 4, .55 * f)
+def owlat(t, far, dr):
+    if t < 10: u = t / 10; return -2 + 2.5 * u * u, -1.5 + 7.5 * (1 - (1 - u) ** 2)
+    if t < 18: e = ((t - 10) / 8) ** 2; return .5 + (far - .5) * e, 6 + (1.2 + dr - 6) * e
+    u = t - 18; return far + u * .85, 1.2 + dr + .055 * u * u
+def owl(S, p, yaw, far, dr, t, life=38):
+    if not 0 < t < life: return
+    f = fw(yaw); a, q, o = owlat(t, far, dr), owlat(t + .4, far, dr), owlat(max(0, t - .4), far, dr); pi = -math.degrees(math.atan2(q[1] - o[1], max(.01, q[0] - o[0]))); dv = ss(10, 14, t) * (1 - ss(17, 20, t)); fl = (1 - dv) * sn(t * .85); at = np.array(p, float) + f * a[0] + [0, a[1] + .8, 0]; T = {'tail': (-fl * 12 + dv * 10, 0, 0), 'head': (cl(-pi * .4, -30, 30), 0, 0)}
+    for i, s in ((-1, 'R'), (1, 'L')): T['wing' + s] = (0, -i * dv * 44, i * (fl * 46 - dv * 24)); T['wing2' + s] = (0, -i * dv * 30, i * ((1 - dv) * sn(t * .85 - .9) * 40 + dv * 14)); T['claw' + s] = (60 - 96 * ss(14, 18, t) * (1 - ss(19, 23, t)), 0, 0)
+    S.add('owl', stand(at, yaw, cl(pi, -70, 75), 0, 1.75 * cl(t / 4) * (1 - ss(life - 7, life, t))), T)
+    if 9 < t < 24:
+        for i in range(4): n = int(t); bolt(S, at, at + [(hs(i + n * 7) - .5) * 3.4, (hs(i + n * 11) - .5) * 1.6, (hs(i + n * 13) - .5) * 3.4], i + n * 5, 3, .45)
+def snake(S, at, yaw, t, L=9.5):
+    if t < 0: return
+    f = fw(yaw); sd = np.array([-f[2], 0, f[0]]); at = np.array(at, float); life = math.ceil((L + 8.5) / 1.0); pt = lambda s: at + f * s * .62 + [0, 6.2 * sn(math.pi * cl(s / L)) - .4 * cl(s / L), 0] + sd * .7 * sn(2 * math.pi * cl(s / L)); dusk(S, at, 4.2, t, life); dusk(S, pt(L), 4.2, t - (int(L) - 4), 16)
+    for i in range(17):
+        a = t - (0 if i == 0 else -.12 + i * 1.75 * 5.4 / 16)
+        if 0 <= a <= L: d = pt(a + .3) - pt(a - .3); S.add('snake', stand(pt(a), *yp(d), sn(a * .7) * 8, 1.75 * cl(.6 + min(a, L - a) * .6)), {'jaw': (8 + 34 * cl(1.3 - abs(a / L - .4) * 5), 0, 0)}, only=['head' if i == 0 else 'tail' if i == 16 else 'seg'])
+def hitg(S, p, k, lift=2): curse(S, 'gaunt', (p[0], p[1] + lift * sn(k * math.pi), p[2]), 180, 0, {'torso': (-40 * k, 0, 24 * k)})
+def s_dogs(S, t):
+    man(S, 'signdog', t); r = ss(18, 24, t) * (1 - ss(38, 44, t)); z = 2 + 4.0 * ss(18, 42, t)
+    for n, x, o in (('houndw', -1.3, 6), ('houndk', 1.3, 8)): dusk(S, (x, 0, 2), 2.4, t, 30); (t > o) and hunter(S, n, (x * (1 - .35 * ss(20, 42, t)), 0, z), 0, t + o, r, (t - 46 - o) % 17, up=1 - (1 - cl((t - o) / 10)) ** 2)
+    curse(S, 'gaunt', (0, 0, 8.4), 180, 0, {'torso': (10 * sn(t * .8) * ss(46, 50, t), 0, 10 * sn(t * .6) * ss(46, 50, t))}); return (-5.2, 2.2, 6.6 - .02 * t), (0, 1.0, 3.6), 54
+def s_nue(S, t): man(S, 'signbird', t); hitg(S, (0, 0, 9), 0); dusk(S, (0, 0, -1.8), 3.2, t, 24); owl(S, (0, 0, 0), 0, 9, 0, t); bolts(S, (0, 0, 9), t - 18); return (-9.4, 3.2, 3.0), (0, 2.6, 4.6), 58
+def s_toad(S, t):
+    man(S, 'signlow', t); a = np.array([-1.8, 0, .6]); k = ss(14, 21, t); g = np.array([0, 0, 10 - 7.8 * k]); curse(S, 'gaunt', g + [0, .4 * sn(k * math.pi), 0], 180, 0, {'torso': (30 * sn(k * math.pi), 0, 0)}); dusk(S, a, 2.8, t, 40); up = 1 - (1 - cl(t / 6)) ** 2; go = ss(31, 40, t); op = ss(7, 10, t) * (1 - ss(21, 24, t)); out = ss(9, 13, t) * (1 - ss(14, 21, t)); to = np.array([0, 1.35, 10.]); d = to - a - [0, .9, 0]; yw = yp(d)[0]
+    S.add('toad', foot(a - [0, 2.2 * (1 - up) + 2.2 * go, 0], yw, 1.25) @ Tr(0, 16, 2), {'body': (-10 * op, 0, 0), 'head': (-22 * op, 0, 0), 'jaw': (40 * op, 0, 0)}, only=['body'])
+    if out > .02:
+        m = a + fw(yw) + [0, 1, 0]; v = (to - m) * out; L = np.linalg.norm(v); n = max(1, math.ceil(L / 1.2))
+        for i in range(n): S.add('toad', stand(m + v * i / n, *yp(v), 0, 1.2) @ Sc(1, 1, L / n / 1.2 * 1.04), only=['tongue'])
+        S.add('toad', stand(m + v, *yp(v), 0, 1.3), only=['tip'])
+    return (-7.6, 2.8, 2.6), (0, 1.0, 4.6), 56
+def s_serp(S, t): man(S, 'signlow', t); k = ss(11, 20, t); hitg(S, (0, 0, 7), k, 4.4); snake(S, (0, 0, 4.8), 0, t - 9); return (-9.0, 3.4, 2.8), (0, 2.9, 5), 58
+def s_rabbit(S, t):
+    if t < 5: man(S, 'release', t)
+    dusk(S, (0, 0, 0), 3.6, t, 20)
+    for i in range(62):
+        q = t - hs(i) * 12
+        if q < 0: continue
+        f = .13 + .11 * hs(i + 30); pc = .55 + .2 * hs(i + 11); h = abs(sn(q * pc * .8 + i)); a = i * 2.39996 + .5 * hs(i + 70) + q * .035 * (hs(i + 90) - .5); r = .4 + q * f; dr = cs(q * pc * .8 + i); sg = 1 if sn(q * pc * .8 + i) >= 0 else -1; up = cl(q / 4)
+        S.add('rabbit', Tr(cs(a) * r, h * (.42 + .35 * hs(i + 44)) - .9 * (1 - up), sn(a) * r) @ R(0, 180 - math.degrees(a) + 90, 0) @ R(sg * dr * 20, 0, 0) @ Sc(-(.85 + .35 * hs(i + 21)) / 16, -(.85 + .35 * hs(i + 21)) / 16, (.85 + .35 * hs(i + 21)) / 16) @ Tr(0, -24, 0), {'hind': (h * 50, 0, 0), 'fore': (-h * 44, 0, 0)}, tint=(.3, .33, .42) if i % 9 == 0 else (1, 1, 1))
+    for x, z in ((-3, 4), (3.2, 3.4)): curse(S, 'gaunt', (x * (1 + .012 * t), 0, z * (1 + .012 * t)), 200, 0, {'torso': (8 * sn(t * .5 + x), 0, 14 * sn(t * .4 + x))})
+    return (-5.4, 4.0, -6.0), (0, .6, .8), 56
+def s_eleph(S, t):
+    man(S, 'signbird', min(t, 27)); q = t - 10; c = np.array([0, 0, 8.]); k = ss(19, 34, t); hitg(S, (-3.0 - k, 0, 9.4 + 1.6 * k), k, 1.6); hitg(S, (2.0 + k, 0, 13 + 3 * ss(34, 46, t)), ss(34, 46, t) * .6, .5); w = (1 - (1 - cl(t / 5)) ** 2) * cl((24 - t) / 5)
+    if w > .02: S.add('shade', stand(c + [0, 11, 0], 0, 90, 0, 7 / 1.7 * w), only=['pool'])
+    if q > 0:
+        fa = cl(q / 9); h = 0 if q < 9 else sn(cl((q - 9) / 6) * math.pi); go = ss(46, 58, q); re = ss(14, 19, q) * (1 - ss(34, 40, q)); T = {}
+        for n in ('fr', 'fl', 'br', 'bl'): z = n[0] == 'f'; T[n] = ((1 - fa) * (-34 if z else 30) + h * (-16 if z else 16), 0, 0); T[n + '2'] = ((1 - fa) * (26 if z else -24) + h * (30 if z else -30), 0, 0)
+        sk = sn(q * 1.9) * 4 * re; T.update(neck=(h * 14 - re * 16, 0, 0), head=(h * 10 - re * 14, 0, 0), trunk=(-64 * re + 20 * h + sn(q * .14) * 6, 0, sk), trunk2=(-20 * re, 0, sk), trunk3=(24 * re, 0, 0), earR=(0, (1 - fa) * 60 + 18 * sn(q * .35) + re * 26, 0), earL=(0, -((1 - fa) * 60 + 18 * sn(q * .35) + re * 26), 0), tail=(0, sn(q * .3) * 18, 0)); S.add('elephant', foot(c + [0, 10.5 * (1 - fa * fa) - 6 * go * go, 0], 0, 2.05) @ Tr(0, 24, 0) @ Sc(1 + .1 * h, 1 - .12 * h, 1 + .1 * h) @ Tr(0, -24, 0), T)
+        for i in range(60):
+            u = (i / 60 + q * .075) % 1; bn = q - u / .075
+            if 20 <= bn <= 36: cube(S, c + [-(hs(i) - .5) * 2 * u * 3.2, max(.15, 4.4 + 1.6 * u - 6.4 * u * u + (hs(i + 40) - .5) * .8), 5.4 + 9.5 * u], i * 30, u * 70, i * 20, *([.34 + .42 * u] * 3), i % 5 == 0)
+    return (-15.0, 5.4, 6.0), (0, 3.4, 9.4), 60
+def s_deer(S, t):
+    man(S, 'release', min(t, 27)); a = np.array([1.8, 0, .4]); dusk(S, a, 3, t, 34); up = 1 - (1 - cl(t / 9)) ** 2; b = ss(10, 18, t); S.add('deer', foot(a - [0, 3 * (1 - up), 0], 0, 1.35), {'neck': (b * 26 + sn(t * .08) * 3, sn(t * .05) * 10, 0), 'head': (b * 8, 0, 0), 'fr': (-16 * b * max(0, sn(t * .1)), 0, 0), 'fr2': (26 * b * max(0, sn(t * .1)), 0, 0)})
+    for i in range(34):
+        u = (i * .137 + t * .016) % 1; r = .8 + 4.8 * hs(i); w = i * 2.4 + t * .02; z = .13 * sn(u * math.pi) * b; cube(S, a + [cs(w) * r, .1 + u * 2.6, sn(w) * r], t * 6 + i * 40, 0, 0, z, z, z, True)
+    return (-3.0, 2.2, 6.0), (.8, 1.4, 0), 50
+def s_ox(S, t):
+    man(S, 'signdog', t); x = min(34, 0 if t < 10 else .75 * (t - 10) + .03 * (t - 10) ** 2); h = next(q / 4 for q in range(40, 200) if .75 * (q / 4 - 10) + .03 * (q / 4 - 10) ** 2 > 10); k = ss(h, h + 10, t); hitg(S, (.4, 0, 13.4 + 10 * k), k, 3); dusk(S, (0, 0, 2), 4, t, 28); up = 1 - (1 - cl(t / 6)) ** 2; pw = ss(5, 7, t) * (1 - ss(9, 11, t)); r = ss(10, 13, t); w = x * .85; T = gait(w, 50 * r, 56 * r, True); T['fr'] = (T['fr'][0] - pw * 40 * sn(t * 2.4), 0, 0); T.update(body=(r * sn(w + .7) * 7 + pw * 4, 0, 0), neck=(pw * 16 + r * 26, 0, 0), head=(pw * 14 + r * 4, 0, 0), tail=(r * 44, sn(t * .5) * 16, 0)); S.add('ox', foot((0, -2.8 * (1 - up) + r * .16 * abs(sn(w)), 2 + x), 0, 1.25), T); c = min(16, x * .8); return (-7.4, 2.6, 5.0 + c), (0, 1.2, 4 + c), 56
+def s_total(S, t):
+    man(S, 'signdog', t); r = ss(18, 23, t) * (1 - ss(33, 38, t)); dusk(S, (0, 0, 2), 3.8, t, 30); (t > 6) and hunter(S, 'totality', (0, 0, 2 + 3.4 * ss(18, 37, t)), 0, t, r, (t - 38) % 17 if t > 38 else -9, 1.18, 1 - (1 - cl((t - 6) / 10)) ** 2); curse(S, 'bellows', (0, 0, 9.0), 180); return (-5.4, 2.4, 6.4), (0, 1.2, 4.4), 56
+def s_tiger(S, t):
+    man(S, 'signlow', t); r = ss(18, 23, t) * (1 - ss(33, 38, t)); dusk(S, (0, 0, 2), 3.8, t, 30); (t > 6) and hunter(S, 'tiger', (0, 0, 2 + 3.8 * ss(18, 37, t)), 0, t, r, (t - 38) % 19 if t > 38 else -9, 1.08, 1 - (1 - cl((t - 6) / 10)) ** 2); curse(S, 'gaunt', (0, 0, 8.2), 180, 0, {'torso': (12 * sn(t) * ss(40, 44, t), 0, 0)}); return (-4.8, 1.9, 6.4), (0, 1.0, 4.4), 54
+def night(eye, r, u, f, w, S): S.f.clear(.10, .12, .19)
+def s_ritual(S, t):
+    S.sky = (.10, .12, .19); man(S, 'treasure', min(t, 84)); at = (0, 0, -4.2); dusk(S, at, 11, t - 16, 92); q = t - 48
+    if q > 0: u = cl(q / 44); u = u * u * (3 - 2 * u); general(S, at, 0, q, 0, wheel=1 if q > 58 else 0, wq=q - 58, up=u)
+    k = ss(30, 80, t); return (-2.6 - 1.2 * k, 1.5 + .3 * k, 4.6 + 6.0 * k), (0, 1.3 + 2.7 * k, -1.2 - 1.8 * k), 50
+def s_general(S, t):
+    S.sky = (.10, .12, .19); a, q = (0, 0) if t < 14 else (1, t - 14) if t < 40 else (2, t - 40) if t < 74 else (3, t - 74) if t < 106 else (0, 0); w = 1 if t > 52 else 0; w = 2 if t > 104 else w; wq = t - 104 if t > 104 else t - 52; general(S, (0, 0, 1.6 * ss(0, 14, t) - 1.6), 0, 60 + t, 1 - ss(10, 15, t) if t < 15 else 0, a, q, w, wq)
+    for i, (x, z, h) in enumerate(((-2.2, 4.0, 27), (.2, 4.6, 58), (2.4, 4.0, 91))): k = ss(h, h + 11, t); curse(S, 'gaunt', (x * (1 + k), (2.6 * sn(k * math.pi)), z + 5 * k), 180, 0, {'torso': (-46 * k, 0, 34 * k)})
+    return (-7.4 + .014 * t, 2.6, 7.4), (0, 2.9, .8), 58
+def garden(eye, r, u, f, w, S):
+    if not hasattr(S, 'gp'):
+        src = open(A + 'shaders/core/domain.fsh').read(); src = src[:src.index('void main() {')] + 'in vec2 q; uniform vec3 X, Y, Z, E; uniform float W; void main(){ vec3 d = normalize(Z + X * q.x * W * 1.77778 + Y * q.y * W); fragColor = vec4(d.y < 0. ? gardenFloor(E + d * (E.y / -d.y), E, d) : gardenSky(E, d), 1.); }'
+        p = S.c.program(vertex_shader='#version 150\nin vec2 P; out vec2 q; out vec2 uv; void main(){q=P;uv=P;gl_Position=vec4(P,0,1);}', fragment_shader=src); n = np.random.default_rng(11).integers(0, 256, (256, 256), dtype=np.uint8); T = S.c.texture((256, 256), 4, np.dstack([n, np.roll(np.roll(n, -17, 0), -37, 1), n, np.full_like(n, 255)]).tobytes()); T.filter = (moderngl.LINEAR,) * 2; S.gp = p, T, S.c.vertex_array(p, [(S.c.buffer(np.array([-1, -1, 3, -1, -1, 3], 'f4').tobytes()), '2f', 'P')])
+    p, T, v = S.gp; loc = lambda a: (-a[0], a[1], -a[2]); T.use(5); p['Sampler5'].value = 5; p['X'].value, p['Y'].value, p['Z'].value, p['E'].value, p['W'].value, p['Time'].value = loc(r), loc(u), loc(f), loc(eye), w, S.now / 20; S.c.disable(moderngl.DEPTH_TEST | moderngl.BLEND); v.render()
+def spikes(S, p, t, life=18):
+    if not 0 < t < life: return
+    up = cl(t / 3) * (1 - ss(9, life, t))
+    for i in range(9):
+        w = i * 2.4; r = 0 if i == 0 else .35 + .75 * hs(i + 3); h = (3.0 if i == 0 else 1.2 + 1.5 * hs(i + 12)) * up; le = 0 if i == 0 else 16 + 12 * hs(i)
+        for j in range(4): y = h * (j + .5) / 4; o = r + y * math.tan(math.radians(le)) * .5; S.add('shade', stand((p[0] + cs(w) * o, y, p[2] + sn(w) * o), math.degrees(w) + 90, 0, 0, 1.6 * (1 - j * .23)) @ Sc(1, max(.01, h), 1), only=['drop'], tint=(.62, .69, .94) if j == 3 else (.33, .38, .54))
+def s_garden(S, t):
+    S.now = t; foes = ((-2.6, 6.4), (2.8, 7.4), (.2, 9.4))
+    if t < 30: v = rig.sample(moves.MOVES['garden']['keys'], t); S.back = dark; S.man(v, MOB(0, 0, 0, 180), .10 + .75 * ss(3, 14, t), .8); return (.25 * (1 - t / 30), 1.45, 4.4 - .9 * ss(0, 30, t)), (0, 1.3, 0), 34 - 6 * ss(0, 28, t)
+    S.back = garden; man(S, 'garden', min(t, 55)); q = t - 30
+    for i, (x, z) in enumerate(foes): k = max(sn(cl((q - b) / 12) * math.pi) for b in (30, 58, 86)); curse(S, 'gaunt', (x, 1.6 * k, z), 180, 0, {'torso': (-20 * k, 0, 10 * sn(t * .5 + i))})
+    n = sum(map(len, S.jobs.values())); surge(S, q)
+    if 'tide' in S.jobs: a = np.array(S.jobs['tide'], 'f4').reshape(-1, 12); a[:, 8:11] = (.13, .16, .26); S.jobs['tide'] = a.ravel().tolist()
+    for i, (x, z) in enumerate(foes):
+        for b in (30, 58, 86, 100): spikes(S, (x, 0, z), q - b)
+        snake(S, (x, 0, z - 2.2), 0, q - 26) if i == 1 else None
+        if i != 1: owl(S, (x, 0, z - 6), 0, 6, 0, q - 40); bolts(S, (x, 0, z), q - 58, 9, 2, 10)
+    k = ss(0, 40, q); return (-1.5 - 5.5 * k, 2.2 + 1.8 * k, -3.4 - 4.4 * k), (0, 2.0 + .8 * k, 4.5), 66
+SC = [('MAHITO  Stored Souls and Soul Isomer', 92, s_souls), ('MAHITO  Arm Blade', 24, s_blade), ('MAHITO  Body Repel', 48, s_repel), ('GETO  Absorb Curse', 44, s_eat), ('GETO  Release Curses', 66, s_release), ('GETO  Curse Swarm', 24, s_swarm), ('GETO  Devouring Worm', 30, s_worm), ('GETO  Flying Ray', 60, s_ray), ('GETO  Rainbow Dragon', 58, s_dragon), ('GETO  Maximum: Uzumaki', 74, s_uzumaki), ('DAGON  Shikigami Shoal', 24, s_shoal), ('DAGON  Water Jet', 28, s_jet), ('DAGON  Water Shell', 54, s_shell), ('DAGON  Giant Eel', 32, s_eel), ('DAGON  Undertow', 36, s_tow), ('DAGON  Disaster Tides', 54, s_wave), ('DAGON  Horizon of the Captivating Skandha', 66, s_beach), ('DAGON  Horizon of the Captivating Skandha', 72, s_open), ('TEN SHADOWS  Divine Dogs', 72, s_dogs), ('TEN SHADOWS  Nue', 36, s_nue), ('TEN SHADOWS  Toad', 38, s_toad), ('TEN SHADOWS  Great Serpent', 36, s_serp), ('TEN SHADOWS  Rabbit Escape', 48, s_rabbit), ('TEN SHADOWS  Max Elephant', 64, s_eleph), ('TEN SHADOWS  Round Deer', 60, s_deer), ('TEN SHADOWS  Piercing Ox', 40, s_ox), ('TEN SHADOWS  Divine Dog: Totality', 58, s_total), ('TEN SHADOWS  Tiger Funeral', 58, s_tiger), ('TEN SHADOWS  With this treasure, I summon...', 124, s_ritual), ('TEN SHADOWS  Divine General Mahoraga', 124, s_general), ('TEN SHADOWS  Chimera Shadow Garden', 140, s_garden)]
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 24)
 def frame(S, sc, t):
     S.back = None; a = sc[2](S, t); im = S.shot(*a, floor=not S.back); d = ImageDraw.Draw(im); d.text((28, S.h - 52), sc[0], font=F, fill='white', stroke_width=3, stroke_fill=(20, 18, 28)); return im
 if __name__ == '__main__':
     S = Stage(1280, 720)
     if sys.argv[1] == 'sheet':
-        fr = {0: (20, 53, 72), 1: (5, 9), 2: (10, 24), 3: (4, 18, 28), 4: (12, 60), 5: (8,), 6: (12, 17), 7: (30,), 8: (22, 30, 42), 9: (16, 29, 40, 56), 10: (8,), 11: (12,), 12: (20,), 13: (10, 15), 14: (8, 19), 15: (16, 24, 32), 16: (26, 50), 17: (6, 18, 28, 33, 38, 44, 52, 66)}; only = [int(q) for q in sys.argv[3].split(',')] if len(sys.argv) > 3 else list(fr); fr = {k: fr[k] for k in only}; c = [frame(S, SC[i], t).resize((640, 360), Image.LANCZOS) for i, q in fr.items() for t in q]; w = 4; o = Image.new('RGB', (640 * w, 360 * math.ceil(len(c) / w)))
+        fr = {0: (20, 53, 72), 1: (5, 9), 2: (10, 24), 3: (4, 18, 28), 4: (12, 60), 5: (8,), 6: (12, 17), 7: (30,), 8: (22, 30, 42), 9: (16, 29, 40, 56), 10: (8,), 11: (12,), 12: (20,), 13: (10, 15), 14: (8, 19), 15: (16, 24, 32), 16: (26, 50), 17: (6, 18, 28, 33, 38, 44, 52, 66), 18: (14, 32, 52), 19: (8, 15, 20), 20: (13, 18), 21: (14, 20), 22: (22,), 23: (17, 32, 38), 24: (40,), 25: (9, 24), 26: (30, 42), 27: (43,), 28: (30, 70, 118), 29: (24, 28, 56, 60, 88, 112), 30: (38, 62, 90)}; only = [int(q) for q in sys.argv[3].split(',')] if len(sys.argv) > 3 else list(fr); fr = {k: fr[k] for k in only}; c = [frame(S, SC[i], t).resize((640, 360), Image.LANCZOS) for i, q in fr.items() for t in q]; w = 4; o = Image.new('RGB', (640 * w, 360 * math.ceil(len(c) / w)))
         for i, a in enumerate(c): o.paste(a, (i % w * 640, i // w * 360))
         o.save(sys.argv[2], quality=90)
     else:

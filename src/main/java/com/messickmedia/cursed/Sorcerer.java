@@ -24,6 +24,9 @@ public final class Sorcerer {
     /** The curses he has swallowed, by kind, and whether a technique drawn out of one is waiting to be used. */
     public final int[] curses = {2, 0, 0};
     public boolean drawn;
+    /** Ten Shadows: the General has been beaten once; and what lies in his shadow. */
+    public boolean tamed;
+    public final net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> shadow = net.minecraft.core.NonNullList.withSize(27, net.minecraft.world.item.ItemStack.EMPTY);
     public boolean dirty = true, forceFlash;
 
     public float max() { return 100 + 2 * level + 9 * reserves; }
@@ -56,6 +59,9 @@ public final class Sorcerer {
     /** Any hue, always strong enough to burn. */
     static int randomColor(net.minecraft.util.RandomSource r) { return Mth.hsvToRgb(r.nextFloat(), 0.62F + r.nextFloat() * 0.33F, 1); }
 
+    /** For the test film: written down and read again. */
+    public static Sorcerer film(Sorcerer s, HolderLookup.Provider p) { return SAVE.read(null, SAVE.write(s, p), p); }
+
     static final IAttachmentSerializer<CompoundTag, Sorcerer> SAVE = new IAttachmentSerializer<>() {
         @Override
         public Sorcerer read(IAttachmentHolder holder, CompoundTag t, HolderLookup.Provider p) {
@@ -76,6 +82,8 @@ public final class Sorcerer {
             int[] c = t.getIntArray("curses");
             if (c.length == 3) System.arraycopy(c, 0, s.curses, 0, 3);
             s.drawn = t.getBoolean("drawn");
+            s.tamed = t.getBoolean("tamed");
+            if (t.contains("shadow")) net.minecraft.world.ContainerHelper.loadAllItems(t.getCompound("shadow"), s.shadow, p);
             return s;
         }
 
@@ -97,6 +105,8 @@ public final class Sorcerer {
             t.putInt("souls", s.souls);
             t.putIntArray("curses", s.curses.clone());
             t.putBoolean("drawn", s.drawn);
+            t.putBoolean("tamed", s.tamed);
+            t.put("shadow", net.minecraft.world.ContainerHelper.saveAllItems(new CompoundTag(), s.shadow, p));
             return t;
         }
     };

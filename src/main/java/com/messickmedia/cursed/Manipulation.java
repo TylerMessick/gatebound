@@ -178,27 +178,30 @@ public final class Manipulation {
     public static Vec3 path(int kind, Vec3 at, float yaw, float b, float len, double s) {
         Vec3 f = Tech.flat(yaw), side = new Vec3(-f.z, 0, f.x);
         double u = s / len, in = Mth.clamp(u, 0, 1);
+        if (kind == 3) return at.add(f.scale(s * 0.62)).add(0, 6.2 * Math.sin(Math.PI * in) - 0.4 * in, 0).add(side.scale(0.7 * Math.sin(2 * Math.PI * in)));                                     // the great serpent: up, and over
         if (kind == 2) return at.add(f.scale(s)).add(0, 4.4 * Math.sin(Math.PI * in) * (1 - 0.45 * in) + b * in, 0).add(side.scale(0.9 * Math.sin(2.5 * Math.PI * in)));                 // the eel: out of the floor, over, and in again
         if (kind == 0) return at.add(Vec3.directionFromRotation(b, yaw).scale(s)).add(0, 1.5 * Math.sin(Math.PI * in), 0).add(side.scale(0.55 * Math.sin(2 * Math.PI * in)));
         double down = Mth.clamp(u / 0.40, 0, 1), up = Mth.clamp((u - 0.62) / 0.38, 0, 1);
         return at.add(f.scale(s)).add(0, -b * down * down * (3 - 2 * down) + 7.5 * up * up, 0).add(side.scale(1.9 * Math.sin((u - 0.5) * 11) * Math.sin(Math.PI * in)));
     }
 
-    public static float speed(int kind) { return kind == 0 ? 1.55F : kind == 1 ? 1.30F : 1.45F; }
-    public static float body(int kind) { return kind == 0 ? 5.6F : kind == 1 ? 16.5F : 9.5F; }
+    public static float speed(int kind) { return kind == 0 ? 1.55F : kind == 1 ? 1.30F : kind == 2 ? 1.45F : 1.0F; }
+    public static float body(int kind) { return kind == 0 ? 5.6F : kind == 1 ? 16.5F : kind == 2 ? 9.5F : 8.5F; }
 
     static void serpent(ServerPlayer p, int kind, Vec3 at, float yaw, float b, float len, float bite, float graze) {
         ServerLevel l = p.serverLevel();
         int life = (int) Math.ceil((len + body(kind)) / speed(kind));
         Net.cue(l, Net.SERPENT, kind, at, yaw, b, len, life, 0);
         Vec3 end = path(kind, at, yaw, b, len, len), before = path(kind, at, yaw, b, len, len - 0.5), d = end.subtract(before);
-        if (kind == 2) pool(l, at, 3.4, life);
+        if (kind == 3) Shadows.pool(l, at, 4.2, life);
+        else if (kind == 2) pool(l, at, 3.4, life);
         else gate(l, at, yaw, kind == 0 ? b * 0.5F : 12, kind == 0 ? 1.7 : 3.4, life);
-        if (kind == 2) Fight.in((int) (len / speed(kind)) - 4, () -> pool(l, end, 3.4, (int) (body(kind) / speed(kind)) + 8));
+        if (kind == 3) Fight.in((int) (len / speed(kind)) - 4, () -> Shadows.pool(l, end, 4.2, (int) (body(kind) / speed(kind)) + 8));
+        else if (kind == 2) Fight.in((int) (len / speed(kind)) - 4, () -> pool(l, end, 3.4, (int) (body(kind) / speed(kind)) + 8));
         else Fight.in((int) (len / speed(kind)) - 4, () -> gate(l, end, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), kind == 0 ? 1.7 : 3.4, (int) (body(kind) / speed(kind)) + 8));
         Map<LivingEntity, Integer> done = new HashMap<>();
-        double wide = kind == 0 ? 1.25 : kind == 1 ? 2.1 : 1.6;
-        int light = kind == 2 ? Tides.C_SEA : C_HORDE;
+        double wide = kind == 0 ? 1.25 : kind == 1 ? 2.1 : kind == 2 ? 1.6 : 2.0;
+        int light = kind == 3 ? Shadows.C_SHADE : kind == 2 ? Tides.C_SEA : C_HORDE;
         for (int i = 1; i <= life; i++) {
             int t = i;
             Fight.in(i, () -> {

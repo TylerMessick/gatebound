@@ -17,6 +17,9 @@ import com.messickmedia.cursed.Tides;
 final class Water {
     private Water() {}
 
+    /** 1 while what floods the place is shadow, not water. */
+    private static boolean dark;
+
     private record Flow(int start, int kind, int id, Vec3 at, float yaw, float len, int life) {}
 
     private static final List<Flow> FLOWS = new ArrayList<>();
@@ -26,13 +29,13 @@ final class Water {
     static void tick(int now) { FLOWS.removeIf(f -> now - f.start > f.life); }
     static void clear() { FLOWS.clear(); }
 
-    private static void cube(PoseStack ps, MultiBufferSource b, Vec3 cam, double x, double y, double z, float yaw, float pitch, float roll, float sx, float sy, float sz, boolean foam, int light) {
+    static void cube(PoseStack ps, MultiBufferSource b, Vec3 cam, double x, double y, double z, float yaw, float pitch, float roll, float sx, float sy, float sz, boolean foam, int light) {
         if (sx < 0.02F || sy < 0.02F) return;
         BoxModel.Kit k = BoxModel.Kit.of("tide");
         k.rest();
         Beasts.stand(ps, x - cam.x, y - cam.y, z - cam.z, yaw, pitch, roll, 1);
         ps.scale(sx, sy, sz);
-        k.draw(foam ? "foam" : "sea", ps, b, light, -1, false);
+        k.draw(foam ? "foam" : "sea", ps, b, light, dark ? foam ? 0xFF59648F : 0xFF1B2136 : -1, false);
         ps.popPose();
     }
 
@@ -42,7 +45,7 @@ final class Water {
             if (t < 0) continue;
             switch (f.kind) {
                 case Net.WAVE -> wave(ps, b, cam, f, t);
-                case Net.SURGE -> surge(ps, b, cam, f, t);
+                case Net.SURGE -> { dark = f.id == 1; surge(ps, b, cam, f, t); dark = false; }
                 case Net.JET -> jet(ps, b, cam, f, t);
                 case Net.SHELL -> shell(ps, b, cam, f, t);
                 default -> tow(ps, b, cam, f, t);

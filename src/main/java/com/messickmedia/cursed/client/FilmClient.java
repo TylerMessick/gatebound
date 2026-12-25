@@ -46,6 +46,7 @@ import com.messickmedia.cursed.Manipulation;
 import com.messickmedia.cursed.Net;
 import com.messickmedia.cursed.Fight;
 import com.messickmedia.cursed.Move;
+import com.messickmedia.cursed.Shadows;
 import com.messickmedia.cursed.Shrine;
 import com.messickmedia.cursed.Gamble;
 import com.messickmedia.cursed.Heaven;
@@ -54,6 +55,7 @@ import com.messickmedia.cursed.Limitless;
 import com.messickmedia.cursed.Sorcerer;
 import com.messickmedia.cursed.Tech;
 import com.messickmedia.cursed.Tides;
+import com.messickmedia.cursed.curse.Shade;
 
 /** CI only (-Dcursedflow.film=true): uses every move in a real world, checks it worked, and films it in slow motion. */
 @EventBusSubscriber(modid = CursedFlow.ID, value = Dist.CLIENT)
@@ -335,7 +337,7 @@ public final class FilmClient {
         java.util.function.Function<String, Set> as = n -> (p, s) -> { nobody.up(p, s); s.technique = n; Fight.film(p); Tech.film(p); };
         if (PLAY.equals("perf")) step(2, () -> {
             for (var ours : List.of(ClientEvents.FLOW, ClientEvents.HEAVY, ClientEvents.LAUNCH, ClientEvents.DASH, ClientEvents.STEP, ClientEvents.SHEET, ClientEvents.TECH)) for (var k : Minecraft.getInstance().options.keyMappings)
-                if (k != ours && k.getDefaultKey().equals(ours.getDefaultKey())) log("CLASH " + ours.getName() + " with " + k.getName() + " on " + k.getDefaultKey().getName() + " " + k.getKeyConflictContext());
+                if (k != ours && k.getDefaultKey().equals(ours.getDefaultKey())) if (k.same(ours)) log("CLASH " + ours.getName() + " with " + k.getName() + " on " + k.getDefaultKey().getName() + " " + k.getKeyConflictContext());
         });
         perf("nothing_off", 0, false, nobody, -1);
         perf("nothing", 0, false, nobody, -1);
@@ -351,6 +353,11 @@ public final class FilmClient {
         perf("spirit_body", 0, false, (p, s) -> { as.apply(Idle.ID).up(p, s); s.form = 600; Fight.film(p); }, -1);
         perf("souls", 0, false, as.apply(Idle.ID), 3);
         perf("curses", 1, false, (p, s) -> { as.apply(Heaven.ID).up(p, s); double[][] q = new double[24][]; for (int i = 0; i < 24; i++) q[i] = new double[]{6 + i % 6 * 2, i / 6 * 3 - 5}; wave(p, CursedFlow.WRETCH.get(), true, 40, q); }, -1);
+        perf("uzumaki", 0, false, (p, s) -> { as.apply(Manipulation.ID).up(p, s); s.curses[0] = 9; Tech.film(p); }, 6);
+        perf("wave", 0, false, as.apply(Tides.ID), 5);
+        perf("rabbits", 0, false, as.apply(Shadows.ID), 4);
+        perf("beach", 0, false, as.apply(Tides.ID), 6);
+        perf("garden", 0, false, as.apply(Shadows.ID), 6);
         perf("shrine", 1, false, nobody, 6);
         perf("void", 1, false, (p, s) -> { as.apply(Limitless.ID).up(p, s); s.eyes = true; }, 6);
         perf("gamble", 1, false, as.apply(Gamble.ID), 6);
@@ -602,6 +609,73 @@ public final class FilmClient {
         step(12, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
         step(6, () -> { still("dagon"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
         step(2, () -> server(p -> { place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
+        // ---- Ten Shadows
+        part = "shadows";
+        Set ten = (p, s) -> { p.setShiftKeyDown(false); p.serverLevel().getEntitiesOfClass(Shade.class, new AABB(stage).inflate(80)).forEach(net.minecraft.world.entity.Entity::discard); s.technique = Shadows.ID; s.eyes = false; s.jackpot = 0; s.tamed = true; s.level = 70; s.output = 20; s.reserves = 20; s.energy = s.max(); s.color = 0x6C82D8; s.dirty = true; Fight.film(p); Tech.film(p); };
+        film("dogs", new double[]{-114, 7, 1.4, 4}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{9, 0}); }, 130, p -> ok(Shadows.film(p).size() == 2 && lost() > 20, "both dogs, biting: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shadows.DOGS));
+        film("nue", new double[]{-108, 9.5, 1.8, 4.4}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{9, 0}, new double[]{10, 1.4}); }, 50, p -> ok(hurt() == 2 && lost() > 40, "struck by lightning: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shadows.NUE));
+        film("toad", new double[]{-116, 7.6, 1.6, 4}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{10, 0}); }, 48, p -> ok(wave.get(0).distanceTo(p) < 4.5 && lost() > 10, "reeled in: " + wave.get(0).distanceTo(p)), 3, (Runnable) () -> act(Net.TECH, Shadows.TOAD));
+        film("great_serpent", new double[]{-108, 9, 2.2, 4.4}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{7.5, 0}); }, 46, p -> ok(lost() > 25, "out of the ground: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shadows.SERPENT));
+        film("rabbits", new double[]{-140, 7.4, 2.8, 0.6}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{3, -2}, new double[]{3, 2.4}); }, 66, p -> ok(hurt() == 2, "rabbits everywhere: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shadows.RABBITS));
+        film("elephant", new double[]{-114, 15, 3.6, 8}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0}, new double[]{10, 2}, new double[]{14, 0}); }, 78, p -> ok(hurt() == 3 && lost() > 80, "a very big elephant: " + lost()), 3, (Runnable) () -> act(Net.TECH, Shadows.ELEPHANT));
+        Runnable down = () -> server(p -> { p.setShiftKeyDown(true); Tech.film(p); });
+        film("deer", new double[]{-34, 6, 0.9, 0.2}, 0, (p, s) -> { ten.up(p, s); p.setHealth(12); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{30, 0}); }, 90, p -> { ok(p.getHealth() > 18, "mended: " + p.getHealth()); p.setShiftKeyDown(false); }, 2, down, 4, (Runnable) () -> act(Net.TECH, Shadows.DEER));
+        film("ox", new double[]{-112, 11, 2, 9}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{9, 0}, new double[]{16, 0.4}); }, 54, p -> { ok(hurt() == 2 && lost() > 60, "straight through: " + lost()); p.setShiftKeyDown(false); }, 2, down, 4, (Runnable) () -> act(Net.TECH, Shadows.OX));
+        film("dive", new double[]{-116, 7.4, 1.4, 3.8}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 400, new double[]{8, 0}); }, 40, p -> { ok(p.distanceTo(wave.get(0)) < 5 && lost() > 10, "up behind him: " + p.distanceTo(wave.get(0))); p.setShiftKeyDown(false); }, 2, down, 4, (Runnable) () -> act(Net.TECH, Shadows.DIVE));
+        film("totality", new double[]{-114, 7, 1.4, 4}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 900, new double[]{9, 0}); }, 110, p -> { ok(lost() > 25, "the one they become: " + lost()); p.setShiftKeyDown(false); }, 2, down, 4, (Runnable) () -> act(Net.TECH, Shadows.TOTALITY));
+        film("tiger", new double[]{-114, 6.6, 1.2, 4}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{9, 0}); }, 100, p -> { ok(lost() > 15, "the tiger: " + lost()); p.setShiftKeyDown(false); }, 2, down, 4, (Runnable) () -> act(Net.TECH, Shadows.TIGER));
+        film("mahoraga", new double[]{-26, 9.5, 1.6, -1}, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.BELLOWS.get(), false, 2000, new double[]{8, -1}, new double[]{9, 2}); }, 300, p -> { ok(Shadows.film(p).size() == 1 && lost() > 60, "the General fights for him: " + lost()); p.setShiftKeyDown(false); }, 2, down, 4, (Runnable) () -> act(Net.TECH, Shadows.GENERAL));
+        film("garden", OWN, 0, (p, s) -> { ten.up(p, s); wave(p, CursedFlow.GAUNT.get(), false, 900, new double[]{6, -2.2}, new double[]{7, 2.4}, new double[]{10, 0.4}, new double[]{60, 0}); }, Shadows.END + 10, p -> {
+            ok(wave.stream().filter(e -> e.getMaxHealth() - e.getHealth() > 60).count() == 3 && wave.get(3).getHealth() == wave.get(3).getMaxHealth(), "nobody in the garden is missed: " + lost());
+            ok(!Shadows.inDomain(p) && Tech.film(p, 3), "the garden closes, burnt out");
+        }, 3, (Runnable) () -> act(Net.TECH, Shadows.GARDEN));
+        // ---- the wheel, and who it belongs to
+        Shade[] wild = new Shade[1];
+        step(4, () -> { rate(20); view = null; Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK); server(p -> { place(p); ten.up(p, Fight.data(p)); Fight.data(p).tamed = false; p.setHealth(p.getMaxHealth()); wave(p, CursedFlow.GAUNT.get(), false, 100, new double[]{40, 0}); p.setShiftKeyDown(true); }); });
+        step(4, () -> act(Net.TECH, Shadows.GENERAL));
+        step(110, () -> server(p -> {
+            p.setShiftKeyDown(false);
+            var l = p.serverLevel().getEntitiesOfClass(Shade.class, p.getBoundingBox().inflate(30));
+            ok(l.size() == 1 && l.get(0).wild() && l.get(0).getTarget() == p, "untamed, it turns on him");
+            if (l.isEmpty()) return;
+            wild[0] = l.get(0);
+            p.setGameMode(GameType.CREATIVE);                                                      // the test player is no match for it
+            wild[0].setHealth(300);
+            float[] felt = new float[14];
+            for (int i = 0; i < 14; i++) {
+                float h = wild[0].getHealth();
+                wild[0].invulnerableTime = 0;
+                if (i == 5 || i == 12) continue;
+                wild[0].hurt(p.damageSources().playerAttack(p), 10);
+                felt[i] = h - wild[0].getHealth();
+            }
+            ok(wild[0].wheel() == 1 && felt[0] > 9 && felt[4] < 6.5, "after four blows the wheel turns: " + felt[0] + " then " + felt[4]);
+        }));
+        step(50, () -> server(p -> {
+            if (wild[0] == null) return;
+            for (int i = 0; i < 7; i++) { wild[0].invulnerableTime = 0; wild[0].hurt(p.damageSources().playerAttack(p), 10); }
+            float h = wild[0].getHealth();
+            wild[0].invulnerableTime = 0;
+            wild[0].hurt(p.damageSources().playerAttack(p), 10);
+            float same = h - wild[0].getHealth();
+            h = wild[0].getHealth();
+            wild[0].invulnerableTime = 0;
+            wild[0].hurt(p.damageSources().magic(), 10);
+            ok(wild[0].wheel() == 2 && same < 3 && h - wild[0].getHealth() > 9, "used to fists, not to anything else: " + same + " against " + (h - wild[0].getHealth()));
+            wild[0].setHealth(1);
+            wild[0].invulnerableTime = 0;
+            wild[0].hurt(p.damageSources().source(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC, p), 500);
+            ok(!wild[0].isAlive() && Fight.data(p).tamed, "beaten by the one who called it, it is his");
+            p.setGameMode(GameType.SURVIVAL);
+            Fight.data(p).shadow.set(3, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+            var back = Sorcerer.film(Fight.data(p), p.registryAccess());
+            ok(back.tamed && back.shadow.get(3).getCount() == 7, "saved with him, and what lies in his shadow too");
+            Fight.data(p).shadow.set(3, ItemStack.EMPTY);
+        }));
+        step(6, () -> { Minecraft.getInstance().options.hideGui = false; ClientEvents.Game.techHeld = 20; });
+        step(6, () -> { still("shadows"); server(p -> p.setShiftKeyDown(true)); });
+        step(8, () -> { still("shadows_deep"); ClientEvents.Game.techHeld = 0; Minecraft.getInstance().options.hideGui = true; });
+        step(2, () -> server(p -> { p.setShiftKeyDown(false); place(p); Sorcerer s = Fight.data(p); s.technique = Shrine.ID; s.level = 1; s.output = 0; s.reserves = 0; s.points = 0; s.dirty = true; Fight.film(p); Tech.film(p); }));
         // ---- what cannot be seen
         step(4, () -> {
             rate(20);

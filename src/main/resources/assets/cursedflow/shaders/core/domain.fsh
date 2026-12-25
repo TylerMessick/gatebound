@@ -17,7 +17,7 @@ uniform vec3 Look;
 uniform float Orb;
 uniform float Eyes;
 uniform float Wake;  // rings spreading from the shrine
-uniform float Kind;   // 0 the shrine, 1 the void, 2 the gamble, 3 the hands, 4 the beach
+uniform float Kind;   // 0 the shrine, 1 the void, 2 the gamble, 3 the hands, 4 the beach, 5 the garden
 uniform vec3 Reels;   // where each reel stands, in symbols
 uniform vec3 Blur;
 uniform vec3 Lamp;    // the color of the chance
@@ -389,6 +389,28 @@ vec3 beachFloor(vec3 w, vec3 o, vec3 d) {
     vec4 t = palms(o, d, length(w - o)); return t.w < length(w - o) - .02 ? t.rgb : mix(c, vec3(.62, .82, .93), smoothstep(60., 170., far) * .7);
 }
 
+// ---- Chimera Shadow Garden: a lake of shadow under ribs, and things that surface in it
+vec3 gardenSky(vec3 o, vec3 d) {
+    vec2 sq = floor(vec2(atan(d.x, -d.z) * 24., d.y * 26.)); vec3 c = mix(vec3(.060, .075, .125), vec3(.012, .014, .028), smoothstep(0., .55, d.y)) * (.80 + .35 * n(sq * .33 + vec2(Time * .10, 0.)));
+    c += vec3(.10, .13, .24) * exp(-abs(d.y) * 9.) * (.7 + .5 * n(vec2(sq.x * .4, Time * .3)));
+    float best = 200.; vec3 col = vec3(0.), iv = 1. / (d + vec3(1e-5)), bone = vec3(.52, .55, .62);
+    for (int i = 0; i < 7; i++) {                                                            // a spine far above, a pair of ribs at every joint
+        float z = 20. - float(i) * 9.5, w = 21. + 2.5 * sin(float(i) * 1.7);
+        block(o, d, iv, vec3(-1.6, 25., z - 2.2), vec3(1.6, 28., z + 2.2), bone, best, col); block(o, d, iv, vec3(-.7, 28., z - 1.), vec3(.7, 31., z + 1.), bone * .8, best, col);
+        for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 6; k++) { float a = (float(k) + .5) / 6. * 1.5708, A = float(k) / 6. * 1.5708, C = float(k + 1) / 6. * 1.5708; vec2 p = vec2(sin(A) * w, cos(A) * 26. - 1.), q = vec2(sin(C) * w, cos(C) * 26. - 1.); float th = 1.25 - .10 * float(k); vec2 lo = min(p, q), hi = max(p, q);
+            block(o, d, iv, vec3(s > 0 ? lo.x : -hi.x, lo.y, z - th * .6) - vec3(th * .4, 0., 0.), vec3(s > 0 ? hi.x : -lo.x, hi.y, z + th * .6) + vec3(th * .4, 0., 0.), bone * (1. - .09 * float(k)), best, col); }
+    }
+    if (best < 200.) c = mix(col * .95, vec3(.050, .062, .105), smoothstep(14., 74., best) * .85);
+    return c;
+}
+vec3 gardenFloor(vec3 w, vec3 o, vec3 d) {
+    float far = length(w.xz - o.xz), cut = far > 30. ? 2. : 8.; vec2 p = floor(w.xz * cut) / cut; float rc = length(p), v = n(p * .55 + vec2(Time * .10, Time * .07)) * .6 + n(p * 1.7 - Time * .16) * .4;
+    vec3 c = mix(vec3(.010, .012, .022), vec3(.040, .050, .088), floor(v * 5.) / 4.) + vec3(.05, .065, .12) * step(.78, n(p * vec2(.35, 1.4) + Time * .22));
+    vec2 cell = floor(p / 9.), q = p - (cell + .5) * 9.; float t0 = Time * .35 + h2(cell) * 9., life = fract(t0); vec2 at = (vec2(h2(cell + floor(t0)), h2(cell - floor(t0))) - .5) * 5.; q -= at;   // something looks up, and is gone again
+    float open = smoothstep(.1, .25, life) * smoothstep(.75, .6, life); vec2 e = abs(vec2(abs(q.x) - 1.1, q.y)); if (rc > 7. && e.x < .5 && e.y < .30 * open) c = vec3(.62, .74, 1.);
+    c = mix(c, gardenSky(w, vec3(d.x, -d.y, d.z)) * .8, .30 * pow(1. - max(0., -d.y), 2.5)); return mix(c, vec3(.050, .062, .105), smoothstep(22., 90., far) * .8);
+}
+
 void main() {
     float depth = texture(Sampler1, uv).r;
     vec4 src = texture(Sampler0, uv);
@@ -441,8 +463,8 @@ void main() {
                     vec3 hit = dir * t;
                     vec4 cl = Mat * vec4(hit, 1.);
                     outD = clamp(cl.z / cl.w * .5 + .5, 0., .999999);
-                    col = Kind > 3.5 ? beachFloor(local(hit + Cam), local(Cam), d) : Kind > 2.5 ? palmFloor(local(hit + Cam), local(Cam), d) : Kind > 1.5 ? platform(local(hit + Cam), local(Cam), d) : Kind > .5 ? voidFloor(local(hit + Cam), d) : water(local(hit + Cam), d, uv, hit);
-                } else { outD = 1.; col = Kind > 3.5 ? beachSky(local(Cam), d) : Kind > 2.5 ? palmSky(local(Cam), d) : Kind > 1.5 ? hall(local(Cam), d) : Kind > .5 ? voidSky(d) : sky(d); }
+                    col = Kind > 4.5 ? gardenFloor(local(hit + Cam), local(Cam), d) : Kind > 3.5 ? beachFloor(local(hit + Cam), local(Cam), d) : Kind > 2.5 ? palmFloor(local(hit + Cam), local(Cam), d) : Kind > 1.5 ? platform(local(hit + Cam), local(Cam), d) : Kind > .5 ? voidFloor(local(hit + Cam), d) : water(local(hit + Cam), d, uv, hit);
+                } else { outD = 1.; col = Kind > 4.5 ? gardenSky(local(Cam), d) : Kind > 3.5 ? beachSky(local(Cam), d) : Kind > 2.5 ? palmSky(local(Cam), d) : Kind > 1.5 ? hall(local(Cam), d) : Kind > .5 ? voidSky(d) : sky(d); }
             } else {
                 vec3 xa = rayAt(uv + vec2(px.x, 0), texture(Sampler1, uv + vec2(px.x, 0)).r) - rel, xb = rel - rayAt(uv - vec2(px.x, 0), texture(Sampler1, uv - vec2(px.x, 0)).r);
                 vec3 ya = rayAt(uv + vec2(0, px.y), texture(Sampler1, uv + vec2(0, px.y)).r) - rel, yb = rel - rayAt(uv - vec2(0, px.y), texture(Sampler1, uv - vec2(0, px.y)).r);
@@ -455,12 +477,13 @@ void main() {
                 c *= .40 + key * 1.35 + fill * .70;
                 c += vec3(1.000, 0.157, 0.096) * pow(1. - max(0., dot(N, -dir)), 3.) * .62 * smoothstep(.1, .5, ln.y + .6);
                 c += vec3(1., .5, .16) * lum * max(0., -ln.z) * .22 * smoothstep(34., 6., length(lp - vec3(0., 4., -34.)));
-                if (Kind > 3.5) c = src.rgb * (.82 + .30 * key) + vec3(.05, .05, .03);
+                if (Kind > 4.5) c = src.rgb * (.55 + .55 * fill) * vec3(.88, .94, 1.12) + vec3(.30, .38, .62) * pow(1. - max(0., dot(N, -dir)), 2.5) * .7;
+                else if (Kind > 3.5) c = src.rgb * (.82 + .30 * key) + vec3(.05, .05, .03);
                 else if (Kind > 2.5) c = src.rgb * (.40 + .55 * fill) * vec3(.88, .94, 1.12) + vec3(.32, .48, 1.) * pow(1. - max(0., dot(N, -dir)), 2.5) * .55;
                 else if (Kind > 1.5) c = src.rgb * (.62 + .5 * key) + (Lamp * .22 + vec3(.10, .12, .15)) * pow(1. - max(0., dot(N, -dir)), 2.5) + Lamp * lum * .25;
                 else if (Kind > .5) c = mix(src.rgb * .55, c.bgr, .55) + vec3(.30, .50, .9) * pow(1. - max(0., dot(N, -dir)), 2.5) * .7;
-                if (ln.y > .8 && P.y < .12) c = mix(c, Kind > 3.5 ? beachFloor(lp, local(Cam), d) : Kind > 2.5 ? palmFloor(lp, local(Cam), d) : Kind > 1.5 ? platform(lp, local(Cam), d) : Kind > .5 ? voidFloor(lp, d) : water(lp, d, uv, rel), .9);
-                col = c * (1. - (Kind > 3.5 ? 0. : .35) * smoothstep(14., 30., dist));
+                if (ln.y > .8 && P.y < .12) c = mix(c, Kind > 4.5 ? gardenFloor(lp, local(Cam), d) : Kind > 3.5 ? beachFloor(lp, local(Cam), d) : Kind > 2.5 ? palmFloor(lp, local(Cam), d) : Kind > 1.5 ? platform(lp, local(Cam), d) : Kind > .5 ? voidFloor(lp, d) : water(lp, d, uv, rel), .9);
+                col = c * (1. - (Kind > 3.5 && Kind < 4.5 ? 0. : .35) * smoothstep(14., 30., dist));
             }
         }
         float w = exp(-abs(edge) * (edge > 0. ? 2.6 : .8)) * step(Rad, 135.);

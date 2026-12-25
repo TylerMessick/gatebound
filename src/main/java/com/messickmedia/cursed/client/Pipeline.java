@@ -181,7 +181,7 @@ final class Pipeline {
             domain.safeGetUniform("Cam").set((float) (cam.x - Fx.centre.x), (float) (cam.y - Fx.centre.y), (float) (cam.z - Fx.centre.z));
             domain.safeGetUniform("Fwd").set(fwd.x, fwd.z);
             domain.safeGetUniform("Rad").set(r);
-            domain.safeGetUniform("Kind").set(Fx.beach ? 4F : Fx.palms ? 3F : Fx.gamble ? 2F : Fx.hollow ? 1F : 0F);
+            domain.safeGetUniform("Kind").set(Fx.garden ? 5F : Fx.beach ? 4F : Fx.palms ? 3F : Fx.gamble ? 2F : Fx.hollow ? 1F : 0F);
             if (Fx.gamble) {
                 float pt = mc.getTimer().getGameTimeDeltaPartialTick(false);
                 Vec3 lamp = Fx.lamp();

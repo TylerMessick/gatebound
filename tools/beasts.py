@@ -6,9 +6,9 @@ C = lambda s: [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in s.split()]
 RAMP = dict(skin=C('4a3f57 6d5d74 92808f b5a2a6 d3c3bb'), skinb=C('39404f 56606f 77838d 9aa6a8 bcc6bf'), sore=C('4b2438 72364a 9c5060 c0767a dba096'), bone=C('6f6358 978a74 bcae90 d9cda9 f0e8c8'), nail=C('1d1a22 332e38 504852 776c70 a59a94'),
             plate=C('1f2233 343a50 505a74 76839b a4b1c0'), plateb=C('2b1f33 4a3450 6d4f70 957592 bda0b2'), black=C('07060c 0f0c18 1a1527 2a2140 43345f'), shell=C('14171c 232a2c 37433d 526252 7a8a66'), rust=C('28130f 47201a 6d3426 965038 c07c50'),
             hide=C('101a24 1b2c39 2a4552 40666f 65908f'), pale=C('6b7470 8d9890 b0b9a9 cdd2bd e8ead6'), scale=C('78828c 9aa6ac bcc7c8 dae2de f6faf2'), belly=C('8c8478 b0a690 cfc6a8 e6dfc2 f8f4de'), mane=C('5e6a7c 8290a0 a9b7c0 cddadb f2fafa'), wing=C('30404a 4b6068 6d858a 97b0b0 c2d6d0'),
-            flesh=C('3a0a16 5c1220 86202e b03a40 d4625a'), hand=C('3a3046 564a60 766879 968791 b5a6a6'), fish=C('1c3340 2f5563 4d7f88 7faea8 c2ddcf'), eel=C('16241c 263c2a 3f5c38 647f4a 9aa862'), shark=C('26333f 3c4e5e 586e80 7c92a2 a9bac4'), white=C('8f9a9c b2bcba d0d6d0 e6e9e2 f8f8f2'), sea=C('1d5c9c 2674b4 3190c8 49aed8 8fdcec'), foam=C('9fd4e6 c4e6f0 dcf2f6 eefafc ffffff'), horn=C('2a201c 48382c 6c573e 957d56 c4ad7a'), violet=C('150c26 28174a 432a74 6a47a4 9c78d8'))
+            flesh=C('3a0a16 5c1220 86202e b03a40 d4625a'), hand=C('3a3046 564a60 766879 968791 b5a6a6'), fish=C('1c3340 2f5563 4d7f88 7faea8 c2ddcf'), eel=C('16241c 263c2a 3f5c38 647f4a 9aa862'), shark=C('26333f 3c4e5e 586e80 7c92a2 a9bac4'), white=C('8f9a9c b2bcba d0d6d0 e6e9e2 f8f8f2'), sea=C('1d5c9c 2674b4 3190c8 49aed8 8fdcec'), foam=C('9fd4e6 c4e6f0 dcf2f6 eefafc ffffff'), ink=C('0a0c14 141826 20283c 2f3b58 47587c'), chalk=C('878d9c a9afba c9ced3 e3e6e6 f8f8f4'), stone=C('23262b 363b42 50575e 6f777c 979d9c'), brass=C('3f2b12 6b4a1c 99702a c79c42 eccf78'), rope=C('5e4a2c 84693f ac8e58 cfb27c ebd7a6'), toadg=C('1d2a20 2f4632 4a6a48 6f9264 a3bd8a'), storm=C('2a2233 43374f 64546f 8f7d92 c0afba'), tigerc=C('3a1d12 6a3318 9c5322 c97c34 e8b06a'), oxc=C('1b1214 31201f 4b3230 6b4a42 8f6b5c'), eleph=C('2b3038 434b56 626d79 87949e b3bdc2'), deerc=C('4a3426 6e503a 947356 bb9a78 dcc3a2'), snakew=C('6d7470 909890 b4bbaf d5d9cb f0f1e4'), ivory=C('b4b4b8 d0d0d3 e6e6e8 f6f6f7 ffffff'), coal=C('050506 0d0d0f 18181b 27272b 3e3e44'), sun=C('c88f08 eab30c ffd21a ffe440 fff48c'), horn=C('2a201c 48382c 6c573e 957d56 c4ad7a'), violet=C('150c26 28174a 432a74 6a47a4 9c78d8'))
 KEY = {'#': (13, 9, 17), 'o': (238, 230, 208), 'w': (250, 247, 236), 't': (222, 208, 172), 'T': (176, 156, 122), 'm': (70, 10, 24), 'M': (116, 24, 38), 'r': (206, 40, 46), 'y': (255, 204, 84), 'v': (150, 96, 255), 'b': (134, 170, 255), 'g': (160, 255, 150), 'k': (34, 24, 40)}
-LIT = 'yvbgR'; KEY['R'] = (255, 64, 58)
+LIT = 'yvbgRS'; KEY['S'] = (255, 255, 255); KEY['R'] = (255, 64, 58)
 # faces, drawn. A dot leaves the skin as it is, a digit is a tone of it.
 ART = {
  ('face', 'n'): '3333333.|3##33333|3#b#3##3|3b#b3#b#|33#33.#3|1kkkkkk1|kmMMMMmk|tktkttkt',
@@ -24,13 +24,17 @@ ART = {
  ('dragface', 'e'): '222333333333|234444433333|2344#yy#3333|2344##y#3333|233334443333|223333333332|222222333322|122222222221',
  ('snout', 'n'): '33333333|3#3333#3|33333333|tkkkkkkt|tkTkkTkt', ('snout', 'e'): '3333333|3333333|3333333|kkkkkkk|TkTkTkT',
  ('djaw', 'n'): 'tkTkkTkt|22222222|11111111', ('djaw', 't'): 'MmMMMMmM|' * 6 + 'MmMMMMmM', ('djaw', 'e'): 'TkTkTkT|2222222|1111111',
+ ('houndw', 'n'): '4333334|3#333#3|3#b3b#3|3333333|2333332', ('houndk', 'n'): '2333332|3o333o3|3oR3Ro3|3333333|1222221', ('totalw', 'n'): '43333kkk1|33#33k2k2|3b#33kR#k|333333kkk|33333kkk2|2333k2221',
+ ('muzzle', 'n'): '2##2|2222|tkkt', ('muzzleb', 'n'): '2##2|2222|tkkt', ('owlface', 'n'): '4oooooo4|oo#oo#oo|oy#oo#yo|oo#oo#oo|4ooToo44|34oTo433', ('toadface', 'n'): '2333333332|3333333333|3333333333|kkkkkkkkkk|tkkkttkkkt|4444444444', ('toadeye', 'n'): 'yyy|y#y|yyy',
+ ('snakeface', 'n'): '3333333|3#333#3|3R#3#R3|3333333|2kkkkk2|2tkkkt2', ('bunny', 'n'): '4444|#44#|4rr4', ('elephf', 'n'): '2333333332|3333333333|3#333333#3|3y#3333#y3|3333333333|2333333332|2222222222|1222222221', ('deerf', 'n'): '34443|#444#|g444g|34443|23332',
+ ('oxf', 'n'): '1222221|2333332|R#333#R|2333332|2333332|12#2#21', ('tigerf', 'n'): '3#434#3|4#4#4#4|y#434#y|4444444|34###43|3ooooo3', ('genface', 'n'): '33333333|2##33##2|#SS##SS#|2#S33S#2|33#33#33|3#3333#3|#w#ww#w#|2#w##w#2|3######3',
  ('fishface', 'n'): '1333|#33#|R33R|kkkk|tkTt', ('sharkface', 'n'): '23333332|33333333|#R3333R#|33333333|tTkttkTt|kmMMMMmk',
  ('eelface', 'n'): '2333332|3333333|y#333#y|3333333|kkkkkkk|tkTkTkt',
  ('rayface', 'n'): '2333333332|3#g3333g#3|22kkkkkk22',
 }
 ART['dragface', 'w'] = '|'.join(r[::-1] for r in ART['dragface', 'e'].split('|'))
 for k in ('snout', 'djaw'): ART[k, 'w'] = '|'.join(r[::-1] for r in ART[k, 'e'].split('|'))
-BASE = dict(face='skin', faceb='skinb', facec='skin', faced='skinb', gash='skinb', jaw='skin', eyeball='hide', mask='bone', snap='shell', bug='shell', wormface='rust', dragface='scale', snout='scale', djaw='scale', rayface='hide', fishface='fish', sharkface='shark', eelface='eel', spots='eel', seam='skin', seamb='skinb', ridge='plate', ridgeb='plateb', chitin='rust', fur='mane', back='hide', scaleb='scale')
+BASE = dict(face='skin', faceb='skinb', facec='skin', faced='skinb', gash='skinb', jaw='skin', eyeball='hide', mask='bone', snap='shell', bug='shell', wormface='rust', dragface='scale', snout='scale', djaw='scale', rayface='hide', houndw='chalk', houndk='ink', totalw='chalk', muzzle='chalk', muzzleb='ink', owlface='storm', toadface='toadg', toadeye='toadg', snakeface='snakew', bunny='chalk', elephf='eleph', deerf='deerc', oxf='oxc', tigerf='tigerc', genface='ivory', ivtile='ivory', stripes='tigerc', feather='storm', warts='toadg', tile='stone', shadefur='ink', whitefur='chalk', fishface='fish', sharkface='shark', eelface='eel', spots='eel', seam='skin', seamb='skinb', ridge='plate', ridgeb='plateb', chitin='rust', fur='mane', back='hide', scaleb='scale')
 def smooth(rng, h, w, k):
     a = rng.random((h // k + 2, w // k + 2)).astype(np.float32); return cv2.resize(a, (w + k, h + k), interpolation=cv2.INTER_LINEAR)[:h, :w]
 def paint(mat, side, w, h, rng):
@@ -40,6 +44,26 @@ def paint(mat, side, w, h, rng):
             ln = [h, max(1, h - 1), 0][x % 3]
             for y in range(ln): img[y if mat == 'teethd' else h - 1 - y, x] = (*KEY['tT'[x % 3 == 1]], 255)
         return (img * 0, glow) if side in 'tb' else (img, glow)
+    if mat == 'ragbw':
+        for x in range(w):
+            ln = h - int(rng.integers(0, max(2, h // 3)))
+            for y in range(ln): img[y, x] = (*C('c4c4c8 dcdcdf eeeef0 fafafa')[(x % 3 + (rng.random() < .3)) % 4], 255)
+            if ln > 3: img[ln - 2, x, :3] = (20, 20, 22)
+        return img, glow
+    if mat == 'ragc':
+        t = RAMP['violet' if False else 'rope']
+        for x in range(w):
+            ln = h - int(rng.integers(0, max(2, h // 3)))
+            for y in range(ln): img[y, x] = (*C('16181f 23262f 343a47 4a5264')[(x % 3 + (rng.random() < .3)) % 4], 255)
+            if ln > 3: img[ln - 2, x, :3] = RAMP['brass'][3]
+        return img, glow
+    if mat == 'bolt': img[:] = (*KEY['b'], 255); img[h // 2:, :, :3] = (225, 235, 255); return img, img.copy()
+    if mat == 'dusk':                                                       # a shadow with nothing to cast it
+        c = (w - 1) / 2; yy, xx = np.mgrid[0:h, 0:w]; a = np.arctan2(yy - c, xx - c); d = np.hypot(xx - c, yy - c) / (w / 2) / (.84 + .10 * np.sin(a * 6 + 2) + .05 * np.sin(a * 13) + rng.normal(0, .02, (h, w)))
+        for y in range(h):
+            for x in range(w):
+                if d[y, x] < 1: img[y, x] = (*RAMP['ink'][2 if d[y, x] > .92 else 1 if d[y, x] > .80 or rng.random() < .05 else 0], 255)
+        return img, glow
     if mat == 'gate':                                                       # a hole in the air, eaten out pixel by pixel
         c = (w - 1) / 2; yy, xx = np.mgrid[0:h, 0:w]; r = np.hypot(xx - c, yy - c) / (w / 2); a = np.arctan2(yy - c, xx - c); e = .78 + .13 * np.sin(a * 5 + 1) + .09 * np.sin(a * 11) + rng.normal(0, .035, (h, w)); s = np.sin(a * 3 + r * 9)
         for y in range(h):
@@ -69,6 +93,20 @@ def paint(mat, side, w, h, rng):
         return img, glow
     t = RAMP[BASE.get(mat, mat)]; v = smooth(rng, h, w, 4) * .50 + smooth(rng, h, w, 2) * .38 + rng.random((h, w)) * .10
     v += .16 if side == 't' else -.24 if side == 'b' else np.linspace(.14, -.14, h)[:, None]
+    if mat == 'stripes' and side != 'b':
+        for x in range(w):
+            for y in range(h):
+                if (x * 2 + (y // 2) * 3 + int(rng.random() < .2)) % 9 < 3: v[y, x] = -.2
+    if mat == 'feather':
+        for y in range(h):
+            for x in range(w): v[y, x] += (-.26 if (y + (x % 4 < 2) * 2) % 4 == 3 else .06)
+    if mat == 'warts':
+        for _ in range(w * h // 12): v[int(rng.integers(0, h)), int(rng.integers(0, w))] += .5
+    if mat in ('tile', 'ivtile') and side not in 'tb':
+        for y in range(h):
+            for x in range(w): v[y, x] += -.34 if y % 3 == 2 or (x + (y // 3 % 2) * 2) % 4 == 3 else .10
+    if mat in ('shadefur', 'whitefur'):
+        for x in range(w): v[:, x] += (-.14, .12, .02)[x % 3]
     if mat == 'spots':
         for _ in range(w * h // 9): v[int(rng.integers(0, h)), int(rng.integers(0, w))] -= .5
     if mat in ('fur',):
@@ -158,6 +196,47 @@ M['shark'] = [('body', '', (0, 0, 0), (0, 0, 0), [B('sharkface', -4, -3, -9, 8, 
 M['eel'] = [('head', '', (0, 0, 0), (0, 0, 0), [B('eelface', -3.5, -4, -10, 7, 6, 11), B('spots', -4, -5, -4, 8, 8, 6), B('fin', -.5, -8, -5, 1, 4, 7)]), ('jaw', 'head', (0, 2, -2), (14, 0, 0), [B('eel', -3, 0, -8, 6, 2, 9), B('teethu', -3, -2, -8, 6, 2, 1), B('teethu', -3, -2, -6, 6, 2, 1)]),
  ('seg', '', (0, 0, 0), (0, 0, 0), [B('spots', -3.5, -4, -4.5, 7, 8, 9), B('fin', -.5, -8, -4.5, 1, 4, 9), B('fin', -.5, 4, -4.5, 1, 2, 9)]), ('tail', '', (0, 0, 0), (0, 0, 0), [B('spots', -2.5, -3, -4.5, 5, 6, 9), B('spots', -1.5, -2, 4, 3, 4, 7), B('fin', -.5, -7, -4, 1, 4, 18), B('fin', -.5, 2, 2, 1, 4, 12)])]
 M['tide'] = [('sea', '', (0, 0, 0), (0, 0, 0), [B('sea', -8, -8, -8, 16, 16, 16)]), ('foam', '', (0, 0, 0), (0, 0, 0), [B('foam', -8, -8, -8, 16, 16, 16)]), ('pool', '', (0, 0, 0), (0, 0, 0), [B('pool', -16, -16, 0, 32, 32, 0)])]
+# ---- the ten shadows
+def beast(skin, leg, foot, W, H, L, lw, up, low, neck, head, jaw, tail, extra=(), headat=(0, 0, 0), belly=None):
+    """a four-legged body: chest, haunch, four legs in two pieces, neck, head, jaw, tail"""
+    top = 24 - up - low; hf = L // 2 + 1; hb = L - hf + 1
+    P = [('body', '', (0, top, 0), (0, 0, 0), [B(skin, -W / 2, -H + 2, -hf, W, H, hf), B(skin, -W / 2 + .5 if W % 2 else -W / 2 + 1, -H + 3, 0, W - (1 if W % 2 else 2), H - 1, hb), *([B(belly, -W / 2 + 1, 2, -hf + 1, W - 2, 1, L - 2)] if belly else []), *extra])]
+    for a, z in (('f', -hf + lw / 2 + .5), ('b', hb - lw / 2 - .5)):
+        for s_, n in ((-1, 'r'), (1, 'l')): P += [(a + n, 'body', (s_ * (W / 2 - lw / 2 + .3), 0, z), (0, 0, 0), [B(leg, -lw / 2, -1, -lw / 2, lw, up + 1, lw)]), (a + n + '2', a + n, (0, up, 0), (0, 0, 0), [B(leg, -lw / 2 + (.5 if lw > 2 else 0), 0, -lw / 2 + (.5 if lw > 2 else 0), max(1, lw - (1 if lw > 2 else 0)), low, max(1, lw - (1 if lw > 2 else 0))), B(foot, -lw / 2, low - 1, -lw / 2 - 1, lw, 1, lw + 1)])]
+    P += [('neck', 'body', (0, -H + 4, -hf + 1), neck[0], neck[1]), ('head', 'neck', headat, head[0], head[1])]
+    if jaw: P += [('jaw', 'head', jaw[0], (8, 0, 0), jaw[1])]
+    if tail: P += [('tail', 'body', (0, -H + 4, hb - 1), tail[0], tail[1]), ('tail2', 'tail', tail[2], tail[3], tail[4])]
+    return P
+def hound(f, m, fur, foot, eye):
+    return beast(fur, fur, foot, 6, 7, 13, 2, 5, 5, ((-28, 0, 0), [B(fur, -2.5, -3, -5, 5, 6, 6), B('mane' if fur == 'whitefur' else 'ink', -1, -5, -4, 2, 3, 6)]), ((28, 0, 0), [B(f, -3.5, -3, -5, 7, 5, 6), B(m, -2, -1, -9, 4, 3, 4), B(fur, -3.5, -6, -1, 2, 3, 1), B(fur, 1.5, -6, -1, 2, 3, 1), B(eye, -1, -4, -4, 2, 1, 4)]), ((0, 2, -2), [B(fur, -1.5, 0, -6, 3, 1, 6), B('teethu', -1.5, -1, -6, 3, 1, 1)]), ((-30, 0, 0), [B(fur, -1.5, -1, 0, 3, 3, 6)], (0, 0, 6), (20, 0, 0), [B(fur, -1, -1, 0, 2, 2, 6)]), headat=(0, 0, -5))
+M['houndw'] = hound('houndw', 'muzzle', 'whitefur', 'chalk', 'ink')
+M['houndk'] = hound('houndk', 'muzzleb', 'shadefur', 'ink', 'chalk')
+M['totality'] = beast('whitefur', 'shadefur', 'nail', 11, 12, 20, 4, 7, 7, ((-34, 0, 0), [B('shadefur', -4.5, -5, -8, 9, 10, 9), B('whitefur', -3, -8, -6, 6, 4, 9)]), ((34, 0, 0), [B('totalw', -4.5, -4, -7, 9, 6, 8), B('muzzleb', -3, -1, -13, 6, 4, 6), B('shadefur', -5, -9, -1, 3, 6, 2), B('whitefur', 2, -9, -1, 3, 6, 2), B('teethd', -3, 3, -13, 6, 1, 1)]), ((0, 3, -3), [B('shadefur', -2.5, 0, -9, 5, 2, 9), B('teethu', -2.5, -1, -9, 5, 1, 1)]), ((-26, 0, 0), [B('shadefur', -2.5, -2, 0, 5, 5, 9)], (0, 0, 9), (24, 0, 0), [B('whitefur', -2, -1.5, 0, 4, 4, 10), B('shadefur', -1, -.5, 10, 2, 2, 5)]),
+ extra=[B('shadefur', -5.5, -10.5, -12, 11, 4, 13), *[B('bone', -1, -13, -9 + i * 5, 2, 3, 2) for i in range(4)]], headat=(0, 0, -8))
+M['tiger'] = beast('stripes', 'stripes', 'nail', 9, 9, 18, 3, 5, 6, ((-14, 0, 0), [B('stripes', -4, -4, -5, 8, 8, 6)]), ((14, 0, 0), [B('tigerf', -3.5, -4, -6, 7, 6, 7), B('white', -2.5, -1, -8, 5, 3, 2), B('stripes', -4.5, -6, -2, 3, 3, 1), B('stripes', 1.5, -6, -2, 3, 3, 1), B('teethd', -2.5, 2, -8, 5, 2, 1)]), ((0, 2, -2), [B('white', -2, 0, -5, 4, 2, 5)]), ((-40, 0, 0), [B('stripes', -1, -1, 0, 2, 2, 9)], (0, 0, 9), (50, 0, 0), [B('stripes', -1, -1, 0, 2, 2, 8), B('ink', -1.5, -1.5, 7, 3, 3, 3)]),
+ extra=[B('rope', -5, -7.5, -5, 10, 10, 2), B('brass', -2, -9, -5.5, 4, 3, 3), B('ragc', -5, 2, -5, 10, 6, 0)], headat=(0, 0, -5), belly='white')
+M['ox'] = beast('oxc', 'oxc', 'nail', 13, 13, 22, 4, 6, 6, ((4, 0, 0), [B('oxc', -5, -5, -5, 10, 11, 6), B('shadefur', -5.5, -7, -4, 11, 6, 6)]), ((10, 0, 0), [B('oxf', -3.5, -3, -9, 7, 7, 9), B('horn', -9, -3, -6, 6, 3, 3), B('horn', 3, -3, -6, 6, 3, 3), B('bone', -10, -5, -13, 2, 3, 9), B('bone', 8, -5, -13, 2, 3, 9), B('nail', -10, -5, -17, 2, 2, 4), B('nail', 8, -5, -17, 2, 2, 4), B('brass', -1.5, 3, -10, 3, 2, 1)]), None, ((-64, 0, 0), [B('oxc', -.5, -.5, 0, 1, 1, 8)], (0, 0, 8), (0, 0, 0), [B('shadefur', -1, -1, 0, 2, 2, 4)]),
+ extra=[B('shadefur', -5, -14, -11, 10, 4, 12), B('chitin', -6.5, -9.5, -12, 13, 5, 2), B('chitin', -6.5, -9.5, -6, 13, 5, 2)], headat=(0, 1, -5))
+M['deer'] = beast('deerc', 'deerc', 'nail', 7, 8, 16, 2, 7, 8, ((36, 0, 0), [B('deerc', -2, -10, -2, 4, 12, 4), B('white', -1.5, -8, -3, 3, 9, 1)]), ((-36, 0, 0), [B('deerf', -2.5, -4, -4, 5, 5, 6), B('deerc', -1.5, -2, -8, 3, 3, 4), B('deerc', -5.5, -4, 0, 3, 2, 1), B('deerc', 2.5, -4, 0, 3, 2, 1), *[b for q in (-1, 1) for b in (B('bone', q * 2.5 - .5, -10, 0, 1, 6, 1), B('bone', min(q * 2.5, q * 7.5), -11, 0, 5, 1, 1), B('bone', q * 7 - .5, -17, 0, 1, 7, 1), B('bone', min(q * 7, q * 11), -14, 0, 4, 1, 1), B('bone', q * 10.5 - .5, -18, 0, 1, 5, 1), B('bone', q * 4.5 - .5, -15, -1, 1, 5, 1))]]), None, ((-50, 0, 0), [B('white', -1.5, -1, 0, 3, 3, 4)], (0, 0, 4), (0, 0, 0), [B('white', -1, -.5, 0, 2, 2, 1)]),
+ extra=[B('chalk', -3.5, -6.5, -3, 7, 2, 3), B('chalk', -3.5, -6.5, 3, 7, 1, 2)], headat=(0, -9, 0), belly='white')
+M['elephant'] = [*beast('eleph', 'eleph', 'nail', 20, 19, 26, 6, 7, 7, ((6, 0, 0), [B('eleph', -6, -6, -3, 12, 13, 5)]), ((-6, 0, 0), [B('elephf', -5, -8, -8, 10, 12, 9), B('eleph', -4, -11, -6, 8, 3, 7), B('bone', -6, 3, -12, 2, 2, 8), B('bone', 4, 3, -12, 2, 2, 8), B('bone', -6, 1, -14, 2, 2, 3), B('bone', 4, 1, -14, 2, 2, 3), B('brass', -3, -8.4, -8.4, 6, 3, 1)]), None, ((-70, 0, 0), [B('eleph', -1, -1, 0, 2, 2, 9)], (0, 0, 9), (0, 0, 0), [B('ink', -1.5, -1.5, 0, 3, 3, 2)]),
+  extra=[B('tile', -9, -18, -8, 18, 2, 16), B('rope', -10.5, -12, -3, 21, 14, 2)], headat=(0, 0, -3)), ('trunk', 'head', (0, 1, -7), (8, 0, 0), [B('eleph', -2, 0, -3, 4, 8, 4)]), ('trunk2', 'trunk', (0, 8, -1), (-14, 0, 0), [B('eleph', -1.5, 0, -1.5, 3, 7, 3)]), ('trunk3', 'trunk2', (0, 7, 0), (-20, 0, 0), [B('eleph', -1, 0, -1, 2, 6, 2)]), *two(lambda s, n: [('ear' + n, 'head', (s * 5, -5, -2), (0, s * -24, 0), [B('eleph', 0 if s > 0 else -9, -3, 0, 9, 12, 1)])])]
+M['owl'] = [('body', '', (0, 0, 0), (0, 0, 0), [B('feather', -4, -4, -5, 8, 8, 9), B('feather', -3, -3, 4, 6, 6, 5), B('white', -3, 3, -4, 6, 2, 7)]), ('head', 'body', (0, -2, -5), (0, 0, 0), [B('owlface', -4, -5, -5, 8, 8, 6), B('horn', -1, 0, -8, 2, 3, 3), B('feather', -5, -8, -3, 2, 4, 2), B('feather', 3, -8, -3, 2, 4, 2)]), ('tail', 'body', (0, 0, 8), (-6, 0, 0), [B('feather', -4, -.5, 0, 8, 1, 10), B('ink', -3, 0, 9, 6, 1, 3)]),
+ *two(lambda s, n: [('wing' + n, 'body', (s * 4, -3, -2), (0, 0, 0), [B('feather', 0 if s > 0 else -12, -1, -2, 12, 2, 4), B('feather', 0 if s > 0 else -12, 0, 2, 12, 1, 8)]), ('wing2' + n, 'wing' + n, (s * 12, 0, 0), (0, 0, 0), [B('feather', 0 if s > 0 else -13, -1, -2, 13, 1, 3), B('feather', 0 if s > 0 else -13, 0, 1, 13, 1, 9), B('ink', 0 if s > 0 else -11, 0, 10, 11, 1, 4)]), ('claw' + n, 'body', (s * 2, 4, 1), (30, 0, 0), [B('horn', -1, 0, -1, 2, 4, 2), B('nail', -1.5, 4, -3, 1, 2, 3), B('nail', .5, 4, -3, 1, 2, 3)])])]
+M['toad'] = [('body', '', (0, 16, 2), (-16, 0, 0), [B('warts', -7, -6, -6, 14, 11, 13), B('white', -6, 0, -7, 12, 5, 2), B('rope', -7.5, -2, 2, 15, 2, 6)]), ('head', 'body', (0, -4, -5), (16, 0, 0), [B('toadface', -5, -3, -7, 10, 6, 8), B('warts', -6, -4, -4, 12, 4, 6), B('toadeye', -6, -7, -5, 3, 4, 4), B('toadeye', 3, -7, -5, 3, 4, 4)]), ('jaw', 'head', (0, 3, 0), (6, 0, 0), [B('white', -5, 0, -7, 10, 2, 8), B('flesh', -4, -1, -6, 8, 1, 6)]), ('tongue', '', (0, 0, 0), (0, 0, 0), [B('flesh', -1, -1, -16, 2, 2, 16)]), ('tip', '', (0, 0, 0), (0, 0, 0), [B('flesh', -2, -2, -3, 4, 4, 4)]),
+ *two(lambda s, n: [('leg' + n, 'body', (s * 7, 2, 4), (16, s * -20, 0), [B('warts', -2 if s < 0 else -1, -2, -4, 3, 6, 8)]), ('foot' + n, 'leg' + n, (0, 4, 1), (0, 0, 0), [B('warts', -2, 0, -7, 4, 2, 8), B('nail', -2, 1, -8, 4, 1, 1)]), ('arm' + n, 'body', (s * 6, 2, -5), (16, 0, s * -8), [B('warts', -1.5, 0, -1.5, 3, 7, 3), B('warts', -2.5, 6, -4, 5, 1, 5)])])]
+M['snake'] = [('head', '', (0, 0, 0), (0, 0, 0), [B('snakeface', -3.5, -4, -10, 7, 6, 6), B('snakew', -5, -4.5, -5, 10, 7, 7), B('ink', -2, -5, -4, 4, 1, 5)]), ('jaw', 'head', (0, 2, -3), (16, 0, 0), [B('snakew', -3, 0, -7, 6, 2, 8), B('flesh', -2, -.5, -6, 4, 1, 6)]), ('fang', 'head', (0, 2, -9), (0, 0, 0), [B('bone', -3, 0, 0, 1, 4, 1), B('bone', 2, 0, 0, 1, 4, 1)]),
+ ('seg', '', (0, 0, 0), (0, 0, 0), [B('snakew', -4.5, -4.5, -4.5, 9, 8, 9), B('belly', -3.5, 3.5, -4.5, 7, 1, 9), B('ink', -1.5, -5, -3, 3, 1, 5)]), ('tail', '', (0, 0, 0), (0, 0, 0), [B('snakew', -3, -3, -4.5, 6, 6, 9), B('snakew', -1.5, -1.5, 4, 3, 3, 9)])]
+M['rabbit'] = [('body', '', (0, 21, 1), (0, 0, 0), [B('whitefur', -2, -3, -3, 4, 5, 7), B('chalk', -1, -1, 4, 2, 2, 1)]), ('head', 'body', (0, -2, -3), (0, 0, 0), [B('bunny', -2, -3, -3, 4, 4, 4), B('whitefur', -2, -8, -1, 1, 5, 1), B('whitefur', 1, -8, -1, 1, 5, 1), B('ink', -1, -4, -2, 2, 1, 2)]), ('fore', 'body', (0, 1, -2), (0, 0, 0), [B('whitefur', -2, 0, -1, 1, 2, 1), B('whitefur', 1, 0, -1, 1, 2, 1)]), ('hind', 'body', (0, 0, 3), (0, 0, 0), [B('whitefur', -3, 0, -3, 1, 3, 4), B('whitefur', 2, 0, -3, 1, 3, 4)])]
+# the one nobody has tamed: a temple guardian of black stone, and the wheel that learns
+M['general'] = [('body', '', (0, 0, 0), (0, 0, 0), [B('ivory', -8, -18, -5, 16, 13, 10), B('coal', -6, -5, -4, 12, 6, 8), B('ivtile', -7, -17, -6, 14, 6, 1), B('ivory', -6, -11, -6, 12, 3, 1), B('ivory', -4, -8, -6, 8, 3, 1), B('ivory', -8.5, -4, -5, 17, 2, 10), B('coal', -8, -2, -4.5, 16, 1, 9), B('ivory', -2, -5, -6, 4, 4, 2), B('coal', -1, -4, -6.5, 2, 2, 1), B('ivory', -2, -15, -7, 4, 4, 1), B('coal', -1, -14, -7.5, 2, 2, 1), B('ragbw', -5, -2, -5.4, 10, 12, 0), B('ragbw', -5, -2, 5.2, 10, 11, 0), B('coal', -4, -20, -3, 8, 3, 6), B('ivory', -6, -20, -4, 12, 2, 8), *[B('ivory', -1.5, -17 + 4 * q, 4.5, 3, 3, 2) for q in range(3)]]),
+ ('head', 'body', (0, -19, -1), (0, 0, 0), [B('genface', -4, -8, -5, 8, 9, 8), B('ivtile', -5, -11, -5, 10, 3, 9), B('ivory', -3, -13, -3, 6, 2, 6), B('coal', -.5, -14, -4, 1, 4, 8), B('ivory', -4, -8, -6, 3, 1, 1), B('ivory', 1, -8, -6, 3, 1, 1), B('ivory', -2, -7, -6, 4, 1, 1), B('ivory', -.5, -6, -6.5, 1, 3, 2), B('ivory', -1, -4, -6.5, 2, 1, 2), B('ivory', -5, -5, -6, 2, 5, 4), B('ivory', 3, -5, -6, 2, 5, 4), B('coal', -5.2, -3, -4, 1, 1, 2), B('coal', 4.2, -3, -4, 1, 1, 2),
+   B('ivory', -3, -2, -6.4, 1, 3, 1), B('ivory', 2, -2, -6.4, 1, 3, 1), B('ivory', -2, 1, -6, 4, 2, 2), B('ivory', -1, 3, -5.6, 2, 3, 1), B('ivory', -5.6, -10, -1, 1, 9, 4), B('ivory', 4.6, -10, -1, 1, 9, 4), B('ivory', -6, -13, 1, 1, 6, 2), B('ivory', 5, -13, 1, 1, 6, 2), B('coal', -1, -10, -5.6, 2, 2, 1)]),
+ *two(lambda s, n: [('arm' + n, 'body', (s * 10, -15, 0), (0, 0, s * -5), [B('ivory', -2.5, -2, -3, 5, 13, 6), B('ivtile', -4 + s, -5, -4.5, 8, 4, 9), B('coal', -3.5 + s, -1, -4, 7, 1, 8), B('ivtile', -3.5 + s, 0, -4, 7, 3, 8), B('ivory', -1 + s * 4, -7, -1, 2, 4, 2)]), ('fore' + n, 'arm' + n, (0, 11, 0), (-14, 0, 0), [B('ivory', -3, 0, -3, 6, 11, 6), B('ivtile', -3.5, 1, -3.5, 7, 6, 7), B('coal', -3.2, 8, -3.2, 6, 1, 6), *([B('ivory', -3, 11, -3, 6, 4, 6), B('coal', -3.2, 13, -3.2, 6, 1, 1)] if s > 0 else [B('ivory', -3, 11, -3, 6, 3, 6), B('ivory', -1, 4, -5, 2, 9, 2), B('coal', -1, 13, -5, 2, 13, 3), B('ivory', -.5, 13, -8, 1, 14, 3), B('ivory', -1, 26, -6, 2, 4, 4), B('ivory', -.5, 30, -6, 1, 3, 2)])]),
+  ('leg' + n, '', (s * 4.5, 1, 0), (0, 0, 0), [B('ivory', -3.5, -1, -3.5, 7, 12, 7), B('ivtile', -4 + s * .5, -1, -4.5, 8, 7, 9)]), ('shin' + n, 'leg' + n, (0, 11, 0), (0, 0, 0), [B('ivory', -3, 0, -3, 6, 12, 6), B('ivory', -2, -1, -4.5, 4, 4, 2), B('coal', -1, 0, -5, 2, 2, 1), B('ivtile', -3.5, 4, -3.5, 7, 5, 7), B('coal', -3.2, 9, -3.2, 6, 1, 6), B('ivory', -3.5, 10, -6, 7, 2, 10)])]),
+ ('wheel', '', (0, -33, 5), (0, 0, 0), [B('sun', -2, -2, -1.5, 4, 4, 3), B('sun', -1, -13, -.5, 2, 26, 1), B('sun', -13, -1, -.5, 26, 2, 1), *[B('sun', x - 1, y - 1, -1, 3 if x else 2, 3 if y else 2, 2) for x, y in ((0, -15), (0, 13), (-15, 0), (13, 0))]]), ('wheelb', 'wheel', (0, 0, 0), (0, 0, 45), [B('sun', -1, -13, -.5, 2, 26, 1), B('sun', -13, -1, -.5, 26, 2, 1), B('sun', -1, -16, -1, 2, 3, 2), B('sun', -1, 13, -1, 2, 3, 2), B('sun', -16, -1, -1, 3, 2, 2), B('sun', 13, -1, -1, 3, 2, 2)]),
+ *[(f'rim{i}', 'wheel', (0, 0, 0), (0, 0, i * 45), [B('sun', -5, -12, -1, 10, 2, 2)]) for i in range(8)]]
+M['shade'] = [('pool', '', (0, 0, 0), (0, 0, 0), [B('dusk', -16, -16, 0, 32, 32, 0)]), ('drop', '', (0, 0, 0), (0, 0, 0), [B('ink', -2, -2, -2, 4, 4, 4)]), ('spark', '', (0, 0, 0), (0, 0, 0), [B('bolt', -1, -1, -8, 2, 2, 16)])]
 def pack(parts):
     boxes = sorted(((int(2 * (np.ceil(b[4]) + np.ceil(b[6]))), int(b[5] + np.ceil(b[6])), pi, bi) for pi, p in enumerate(parts) for bi, b in enumerate(p[4])), key=lambda q: -q[1])
     for S in (64, 128, 256):

@@ -72,7 +72,7 @@ public final class Fight {
     public static void later(int ticks, Runnable r) { in(ticks, r); }
 
     /** Who one of his would go for: whatever is hostile, and whoever he may fight. */
-    public static boolean enemy(ServerPlayer p, LivingEntity t) { return foe(p, t) && (t instanceof Enemy || t instanceof Player || t == p.getLastHurtMob() || t == p.getLastHurtByMob()); }
+    public static boolean enemy(ServerPlayer p, LivingEntity t) { return foe(p, t) && (t instanceof Enemy || t instanceof com.messickmedia.cursed.curse.Shade || t instanceof Player || t == p.getLastHurtMob() || t == p.getLastHurtByMob()); }
 
     public static void byRemade(ServerPlayer p, LivingEntity it, LivingEntity t, float damage, boolean big) {
         Vec3 f = t.position().subtract(it.position()).multiply(1, 0, 1).normalize(), at = t.getBoundingBox().getCenter();
@@ -82,6 +82,11 @@ public final class Fight {
         if (big) Net.cue(p.serverLevel(), Net.SHAKE, 0, at, 0.35, 0, 0, 0, 0);
         snd(p.serverLevel(), at, big ? "hit_heavy" : "hit", 0.9, 0.9 + p.getRandom().nextFloat() * 0.2);
     }
+
+    public static void shadow(ServerLevel l, Vec3 at, double size, int life) { Shadows.pool(l, at, size, life); }
+    public static void shake(ServerLevel l, Vec3 at, double much) { Net.cue(l, Net.SHAKE, 0, at, much, 0, 0, 0, 0); }
+    /** What somebody hurts others with, as the wheel tells things apart: his technique, his weapon, his bare hands. */
+    public static String how(ServerPlayer p, net.minecraft.world.damagesource.DamageSource by) { return Tech.busy(p) ? data(p).technique : blade(p) ? "blade" : by.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK) ? "hands" : by.getMsgId(); }
 
     /** Takes energy for something that goes on. False when there is none left. */
     public static boolean fuel(ServerPlayer p, float amount) {
@@ -98,8 +103,8 @@ public final class Fight {
         if (FILM) System.out.println("FILMSND " + System.nanoTime() + " " + name + " " + vol + " " + pitch);
         l.playSound(null, at.x, at.y, at.z, CursedFlow.sound(name), SoundSource.PLAYERS, (float) vol, (float) pitch); }
 
-    static boolean foe(LivingEntity p, LivingEntity t) {
-        if (t instanceof com.messickmedia.cursed.curse.Remade m && m.owner() == p || t instanceof Curse c && c.owner() == p || t instanceof com.messickmedia.cursed.curse.Ray) return false;
+    public static boolean foe(LivingEntity p, LivingEntity t) {
+        if (t instanceof com.messickmedia.cursed.curse.Remade m && m.owner() == p || t instanceof Curse c && c.owner() == p || t instanceof com.messickmedia.cursed.curse.Ray || t instanceof com.messickmedia.cursed.curse.Shade d && d.owner() == p) return false;
         if (t == p || !t.isAlive() || t.isSpectator() || t instanceof AbstractVillager || t instanceof TamableAnimal a && a.isTame()) return false;
         return !(t instanceof Player q) || !q.isCreative() && (!(p instanceof Player me) || me.canHarmPlayer(q));
     }
@@ -520,6 +525,7 @@ public final class Fight {
 
     @SubscribeEvent
     public void onDeath(LivingDeathEvent e) {
+        if (e.getSource().getEntity() instanceof ServerPlayer q) Shadows.died(q, e.getEntity());
         if (!(e.getSource().getEntity() instanceof ServerPlayer p) || !(e.getEntity() instanceof Enemy)) return;
         LivingEntity t = e.getEntity();
         Idle.took(p, t);

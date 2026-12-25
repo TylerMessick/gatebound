@@ -11,7 +11,9 @@ public enum Kit {
     LOVE_TRAIN  (0xFFB52E, "1 3 6 12 20 30 40",          "26 90 160 130 170 340 1500",          "9 20 16 24 28 46 100"),
     IDLE        (0x86A4FF, "1 4 7 10 18 28 45",          "34 60 320 220 260 320 1700",          "10 15 32 18 34 36 125"),
     MANIPULATION(0x7A4BD8, "1 4 1 2 10 25 45",          "30 90 30 70 200 420 1300",            "9 18 6 12 22 58 95"),
-    TIDES       (0x3FA9E0, "1 4 8 12 18 26 45",          "28 70 180 110 170 400 1700",          "9 15 20 20 24 55 125");
+    TIDES       (0x3FA9E0, "1 4 8 12 18 26 45",          "28 70 180 110 170 400 1700",          "9 15 20 20 24 55 125"),
+    TEN_SHADOWS (0x6C82D8, "1 3 6 10 14 24 45",         "120 80 90 150 280 400 1700",         "10 16 13 21 20 50 125"),
+    TEN_SHADOWS_DEEP(0x9AA6E8, "20 16 5 28 2 30 60",    "420 210 90 300 10 420 2600",         "34 26 11 34 0 48 150");
 
     public static final int COUNT = 7;
     public final int color;
@@ -35,6 +37,7 @@ public enum Kit {
             case Heaven.ID -> Heaven.tool(p.getMainHandItem()) ? HEAVENLY_ARMED : HEAVENLY;
             case Gamble.ID -> LOVE_TRAIN;
             case Idle.ID -> IDLE;
+            case Shadows.ID -> p.isShiftKeyDown() ? TEN_SHADOWS_DEEP : TEN_SHADOWS;
             case Tides.ID -> TIDES;
             case Manipulation.ID -> MANIPULATION;
             default -> null;

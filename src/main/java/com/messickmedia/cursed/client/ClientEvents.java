@@ -73,13 +73,14 @@ public final class ClientEvents {
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(CursedFlow.REMADE.get(), RemadeRenderer::new);
         e.registerEntityRenderer(CursedFlow.RAY.get(), RayRenderer::new);
+        e.registerEntityRenderer(CursedFlow.SHADE.get(), ShadeRenderer::new);
         e.registerEntityRenderer(CursedFlow.WRETCH.get(), c -> new CurseRenderer(c, "wretch", 0.5F));
         e.registerEntityRenderer(CursedFlow.GAUNT.get(), c -> new CurseRenderer(c, "gaunt", 0.5F));
         e.registerEntityRenderer(CursedFlow.BELLOWS.get(), c -> new CurseRenderer(c, "bellows", 1.0F));
     }
 
     @SubscribeEvent
-    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { for (String s : new String[]{"wretch", "gaunt", "bellows", "stoop", "lank", "isomer", "ray"}) e.registerLayerDefinition(CurseModel.layer(s), () -> CurseModel.build(s)); }
+    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { for (String s : new String[]{"wretch", "gaunt", "bellows", "stoop", "lank", "isomer", "ray", "houndw", "houndk", "totality", "tiger", "general"}) e.registerLayerDefinition(CurseModel.layer(s), () -> CurseModel.build(s)); }
 
     @SubscribeEvent
     public static void players(EntityRenderersEvent.AddLayers e) { for (var s : e.getSkins()) if (e.getSkin(s) instanceof PlayerRenderer r) r.addLayer(new Flames(r)); }
@@ -236,11 +237,12 @@ public final class ClientEvents {
         }
 
         /** A soul pulled out of shape takes the body with it. */
-        @SubscribeEvent
+        @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
         public static void warp(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) {
             Fx.Warp w = Fx.WARPS.get(e.getEntity().getId());
             if (w == null) return;
             float t = Fx.now() - w.start(), k = Mth.clamp(t / w.life(), 0, 1), much = w.much() * Mth.sin((float) Math.sqrt(k) * Mth.PI);
+            if (!pushed.add(e.getEntity().getId())) return;                                       // drawn twice at once: leave it
             PoseStack ps = e.getPoseStack();
             ps.pushPose();
             float h = e.getEntity().getBbHeight();
@@ -254,8 +256,11 @@ public final class ClientEvents {
             ps.translate(0, 0.02F * h * much, 0);
         }
 
-        @SubscribeEvent
-        public static void unwarp(net.neoforged.neoforge.client.event.RenderLivingEvent.Post<?, ?> e) { if (Fx.WARPS.containsKey(e.getEntity().getId())) e.getPoseStack().popPose(); }
+        /** Whose stack was pushed and not yet popped. Other mods may draw somebody themselves, and then the second half never comes. */
+        private static final java.util.Set<Integer> pushed = new java.util.HashSet<>();
+
+        @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST, receiveCanceled = true)
+        public static void unwarp(net.neoforged.neoforge.client.event.RenderLivingEvent.Post<?, ?> e) { if (pushed.remove(e.getEntity().getId())) e.getPoseStack().popPose(); }
 
         @SubscribeEvent
         public static void camera(ViewportEvent.ComputeCameraAngles e) {
@@ -273,7 +278,7 @@ public final class ClientEvents {
             float t = Fx.domainTime();
             double f = e.getFOV() * (1 - Fx.kick * 0.07);
             if (Fx.cutIn()) f = 31 - 5 * Mth.clamp(t / 40F, 0, 1);
-            else if (t >= 0 && Fx.mine() && (Fx.hollow || Fx.palms || Fx.beach)) f *= 1 + 0.5 * Math.pow(1 - Mth.clamp((t - Fx.burst()) / 18F, 0, 1), 3);
+            else if (t >= 0 && Fx.mine() && (Fx.hollow || Fx.palms || Fx.beach || Fx.garden)) f *= 1 + 0.5 * Math.pow(1 - Mth.clamp((t - Fx.burst()) / 18F, 0, 1), 3);
             else if (t >= 0 && Fx.mine()) {
                 float open = Mth.clamp((t - Shrine.BURST) / 22F, 0, 1), hush = Mth.clamp((t - Shrine.HUSH) / 15F, 0, 1) * Mth.clamp((Shrine.LAST + 1 - t) / 1.5F, 0, 1);
                 f *= 1 + 0.38 * Math.pow(1 - open, 3);
@@ -286,7 +291,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void move(net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) {
             float t = Fx.domainTime();
-            boolean opening = t >= 0 && t < (Fx.palms || Fx.beach ? Fx.burst() + 6 : Fx.hollow ? Limitless.V_BURST + 8 : Shrine.TOLL - 6) && Fx.mine();
+            boolean opening = t >= 0 && t < (Fx.palms || Fx.beach || Fx.garden ? Fx.burst() + 6 : Fx.hollow ? Limitless.V_BURST + 8 : Shrine.TOLL - 6) && Fx.mine();
             if (!opening && Fx.tech.chant() == 0 && !Poses.doing(e.getEntity().getId(), "arrow") && !Poses.doing(e.getEntity().getId(), "web") && !Poses.doing(e.getEntity().getId(), "purple")) return;
             var i = e.getInput();
             i.forwardImpulse = i.leftImpulse = 0;
