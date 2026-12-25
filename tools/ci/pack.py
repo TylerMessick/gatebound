@@ -17,6 +17,14 @@ for slug, name in WANT.items():
         if not best: print('PACK none', slug, file=note); continue
         open(os.path.join(out, best[0]['filename']), 'wb').write(get(best[0]['url'])); print('PACK', 'exact' if same else 'NEAREST', slug, best[0]['filename'], file=note)
     except Exception as e: print('PACK failed', slug, e, file=note)
+for slug in ('mezz-config', 'mezz_config', 'mezzconfig', 'mezz-config-library'):             # jei will not start without it
+    try:
+        vs = json.loads(get(f'https://api.modrinth.com/v2/project/{slug}/version?' + urllib.parse.urlencode(dict(loaders='["neoforge"]', game_versions='["1.21.1"]')))); f = vs[0]['files'][0]
+        open(os.path.join(out, f['filename']), 'wb').write(get(f['url'])); print('PACK extra', slug, f['filename'], file=note); break
+    except Exception as e: print('PACK extra failed', slug, e, file=note)
+else:
+    for f in os.listdir(out):
+        if f.startswith('jei'): os.remove(os.path.join(out, f)); print('PACK without jei', file=note)
 try:
     for f in os.listdir(out):
         if 'epic' in f.lower() or 'shoulder' in f.lower():
@@ -26,3 +34,9 @@ try:
                     if k.startswith('key.'): print('KEY', f[:12], k, '=', v, file=note)
             print('\n'.join('CLASS ' + n for n in z.namelist() if any(w in n for w in ('KeyMappings', 'PlayerPatch.class', 'RenderEngine.class', 'ShoulderSurfingImpl', 'ShoulderSurfingCamera', 'IShoulderSurfing', 'ClientConfig', 'mixins.json'))), file=note)
 except Exception as e: print('PACK notes failed', e, file=note)
+import subprocess
+for f in os.listdir(out):
+    if 'epic' in f.lower():
+        for c in ('yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch', 'yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch', 'yesman.epicfight.world.capabilities.EpicFightCapabilities', 'yesman.epicfight.client.ClientEngine'):
+            r = subprocess.run(['javap', '-public', '-cp', os.path.join(out, f), c], capture_output=True, text=True); print('\n'.join('API ' + l for l in (r.stdout + r.stderr).split('\n') if any(w in l for w in ('Mode', 'mode', 'class ', 'static'))), file=note)
+        r = subprocess.run(['javap', '-c', '-p', '-cp', os.path.join(out, f), 'yesman.epicfight.client.input.EpicFightKeyMappings'], capture_output=True, text=True); print('\n'.join('BIND ' + l.strip() for l in r.stdout.split('\n') if 'String key.' in l or 'ipush' in l or 'Field' in l and 'GLFW' in l), file=note)
